@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static rich_text %}
+{% block title %}Vision & Mission — JKKMCT{% endblock %}
+{% block content %}
+{% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en="Vision & Mission" page_ta="தொலைநோக்கு & இலக்கு" title_en="Vision & Mission" title_ta="தொலைநோக்கு மற்றும் இலக்கு" subtitle_en="Rural Roots. Global Engineers." subtitle_ta="கிராமத்திலிருந்து உலகம் வரை" %}
+
+<section class="about-page py-14 sm:py-20">
+  <div class="about-shell">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+      <article class="vision-panel reveal-once flex flex-col lg:col-span-7 rounded-[28px] border border-[#C8D9F0] bg-[#EEF5FF] p-6 sm:p-9 lg:p-10 shadow-[0_24px_60px_-44px_rgba(31,42,68,0.55)]">
+        <div class="flex items-center gap-3">
+          <span class="h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_0_5px_rgba(245,158,11,0.12)]" aria-hidden="true"></span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 tracking-tight">
+            <span class="lang-only-en">Institutional Vision</span>
+            <span class="lang-only-ta font-ta-display">கல்லூரியின் தொலைநோக்கு</span>
+          </h2>
+        </div>
+        <div class="mt-5 max-w-[68ch] text-base sm:text-lg leading-relaxed text-ink whitespace-pre-line">{{ vision|rich_html }}</div>
+
+        <figure data-tilt-3d class="mt-8 aspect-[16/8] min-h-[240px] overflow-hidden rounded-[20px] border border-[#C8D9F0] bg-white shadow-[var(--shadow-card)] lg:aspect-auto lg:flex-1">
+          <img src="{% static 'img/focus-01.webp' %}" alt="JKKMCT Vision in Action" loading="lazy" class="h-full w-full object-cover">
+        </figure>
+      </article>
+
+      <div class="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
+        <article class="mission-panel reveal-once rounded-[28px] border border-[var(--rule-light)] bg-white p-6 sm:p-8 shadow-[var(--shadow-card)]">
+          <div class="flex items-center gap-3">
+            <span class="h-2.5 w-2.5 rounded-full bg-navy-900 shadow-[0_0_0_5px_rgba(31,42,68,0.08)]" aria-hidden="true"></span>
+            <h2 class="font-display font-extrabold text-2xl text-navy-900 tracking-tight">
+              <span class="lang-only-en">Institutional Mission</span>
+              <span class="lang-only-ta font-ta-display">கல்லூரியின் இலக்கு</span>
+            </h2>
+          </div>
+          <div class="mt-5 text-base leading-relaxed text-ink whitespace-pre-line">{{ mission|rich_html }}</div>
+        </article>
+
+        <figure data-tilt-3d class="reveal-once flex-1 min-h-[240px] overflow-hidden rounded-[28px] border border-[var(--rule-light)] bg-navy-900 shadow-[var(--shadow-card)]">
+          <img src="{% static 'img/focus-02.webp' %}" alt="JKKMCT Mission and Student Learning" loading="lazy" class="h-full w-full object-cover">
+        </figure>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

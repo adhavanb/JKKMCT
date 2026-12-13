@@ -1,0 +1,147 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Admissions & Fees — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+      <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+    </div>
+    <a href="{% url 'core:admission' %}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[#1B2A4A] text-xs font-bold text-[#1B2A4A] bg-white">View Live ↗</a>
+  </div>
+
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    {% if is_admin_or_super %}
+    <a href="{% url 'cms:admissions_tab' 'enquiries' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'enquiries' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Admission Enquiries</a>
+    {% endif %}
+    <a href="{% url 'cms:admissions_tab' 'form_fields' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'form_fields' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">17-Field Form Editor</a>
+    <a href="{% url 'cms:admissions_tab' 'fees' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'fees' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Fees &amp; Scholarships</a>
+    <a href="{% url 'cms:admissions_tab' 'tnea' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'tnea' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">TNEA Code &amp; Helpline</a>
+    <a href="{% url 'cms:admissions_tab' 'eligibility' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'eligibility' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Eligibility Docs</a>
+  </nav>
+
+  {% if tab == 'enquiries' and is_admin_or_super %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Admission Applications &amp; Enquiries</h2>
+      <a href="?export=csv" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold">Export CSV</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-3">Applicant</th><th class="py-2 pr-3">Contact</th><th class="py-2 pr-3">Course / Subject</th><th class="py-2 pr-3">Status</th><th class="py-2">Update</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for sub in enquiries %}
+          <tr>
+            <td class="py-2.5 pr-3 font-bold text-[#1B2A4A]">{{ sub.name }}</td>
+            <td class="py-2.5 pr-3">{{ sub.phone }}<br><span class="text-[#5A6472]">{{ sub.email }}</span></td>
+            <td class="py-2.5 pr-3">{{ sub.subject|default:"Admission Enquiry" }}</td>
+            <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded bg-[#F4F6F8] font-bold">{{ sub.get_status_display }}</span></td>
+            <td class="py-2.5">
+              <form method="post" class="flex items-center gap-1.5">
+                {% csrf_token %}<input type="hidden" name="action" value="update_enquiry"><input type="hidden" name="sub_id" value="{{ sub.id }}">
+                <select name="status" class="px-2 py-1 rounded border border-[#D4DAE3]">
+                  <option value="new" {% if sub.status == 'new' %}selected{% endif %}>New</option>
+                  <option value="contacted" {% if sub.status == 'contacted' %}selected{% endif %}>Contacted</option>
+                  <option value="admitted" {% if sub.status == 'admitted' %}selected{% endif %}>Admitted</option>
+                  <option value="spam" {% if sub.status == 'spam' %}selected{% endif %}>Spam</option>
+                </select>
+                <button type="submit" class="px-2.5 py-1 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">Save</button>
+                <button type="submit" name="action" value="delete_enquiry" onclick="return confirm('Delete this enquiry?')" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Del</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="py-6 text-center text-[#5A6472]">No admission enquiries yet. Public submissions from /admission/ will appear here immediately.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif tab == 'form_fields' %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Dynamic Admission Form Configuration ({{ field_configs|length }} Fields)</h2>
+      {% if can_edit_content %}
+      <details class="text-xs">
+        <summary class="px-3.5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer list-none">+ Add Form Field</summary>
+        <form method="post" class="mt-2 p-3 rounded-lg border border-[#E2E6EC] bg-[#F4F6F8] flex flex-wrap gap-2 items-center">
+          {% csrf_token %}<input type="hidden" name="action" value="save_field"><input type="hidden" name="is_visible" value="on">
+          <input type="number" name="order" value="{{ field_configs|length|add:1 }}" class="w-16 px-2 py-1.5 rounded border">
+          <input type="text" name="field_name" placeholder="field_key" required class="w-32 px-2 py-1.5 rounded border">
+          <input type="text" name="label_en" placeholder="Label (EN)" required class="w-44 px-2 py-1.5 rounded border">
+          <select name="field_type" class="px-2 py-1.5 rounded border"><option value="text">Text</option><option value="email">Email</option><option value="tel">Phone</option><option value="select">Select</option><option value="textarea">Paragraph</option></select>
+          <button type="submit" class="px-3.5 py-1.5 rounded bg-[#1B2A4A] text-white font-bold">Add Field</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-2">Order</th><th class="py-2 pr-2">Field Name</th><th class="py-2 pr-2">Label (EN)</th><th class="py-2 pr-2">Required / Visible</th><th class="py-2">Save</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for f in field_configs %}
+          <tr>
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="save_field"><input type="hidden" name="field_id" value="{{ f.id }}">
+              <td class="py-2 pr-2"><input type="number" name="order" value="{{ f.order }}" class="w-14 px-2 py-1 rounded border"></td>
+              <td class="py-2 pr-2 font-mono"><input type="text" name="field_name" value="{{ f.field_name }}" class="w-36 px-2 py-1 rounded border"></td>
+              <td class="py-2 pr-2"><input type="text" name="label_en" value="{{ f.label_en }}" class="w-48 px-2 py-1 rounded border"></td>
+              <td class="py-2 pr-2 space-x-3">
+                <input type="hidden" name="field_type" value="{{ f.field_type }}">
+                <input type="hidden" name="options_csv" value="{{ f.options_csv }}">
+                <label><input type="checkbox" name="is_required" {% if f.is_required %}checked{% endif %}> Req</label>
+                <label><input type="checkbox" name="is_visible" {% if f.is_visible %}checked{% endif %}> Show</label>
+              </td>
+              <td class="py-2">{% if can_edit_content %}<div class="flex items-center gap-1.5"><button type="submit" class="px-3 py-1 rounded bg-[#1B2A4A] text-white font-bold">Save</button><button type="submit" name="action" value="delete_field" onclick="return confirm('Delete this form field?')" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Del</button></div>{% endif %}</td>
+            </form>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif tab == 'fees' and fees_page %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">Fee Structure &amp; Scholarships</h2>
+    <form method="post" class="space-y-4 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="save_fees">
+      <input type="text" name="title_en" value="{{ fees_page.title_en }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3] font-bold">
+      <textarea name="body_en" rows="6" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ fees_page.body_en }}</textarea>
+      <textarea name="body_ta" rows="4" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]" placeholder="Tamil details...">{{ fees_page.body_ta }}</textarea>
+      <label class="flex items-center gap-2 font-bold"><input type="checkbox" name="is_confirmed" {% if fees_page.is_confirmed %}checked{% endif %}> Confirmed by Accounts Office</label>
+      {% if can_edit_content %}<button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold">Save Fee Structure</button>{% endif %}
+    </form>
+  </div>
+
+  {% elif tab == 'tnea' %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm max-w-2xl">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">TNEA Counselling Code &amp; Admission Helplines</h2>
+    <form method="post" class="space-y-4 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="save_tnea">
+      <div><label class="block font-bold text-[#1B2A4A] mb-1">TNEA Counselling Code</label><input type="text" name="tnea_code" value="{{ site_settings.tnea_code }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+      <label class="flex items-center gap-2 font-bold text-[#1B2A4A]"><input type="checkbox" name="tnea_confirmed" {% if site_settings.tnea_confirmed %}checked{% endif %}><span>Remove "[To be confirmed]" badge (office confirmed TNEA code)</span></label>
+      <div><label class="block font-bold text-[#1B2A4A] mb-1">Admission Mobile Helpline</label><input type="text" name="admission_helpline" value="{{ site_settings.admission_helpline }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+      <div><label class="block font-bold text-[#1B2A4A] mb-1">Admission Landline</label><input type="text" name="admission_landline" value="{{ site_settings.admission_landline }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+      {% if can_edit_content %}<button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold">Save TNEA Settings</button>{% endif %}
+    </form>
+  </div>
+
+  {% else %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm text-xs space-y-3">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Eligibility &amp; Admission Disclosures</h2>
+    {% for doc in eligibility_docs %}
+    <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex justify-between">
+      <span class="font-bold">{{ doc.title }}</span>
+      <a href="{{ doc.href }}" target="_blank" rel="noopener" class="text-[#1B2A4A] underline font-bold">Open PDF</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ event.title }} — Events | JKKMCT{% endblock %}
+{% block meta_description %}{{ event.summary }}{% endblock %}
+
+{% block content %}
+<div class="bg-white text-[#1A1A1A] pb-16 md:pb-0">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="bg-[#F4F6F8] border-b border-[var(--rule-light)] py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6472]">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="{% url 'core:home' %}" class="hover:text-[#1B2A4A] font-semibold">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="{% url 'core:events' %}" class="hover:text-[#1B2A4A] font-semibold">Events</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[#1B2A4A] font-bold truncate max-w-xs sm:max-w-md" aria-current="page">{{ event.title }}</li>
+      </ol>
+      <a href="{% url 'core:events' %}" class="gold-rule-link text-xs">← Back to All Events</a>
+    </div>
+  </nav>
+
+  <!-- Main Event Detail -->
+  <section class="py-10 sm:py-14 border-b border-[var(--rule-light)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left: Photo Gallery + Description + Highlights -->
+      <div class="lg:col-span-8 space-y-6">
+        <div class="space-y-3">
+          <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[#1B2A4A] aspect-[16/10]">
+            {% if event.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ event.photo_todo }} -->{% endif %}
+            <img id="detail-main-photo" src="{% static event.image %}" alt="{{ event.alt }}" width="960" height="600"
+                 class="w-full h-full object-cover object-top">
+          </div>
+
+          {% if event.gallery|length > 1 %}
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            {% for gimg in event.gallery %}
+            <button type="button" data-gallery-src="{% static gimg %}" aria-label="View event photo {{ forloop.counter }}"
+                    class="gallery-thumb rounded-xl overflow-hidden border-2 {% if forloop.first %}border-[#C9A227]{% else %}border-[var(--border)]{% endif %} aspect-[3/2] bg-[#F4F6F8] cursor-pointer">
+              <img src="{% static gimg %}" alt="{{ event.title }} photo {{ forloop.counter }}" loading="lazy" width="300" height="200"
+                   class="w-full h-full object-cover object-top">
+            </button>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="pro-card p-6 sm:p-8 space-y-5">
+          <div>
+            <p class="section-eyebrow">{{ event.category }}</p>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[#1B2A4A] mt-1 leading-tight">
+              {{ event.title }}
+            </h1>
+            <div class="section-rule"></div>
+          </div>
+
+          <p class="text-base text-[#1A1A1A] leading-relaxed">
+            {{ event.description }}
+          </p>
+
+          {% if event.highlights %}
+          <div class="pt-4 border-t border-[var(--rule-light)]">
+            <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">Event Highlights</h2>
+            <ul class="space-y-2 text-sm text-[#1A1A1A] list-disc pl-5">
+              {% for h in event.highlights %}
+              <li>{{ h }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          {% if event.pdf_url %}
+          <div class="pt-5 border-t border-[var(--rule-light)] flex flex-wrap items-center gap-4">
+            <a href="{{ event.pdf_url }}" target="_blank" rel="noopener" class="btn-gold text-xs py-2.5 px-5">
+              Download Event Report / Circular (PDF) ↗
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Verified Event Details -->
+      <aside class="lg:col-span-4 space-y-5">
+        <div class="bg-[#1B2A4A] text-white rounded-2xl p-6 space-y-4 shadow-[var(--shadow-card)]">
+          <p class="section-eyebrow-dark">Event Metadata</p>
+          <h2 class="font-display font-bold text-xl text-white">Schedule &amp; Organiser</h2>
+          <div class="section-rule"></div>
+          <dl class="divide-y divide-white/15 text-sm">
+            <div class="py-3 flex justify-between gap-3">
+              <dt class="text-white/75 font-mono text-xs uppercase">Date</dt>
+              <dd class="font-bold text-[#E8BC45] text-right">{{ event.date }}</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-3">
+              <dt class="text-white/75 font-mono text-xs uppercase">Time</dt>
+              <dd class="text-white text-right">{{ event.time }}</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-3">
+              <dt class="text-white/75 font-mono text-xs uppercase">Venue</dt>
+              <dd class="text-white text-right">{{ event.venue }}</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-3">
+              <dt class="text-white/75 font-mono text-xs uppercase">Organised By</dt>
+              <dd class="font-semibold text-white text-right">{{ event.organised_by }}</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-3">
+              <dt class="text-white/75 font-mono text-xs uppercase">Category</dt>
+              <dd class="font-semibold text-white text-right">{{ event.category }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="pro-card p-6 space-y-3">
+          <h3 class="font-display font-bold text-lg text-[#1B2A4A]">Explore More</h3>
+          <a href="{% url 'core:events' %}" class="btn-outline-navy w-full justify-center text-xs py-2.5">
+            ← Back to All Events
+          </a>
+          <a href="{% url 'core:news_events' %}" class="btn-gold w-full justify-center text-xs py-2.5">
+            Browse Full News Archive →
+          </a>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- Related Events (3 Cards) -->
+  <section class="bg-[#F4F6F8] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div>
+        <p class="section-eyebrow">Related Campus Events</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1B2A4A] mt-1">More from JKKMCT</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for rel in related_events %}
+        <article class="group rounded-2xl border border-[var(--border)] hover:border-[#C9A227] bg-white shadow-[var(--shadow-card)] overflow-hidden flex flex-col justify-between transition-colors">
+          <div>
+            <a href="{% url 'core:event_detail' slug=rel.slug %}" class="block aspect-[3/2] overflow-hidden bg-[#1B2A4A]">
+              {% if rel.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ rel.photo_todo }} -->{% endif %}
+              <img src="{% static rel.image %}" alt="{{ rel.alt }}" loading="lazy" width="600" height="400"
+                   class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]">
+            </a>
+            <div class="p-5">
+              <div class="flex items-center justify-between text-[11px] font-mono text-[#5A6472]">
+                <span>{{ rel.date }}</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#F4F6F8] text-[#1B2A4A] font-semibold">{{ rel.category }}</span>
+              </div>
+              <h3 class="mt-2 font-display font-bold text-base text-[#1B2A4A] leading-snug">
+                <a href="{% url 'core:event_detail' slug=rel.slug %}" class="hover:underline">{{ rel.title }}</a>
+              </h3>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <a href="{% url 'core:event_detail' slug=rel.slug %}" class="gold-rule-link text-xs">View Details →</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.gallery-thumb').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const src = btn.getAttribute('data-gallery-src');
+    const main = document.getElementById('detail-main-photo');
+    if (src && main) main.src = src;
+    document.querySelectorAll('.gallery-thumb').forEach((b) => {
+      b.classList.toggle('border-[#C9A227]', b === btn);
+      b.classList.toggle('border-[var(--border)]', b !== btn);
+    });
+  });
+});
+</script>
+{% endblock %}

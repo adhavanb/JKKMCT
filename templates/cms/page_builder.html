@@ -1,0 +1,260 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Page Builder — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-4 bg-white rounded-xl border border-[#E2E6EC] p-4 shadow-sm space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-[#E2E6EC] pb-2">
+        <h2 class="font-display font-bold text-base text-[#1B2A4A]">Custom Landing Pages</h2>
+        <a href="{% url 'cms:pages' %}" class="px-2.5 py-1 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">+ New Page</a>
+      </div>
+      {% for p in custom_pages %}
+      <a href="?edit={{ p.id }}" class="block p-2.5 rounded-lg border {% if editing and editing.id == p.id %}bg-[#1B2A4A] text-white border-[#1B2A4A]{% else %}bg-[#F4F6F8] border-[#E2E6EC] text-[#1B2A4A]{% endif %}">
+        <p class="font-bold">{{ p.title_en }}</p>
+        <p class="text-[11px] opacity-80">/p/{{ p.slug }}/ • {{ p.get_status_display }}</p>
+      </a>
+      {% empty %}
+      <p class="text-[#5A6472]">No custom pages yet. Use the form on the right to create your first custom page.</p>
+      {% endfor %}
+    </div>
+
+    <div class="lg:col-span-8 space-y-6">
+      <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EC] pb-3 mb-4">
+          <div>
+            <h2 class="font-display font-bold text-lg text-[#1B2A4A]">{% if editing %}Edit: {{ editing.title_en }}{% else %}Create New Custom Page (/p/&lt;slug&gt;/){% endif %}</h2>
+            <p class="text-[11px] text-[#5A6472] mt-0.5">
+              Live URL: <code class="px-1.5 py-0.5 rounded bg-[#F4F6F8] font-mono text-[#1B2A4A]">/p/<span id="live-slug-preview">{{ editing.slug|default:"your-page-slug" }}</span>/</code>
+              — To show this page in the website header/footer, paste this URL in <a href="{% url 'cms:menus' %}" class="underline font-bold text-[#1B2A4A]">Menu Builder</a>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            {% if editing %}
+            <a href="/p/{{ editing.slug }}/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded bg-[#1B2A4A] text-white text-xs font-bold">View Live ↗</a>
+            <a href="/p/{{ editing.slug }}/?preview=1" target="_blank" rel="noopener" class="px-3 py-1.5 rounded border border-[#1B2A4A] text-[#1B2A4A] text-xs font-bold">Preview Draft ↗</a>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if can_edit_content %}
+        <div class="mb-5 p-3.5 rounded-xl bg-[#F4F6F8] border border-[#E2E6EC] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-[#1B2A4A]">5 Ready-to-Use JKKMCT Templates (Click any card to auto-fill a clean layout)</p>
+            <span class="text-[11px] text-[#5A6472]">Styled to match JKKMCT Navy &amp; Gold pages</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-[11px]">
+            <button type="button" data-page-tpl="scholarship" class="text-left p-2.5 rounded-lg bg-white border border-[#D4DAE3] hover:border-[#C9A227] hover:bg-[#FFFDF5] transition-colors cursor-pointer">
+              <p class="font-bold text-[#1B2A4A]">1. Scholarship &amp; Fee Guide</p>
+              <p class="text-[#5A6472] mt-0.5">Eligibility + Docs + Steps</p>
+            </button>
+            <button type="button" data-page-tpl="circular" class="text-left p-2.5 rounded-lg bg-white border border-[#D4DAE3] hover:border-[#C9A227] hover:bg-[#FFFDF5] transition-colors cursor-pointer">
+              <p class="font-bold text-[#1B2A4A]">2. Official Circular / Notice</p>
+              <p class="text-[#5A6472] mt-0.5">Announcement + Dates + Desk</p>
+            </button>
+            <button type="button" data-page-tpl="spotlight" class="text-left p-2.5 rounded-lg bg-white border border-[#D4DAE3] hover:border-[#C9A227] hover:bg-[#FFFDF5] transition-colors cursor-pointer">
+              <p class="font-bold text-[#1B2A4A]">3. Dept / Lab Spotlight</p>
+              <p class="text-[#5A6472] mt-0.5">Overview + Labs + Outcomes</p>
+            </button>
+            <button type="button" data-page-tpl="policy" class="text-left p-2.5 rounded-lg bg-white border border-[#D4DAE3] hover:border-[#C9A227] hover:bg-[#FFFDF5] transition-colors cursor-pointer">
+              <p class="font-bold text-[#1B2A4A]">4. Statutory Cell / Policy</p>
+              <p class="text-[#5A6472] mt-0.5">Mandate + Objectives + Help</p>
+            </button>
+            <button type="button" data-page-tpl="event" class="text-left p-2.5 rounded-lg bg-white border border-[#D4DAE3] hover:border-[#C9A227] hover:bg-[#FFFDF5] transition-colors cursor-pointer">
+              <p class="font-bold text-[#1B2A4A]">5. Event / Workshop Page</p>
+              <p class="text-[#5A6472] mt-0.5">Highlight + Agenda + Reg</p>
+            </button>
+          </div>
+        </div>
+        {% endif %}
+
+        <form method="post" id="page-builder-form" class="space-y-4 text-xs">
+          {% csrf_token %}<input type="hidden" name="action" value="save_page"><input type="hidden" name="has_sections_editor" value="1">
+          {% if editing %}<input type="hidden" name="page_id" value="{{ editing.id }}">{% endif %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-bold text-[#1B2A4A] mb-1">Page Title (EN) <span class="font-normal text-[#5A6472]">— Shown in hero banner</span></label><input type="text" name="title_en" value="{{ editing.title_en|default:'' }}" placeholder="e.g. Merit Scholarships 2026–27" required class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+            <div><label class="block font-bold text-[#1B2A4A] mb-1">Title (TA) <span class="font-normal text-[#5A6472]">— தமிழ் தலைப்பு</span></label><input type="text" name="title_ta" value="{{ editing.title_ta|default:'' }}" placeholder="எ.கா. கல்வி உதவித்தொகை 2026–27" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+            <div><label class="block font-bold text-[#1B2A4A] mb-1">URL Slug <span class="font-normal text-[#5A6472]">— /p/&lt;slug&gt;/</span></label><input type="text" name="slug" value="{{ editing.slug|default:'' }}" placeholder="e.g. scholarship-2026 (auto-generated if blank)" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3] font-mono"></div>
+            <div><label class="block font-bold text-[#1B2A4A] mb-1">Publish Status</label>
+              <select name="status" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+                <option value="published" {% if not editing or editing.status == 'published' %}selected{% endif %}>Published</option>
+                <option value="draft" {% if editing and editing.status == 'draft' %}selected{% endif %}>Draft</option>
+                <option value="scheduled" {% if editing and editing.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Subtitle / Lead Summary <span class="font-normal text-[#5A6472]">— Shown under page title</span></label><input type="text" name="subtitle_en" value="{{ editing.subtitle_en|default:'' }}" placeholder="One-line summary shown in the Navy Hero banner below the title" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+            <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Main Page Body (EN) <span class="font-normal text-[#5A6472]">— Main introduction card</span></label><textarea name="body_en" rows="5" placeholder="Write the main page introduction here (use B, I, U, Headings, Bullet List or Links above)..." class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ editing.body_en|default:'' }}</textarea></div>
+            <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Main Page Body (TA) <span class="font-normal text-[#5A6472]">— தமிழ் விளக்கம் (optional)</span></label><textarea name="body_ta" rows="4" placeholder="தமிழ் பக்க விளக்கத்தை இங்கே எழுதவும் (காலியாக விட்டால் ஆங்கிலம் காட்டப்படும்)..." class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ editing.body_ta|default:'' }}</textarea></div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E2E6EC] space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="font-bold text-[#1B2A4A]">Modular Content Blocks <span class="font-normal text-[#5A6472]">— Stacked cards below main body</span></p>
+              <button type="button" id="add-page-section-btn" class="px-3 py-1 rounded bg-[#1B2A4A] text-white font-bold">+ Add Block</button>
+            </div>
+            <div id="page-sections-container" class="space-y-2">
+              {% for sec in editing.sections_json %}
+              <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] space-y-2">
+                <input type="text" name="sec_title" value="{{ sec.title }}" placeholder="Block Heading (e.g. Key Highlights)" class="w-full px-2.5 py-1.5 rounded border font-bold bg-white">
+                <textarea name="sec_body" rows="2" placeholder="Block details — supports Bold, Lists & Links..." class="w-full px-2.5 py-1.5 rounded border bg-white">{{ sec.body }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          {% if can_edit_content %}
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Save Page</button>
+          </div>
+          {% endif %}
+        </form>
+        {% if editing and can_edit_content %}
+        <form method="post" onsubmit="return confirm('Delete custom page {{ editing.title_en }}?')" class="mt-3 pt-3 border-t border-[#E2E6EC]">
+          {% csrf_token %}<input type="hidden" name="action" value="delete_page"><input type="hidden" name="page_id" value="{{ editing.id }}">
+          <button type="submit" class="px-4 py-2 rounded-lg border border-red-300 text-red-700 font-bold text-xs hover:bg-red-50">Delete Custom Page</button>
+        </form>
+        {% endif %}
+      </section>
+
+      {% if revisions %}
+      <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+        <h3 class="font-display font-bold text-base text-[#1B2A4A] mb-3">Page Revisions</h3>
+        <div class="space-y-2 text-xs">
+          {% for rev in revisions %}
+          <div class="p-2.5 rounded bg-[#F4F6F8] flex justify-between items-center">
+            <span>{{ rev.created_at|date:"d M Y H:i" }} by {{ rev.edited_by }}</span>
+            <form method="post" action="{% url 'cms:restore_revision' rev.id %}">{% csrf_token %}<input type="hidden" name="next" value="/admin/pages/?edit={{ editing.id }}"><button type="submit" class="px-3 py-1 rounded bg-[#1B2A4A] text-white font-bold">Restore</button></form>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  (() => {
+    const form = document.getElementById('page-builder-form');
+    const secWrap = document.getElementById('page-sections-container');
+    const slugInput = form?.querySelector('input[name="slug"]');
+    const slugPrev = document.getElementById('live-slug-preview');
+    if (slugInput && slugPrev) {
+      slugInput.addEventListener('input', () => {
+        slugPrev.textContent = (slugInput.value || 'your-page-slug').trim();
+      });
+    }
+
+    const addBlock = (title = '', body = '') => {
+      if (!secWrap) return;
+      const div = document.createElement('div');
+      div.className = 'p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] space-y-2';
+      div.innerHTML = '<input type="text" name="sec_title" placeholder="Block Heading (e.g. Key Highlights)" class="w-full px-2.5 py-1.5 rounded border font-bold bg-white"><textarea name="sec_body" rows="3" placeholder="Block details — supports Bold, Lists & Links..." class="w-full px-2.5 py-1.5 rounded border bg-white"></textarea>';
+      div.querySelector('input[name="sec_title"]').value = title;
+      div.querySelector('textarea[name="sec_body"]').value = body;
+      secWrap.appendChild(div);
+      if (window.initCmsRichEditors) window.initCmsRichEditors(div);
+    };
+
+    document.getElementById('add-page-section-btn')?.addEventListener('click', () => addBlock());
+
+    const TEMPLATES = {
+      scholarship: {
+        title_en: 'Merit Scholarships & Fee Concessions 2026–27',
+        title_ta: 'தகுதி கல்வி உதவித்தொகை மற்றும் கட்டணச் சலுகைகள் 2026–27',
+        slug: 'scholarships-2026',
+        subtitle_en: 'First Graduate, BC/MBC/SC/ST State Scholarships & Management Merit Fee Waivers at JKKMCT.',
+        body_en: '<p>J.K.K. Munirajah College of Technology (Autonomous) facilitates <b>Government &amp; Institutional Merit Scholarships</b> so deserving students from rural and aspiring backgrounds can pursue engineering without financial barriers.</p>',
+        body_ta: '<p>தகுதியுள்ள மாணவர்கள் எவ்வித நிதித் தடையுமின்றி பொறியியல் கல்வி பயில அரசு மற்றும் கல்லூரி <b>கல்வி உதவித்தொகைகள்</b> வழங்கப்படுகின்றன.</p>',
+        blocks: [
+          { title: 'Eligible Scholarship Categories', body: '<ul><li><b>First Graduate Fee Concession</b> (Tamil Nadu State Government)</li><li><b>BC / MBC / DNC / SC / ST Post-Matric Scholarships</b></li><li><b>PMSS &amp; AICTE Pragati / Saksham</b> Scholarships</li></ul>' },
+          { title: 'Required Certificates', body: '<ol><li>10th &amp; 12th Mark Sheets and Transfer Certificate (TC)</li><li>Community, Nativity &amp; Income Certificates</li><li>First Graduate Certificate (if applicable) &amp; Aadhaar Copy</li></ol>' },
+          { title: 'How to Apply & Helpdesk', body: '<p>Submit your scholarship application at the <b>JKKMCT Admission &amp; Scholarship Desk</b> during admission or call <b>04285-260755 / 7010262520</b>.</p>' }
+        ]
+      },
+      circular: {
+        title_en: 'Official Circular & Academic Announcement',
+        title_ta: 'அதிகாரப்பூர்வ சுற்றறிக்கை மற்றும் கல்வி அறிவிப்பு',
+        slug: 'official-circular-2026',
+        subtitle_en: 'Autonomous Academic & Examination Notification — J.K.K. Munirajah College of Technology.',
+        body_en: '<p>Students, faculty members, and parents are informed of the upcoming <b>Academic Schedule &amp; Institutional Guidelines</b> issued by the Office of the Principal / Controller of Examinations.</p>',
+        body_ta: '<p>மாணவர்கள், பேராசிரியர்கள் மற்றும் பெற்றோர்களுக்கு <b>கல்வி அட்டவணை மற்றும் முக்கிய அறிவிப்புகள்</b> தெரிவிக்கப்படுகின்றன.</p>',
+        blocks: [
+          { title: 'Important Dates & Deadlines', body: '<ul><li><b>Circular Date:</b> Update date here</li><li><b>Submission Deadline:</b> Update deadline here</li><li><b>Venue / Portal:</b> Administrative Block / <a href="/examinations/">COE Portal</a></li></ul>' },
+          { title: 'Key Instructions for Students', body: '<ol><li>Carry your College ID Card for all official verifications.</li><li>Contact your Department HOD or Class Advisor for clarifications.</li></ol>' },
+          { title: 'Office Contact', body: '<p>For official verification, contact <b>04285-260754</b> or email <b>principal@jkkmct.edu.in</b>.</p>' }
+        ]
+      },
+      spotlight: {
+        title_en: 'Centre of Excellence & Innovation Lab',
+        title_ta: 'சிறப்புப் பயிற்சி மற்றும் புத்தாக்க ஆய்வகம்',
+        slug: 'innovation-centre-2026',
+        subtitle_en: 'Industry-aligned hands-on laboratories, real-time projects & certification tracks.',
+        body_en: '<p>Our dedicated <b>Centre of Excellence</b> equips undergraduate and postgraduate students with practical industry skills, live project mentoring, and interdisciplinary research exposure.</p>',
+        body_ta: '<p>தொழில்துறைத் திறன் மேம்பாடு மற்றும் நேரடிப் பயிற்சிக்கான <b>சிறப்புப் பயிற்சி ஆய்வகம்</b>.</p>',
+        blocks: [
+          { title: 'Core Facilities & Equipment', body: '<ul><li>High-performance computing &amp; simulation workstations</li><li>Industry-certified hardware kits &amp; prototyping tools</li></ul>' },
+          { title: 'Student Outcomes & Certifications', body: '<p>Students complete <b>hands-on mini projects, hackathons, and industry certifications</b> every semester.</p>' },
+          { title: 'Department Coordination', body: '<p>Open to all engineering branches. Visit <a href="/academics/departments/">Departments</a> or <a href="/research/">R&amp;D Cell</a>.</p>' }
+        ]
+      },
+      policy: {
+        title_en: 'Institutional Policy & Student Welfare Cell',
+        title_ta: 'நிறுவனக் கொள்கை மற்றும் மாணவர் நலப் பிரிவு',
+        slug: 'student-welfare-policy',
+        subtitle_en: 'Statutory governance, student support, and campus safety framework at JKKMCT.',
+        body_en: '<p>J.K.K. Munirajah College of Technology upholds transparent governance, zero-tolerance campus safety, and equal opportunity for every student in accordance with <b>AICTE &amp; UGC regulations</b>.</p>',
+        body_ta: '<p>AICTE மற்றும் UGC விதிகளின்படி மாணவர் பாதுகாப்பு மற்றும் சம வாய்ப்புக் கொள்கைகள் செயல்படுத்தப்படுகின்றன.</p>',
+        blocks: [
+          { title: 'Core Objectives', body: '<ul><li>Ensure safe, inclusive, and supportive campus environment</li><li>Provide timely redressal and confidential counselling support</li></ul>' },
+          { title: 'Committee & Helpline', body: '<p>Reach the 24/7 Campus Helpline at <b>04285-260754</b> or submit online via <a href="/support/grievance/">Grievance Portal</a>.</p>' },
+          { title: 'Compliance Standards', body: '<p>Aligned with UGC Regulations, NAAC Quality Benchmarks, and Institutional Statutory Guidelines.</p>' }
+        ]
+      },
+      event: {
+        title_en: 'National Level Technical Symposium & Workshop 2026',
+        title_ta: 'தேசிய அளவிலான தொழில்நுட்பக் கருத்தரங்கு & பயிலரங்கம் 2026',
+        slug: 'tech-symposium-2026',
+        subtitle_en: 'Paper presentations, coding challenges, project expo & industry expert talks at JKKMCT.',
+        body_en: '<p>Join innovators, engineering students, and industry mentors at <b>J.K.K. Munirajah College of Technology (Autonomous)</b> for a full-day technical symposium and hands-on workshop.</p>',
+        body_ta: '<p>JKKMCT வளாகத்தில் நடைபெறும் <b>தேசிய அளவிலான தொழில்நுட்பக் கருத்தரங்கு மற்றும் பயிலரங்கில்</b> பங்கேற்க அழைக்கிறோம்.</p>',
+        blocks: [
+          { title: 'Event Tracks & Schedule', body: '<ul><li><b>Morning Session:</b> Inauguration &amp; Keynote Address</li><li><b>Technical Events:</b> Paper Presentation, Coding Sprint &amp; Project Expo</li><li><b>Afternoon:</b> Valedictory &amp; Prize Distribution</li></ul>' },
+          { title: 'How to Register', body: '<p>Register online via <a href="/contact/">Enquiry / Registration Desk</a> or contact your department coordinator.</p>' },
+          { title: 'Venue & Transport', body: '<p>JKKMCT Main Auditorium, T.N. Palayam, Gobichettipalayam. Check <a href="/bus-routes/">College Bus Routes</a> for transport.</p>' }
+        ]
+      }
+    };
+
+    document.querySelectorAll('[data-page-tpl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tpl = TEMPLATES[btn.getAttribute('data-page-tpl')];
+        if (!tpl || !form) return;
+        const setVal = (name, val) => {
+          const el = form.querySelector(`[name="${name}"]`);
+          if (!el) return;
+          el.value = val;
+          if (el._syncFromValue) el._syncFromValue();
+        };
+        setVal('title_en', tpl.title_en);
+        setVal('title_ta', tpl.title_ta);
+        if (!form.querySelector('input[name="page_id"]')) setVal('slug', tpl.slug);
+        if (slugPrev && slugInput) slugPrev.textContent = slugInput.value || tpl.slug;
+        setVal('subtitle_en', tpl.subtitle_en);
+        setVal('body_en', tpl.body_en);
+        setVal('body_ta', tpl.body_ta);
+        if (secWrap) {
+          secWrap.innerHTML = '';
+          tpl.blocks.forEach((b) => addBlock(b.title, b.body));
+        }
+        if (window.initCmsRichEditors) window.initCmsRichEditors(form);
+      });
+    });
+  })();
+</script>
+{% endblock %}

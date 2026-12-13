@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Document Centre — Mandatory Disclosure, NIRF 2026, AQAR &amp; Statutory Records | JKKMCT{% endblock %}
+{% block meta_description %}Download official JKKMCT statutory disclosures: AICTE Mandatory Disclosure 2025-26 PDF, NIRF 2026 PDF, Anna University Faculty List, NAAC SSR &amp; Criteria, AQAR 2021-22 &amp; 2022-23, and links to UGC, AICTE, NBA &amp; DigiLocker NAD.{% endblock %}
+{% block content %}
+{% include "components/page_hero_3d.html" with section_en="Documents" section_ta="ஆவணங்கள்" page_en="Document Centre" page_ta="ஆவண மையம்" title_en="Document Centre & Statutory Disclosures" title_ta="ஆவண மையம் மற்றும் சட்டப்பூர்வ வெளியீடுகள்" subtitle_en="Official PDFs: Mandatory Disclosure 2025–26, NIRF 2026, AU Faculty List, NAAC SSR, AQAR & Institutional Portals" subtitle_ta="அதிகாரப்பூர்வ ஆவணங்கள்: NIRF 2026, Mandatory Disclosure 2025–26, AU பேராசிரியர் பட்டியல், NAAC & IQAC" %}
+
+<section class="about-page py-14 sm:py-20">
+  <div class="about-shell space-y-7 sm:space-y-8">
+
+    <div class="documents-toolbar reveal-once rounded-[24px] border border-[var(--rule-light)] bg-white p-4 sm:p-5">
+      <div class="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-6">
+          <label for="doc-search" class="sr-only">
+            <span class="lang-only-en">Search documents</span>
+            <span class="lang-only-ta font-ta-body">ஆவணங்களைத் தேடுங்கள்</span>
+          </label>
+          <div class="relative">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input id="doc-search" type="search" autocomplete="off" data-doc-search data-placeholder-en="Search PDFs, disclosures, NAAC, AQAR…" data-placeholder-ta="PDF, வெளியீடு, NAAC, AQAR தேடுங்கள்…" placeholder="Search PDFs, disclosures, NAAC, AQAR…" class="w-full rounded-xl border border-[var(--rule-light)] bg-[#F8FAFF] py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted/70">
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Document filters">
+            <button type="button" data-doc-filter="all" aria-pressed="true" class="doc-filter-btn rounded-full bg-navy-900 px-3 py-1.5 text-[11px] font-bold text-white transition-colors">
+              <span class="lang-only-en">All</span>
+              <span class="lang-only-ta font-ta-body">அனைத்தும்</span>
+            </button>
+            <button type="button" data-doc-filter="disclosures" aria-pressed="false" class="doc-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 transition-colors hover:border-gold">
+              <span class="lang-only-en">Disclosures</span>
+              <span class="lang-only-ta font-ta-body">வெளியீடுகள்</span>
+            </button>
+            <button type="button" data-doc-filter="iqac" aria-pressed="false" class="doc-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 transition-colors hover:border-gold">
+              <span class="lang-only-en">IQAC</span>
+              <span class="lang-only-ta font-ta-body">IQAC</span>
+            </button>
+            <button type="button" data-doc-filter="naac" aria-pressed="false" class="doc-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 transition-colors hover:border-gold">
+              <span class="lang-only-en">NAAC</span>
+              <span class="lang-only-ta font-ta-body">NAAC</span>
+            </button>
+            <button type="button" data-doc-filter="approvals" aria-pressed="false" class="doc-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 transition-colors hover:border-gold">
+              <span class="lang-only-en">Approvals</span>
+              <span class="lang-only-ta font-ta-body">ஒப்புதல்கள்</span>
+            </button>
+            <button type="button" data-doc-filter="portals" aria-pressed="false" class="doc-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 transition-colors hover:border-gold">
+              <span class="lang-only-en">Portals</span>
+              <span class="lang-only-ta font-ta-body">இணையதளங்கள்</span>
+            </button>
+            <button type="button" data-doc-filter="vault" aria-pressed="false" class="doc-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 transition-colors hover:border-gold">
+              <span class="lang-only-en">Vault</span>
+              <span class="lang-only-ta font-ta-body">காப்பகம்</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs font-semibold text-ink-muted lg:col-span-2 lg:text-right" aria-live="polite">
+          <span id="doc-count">—</span>
+          <span class="lang-only-en">documents</span>
+          <span class="lang-only-ta font-ta-body">ஆவணங்கள்</span>
+        </p>
+      </div>
+    </div>
+
+    <div data-doc-section="disclosures" class="documents-section grid grid-cols-1 gap-6 md:grid-cols-3">
+      <a data-doc-item href="https://jkkmct.edu.in/software/uploads/about/Mandatory%20Disclosure_JKKMCT-2025-26.pdf" target="_blank" rel="noopener" class="pro-card p-6 transition-colors hover:border-gold">
+        <span class="rounded bg-gold/25 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-navy-900">Statutory Disclosure</span>
+        <h2 class="mt-3 font-display text-xl font-extrabold text-navy-900">Mandatory Disclosure (2025–26)</h2>
+        <p class="mt-1 text-xs text-slate-muted">Official AICTE Mandatory Disclosure filing for JKKMCT (PDF).</p>
+        <span class="gold-rule-link mt-4 inline-block text-xs">Open PDF ↗</span>
+      </a>
+      <a data-doc-item href="https://jkkmct.edu.in/JKKMCT-NIRF2026.pdf" target="_blank" rel="noopener" class="pro-card p-6 transition-colors hover:border-gold">
+        <span class="rounded bg-gold/25 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-navy-900">National Ranking Data</span>
+        <h2 class="mt-3 font-display text-xl font-extrabold text-navy-900">NIRF 2026 Institutional Data</h2>
+        <p class="mt-1 text-xs text-slate-muted">Official National Institutional Ranking Framework 2026 submission (PDF).</p>
+        <span class="gold-rule-link mt-4 inline-block text-xs">Open PDF ↗</span>
+      </a>
+      <a data-doc-item href="https://jkkmct.edu.in/7312_JKKMCT_AU_AFFILATIONS_FACULTY_LIST.pdf" target="_blank" rel="noopener" class="pro-card p-6 transition-colors hover:border-gold">
+        <span class="rounded bg-gold/25 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-navy-900">Anna University Record</span>
+        <h2 class="mt-3 font-display text-xl font-extrabold text-navy-900">Anna University Faculty List</h2>
+        <p class="mt-1 text-xs text-slate-muted">7312 JKKMCT Anna University Affiliation Faculty Roster (PDF).</p>
+        <span class="gold-rule-link mt-4 inline-block text-xs">Open PDF ↗</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div data-doc-section="iqac" class="documents-section pro-card space-y-4 p-6">
+        <div>
+          <p class="section-eyebrow">IQAC &amp; Planning</p>
+          <h2 class="mt-1 font-display text-xl font-extrabold text-navy-900">AQAR, Annual Reports, Calendars &amp; Strategic Plan</h2>
+          <div class="section-rule"></div>
+        </div>
+        <ul class="divide-y divide-[var(--rule-light)] text-sm">
+          {% for doc in iqac_links.aqar %}
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">{{ doc.title }}</span>
+            <a href="{{ doc.pdf }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% endfor %}
+          <li data-doc-item class="py-2.5 text-xs text-slate-muted">Note: AQAR reports for 2023–24 and 2024–25 are pending upload from the IQAC office.</li>
+          {% for doc in iqac_links.annual_report %}
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">{{ doc.title }}</span>
+            <a href="{{ doc.pdf }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% endfor %}
+          {% for doc in iqac_links.strategic_plan %}
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">{{ doc.title }}</span>
+            <a href="{{ doc.pdf }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% endfor %}
+          {% for cal in coe_calendars %}
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">{{ cal.title }}</span>
+            <a href="{{ cal.pdf }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% endfor %}
+          {% for doc in iqac_links.academic_calendar %}
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">{{ doc.title }}</span>
+            <a href="{{ doc.pdf }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div data-doc-section="naac" class="documents-section pro-card space-y-4 p-6">
+        <div>
+          <p class="section-eyebrow">NAAC Accreditation</p>
+          <h2 class="mt-1 font-display text-xl font-extrabold text-navy-900">NAAC Certificate, SSR &amp; Criteria 1–7 PDFs</h2>
+          <div class="section-rule"></div>
+        </div>
+        <ul class="divide-y divide-[var(--rule-light)] text-sm">
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">NAAC ‘A’ Grade Certificate (3.09 CGPA — 26 April 2022)</span>
+            <a href="{{ naac_links.certificate }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">NAAC Self-Study Report (SSR)</span>
+            <a href="{{ naac_links.ssr }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">Institutional Distinctiveness</span>
+            <a href="{{ naac_links.distinctiveness }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% for cr in naac_links.criteria_docs %}
+          <li data-doc-item class="flex items-center justify-between gap-3 py-2.5">
+            <span class="font-medium text-ink">{{ cr.title }}</span>
+            <a href="{{ cr.pdf }}" target="_blank" rel="noopener" class="btn-outline-navy shrink-0 px-3 py-1 text-xs">PDF ↗</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div data-doc-section="approvals" class="documents-section pro-card space-y-4 p-6">
+        <div>
+          <p class="section-eyebrow">Regulatory Approvals</p>
+          <h2 class="mt-1 font-display text-xl font-extrabold text-navy-900">AICTE &amp; Anna University Approvals (2019–2026)</h2>
+          <div class="section-rule"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-[var(--border)] font-mono text-xs uppercase text-slate-muted">
+              <tr>
+                <th class="py-2">Academic Year</th>
+                <th class="py-2">AICTE EOA</th>
+                <th class="py-2">Anna University Affiliation</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--rule-light)]">
+              {% for ap in approvals_list %}
+              <tr data-doc-item>
+                <td class="py-2.5 font-mono font-semibold text-navy-900">{{ ap.year }}</td>
+                <td class="py-2.5">{% if ap.aicte_pdf %}<a href="{{ ap.aicte_pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs">AICTE PDF ↗</a>{% endif %}</td>
+                <td class="py-2.5">{% if ap.au_pdf %}<a href="{{ ap.au_pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs">AU PDF ↗</a>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div data-doc-section="portals" class="documents-section pro-card space-y-4 p-6">
+        <div>
+          <p class="section-eyebrow">Regulatory Portals</p>
+          <h2 class="mt-1 font-display text-xl font-extrabold text-navy-900">Statutory &amp; Academic Repositories (NBA, DigiLocker NAD, UGC, AICTE)</h2>
+          <div class="section-rule"></div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <a data-doc-item href="https://www.ugc.gov.in/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>UGC</span><span class="font-mono text-xs">ugc.gov.in ↗</span></a>
+          <a data-doc-item href="https://www.aicte-india.org/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>AICTE</span><span class="font-mono text-xs">aicte-india.org ↗</span></a>
+          <a data-doc-item href="https://www.annauniv.edu/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>Anna University</span><span class="font-mono text-xs">annauniv.edu ↗</span></a>
+          <a data-doc-item href="https://dte.tn.gov.in/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>DOTE Tamil Nadu</span><span class="font-mono text-xs">dte.tn.gov.in ↗</span></a>
+          <a data-doc-item href="https://www.naac.gov.in/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>NAAC</span><span class="font-mono text-xs">naac.gov.in ↗</span></a>
+          <a data-doc-item href="https://www.nbaind.org/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>NBA</span><span class="font-mono text-xs">nbaind.org ↗</span></a>
+          <a data-doc-item href="https://www.nirfindia.org/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>NIRF</span><span class="font-mono text-xs">nirfindia.org ↗</span></a>
+          <a data-doc-item href="https://www.digilocker.gov.in/" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-[var(--border)] p-3 transition-colors hover:border-gold"><span>DigiLocker NAD</span><span class="font-mono text-xs">digilocker.gov.in ↗</span></a>
+        </div>
+        <div class="flex flex-wrap gap-4 border-t border-[var(--rule-light)] pt-3 text-xs font-bold">
+          <a href="{% url 'core:placement_records' %}" class="gold-rule-link">Placement Record PDFs (2021–25) →</a>
+          <a href="{% url 'core:examinations' %}" class="gold-rule-link">COE Regulations &amp; MOM Downloads →</a>
+          <a href="{% url 'core:strategic_plan' %}" class="gold-rule-link">Strategic Plan Page →</a>
+        </div>
+      </div>
+    </div>
+
+    {% if vault_documents %}
+    <div data-doc-section="vault" class="documents-section pro-card space-y-4 p-6">
+      <div>
+        <p class="section-eyebrow">CMS Document Vault</p>
+        <h2 class="mt-1 font-display text-xl font-extrabold text-navy-900">All Verified Statutory PDFs &amp; Circulars ({{ vault_documents|length }})</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid grid-cols-1 gap-3 text-xs md:grid-cols-2 lg:grid-cols-3">
+        {% for doc in vault_documents %}
+        <a data-doc-item href="{% url 'core:document_download' doc.id %}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] p-3.5 transition-colors hover:border-gold">
+          <div class="min-w-0">
+            <p class="font-mono text-[10px] font-bold uppercase text-[#6D4E00]">{{ doc.category }}{% if doc.academic_year %} • {{ doc.academic_year }}{% endif %}</p>
+            <p class="mt-0.5 truncate font-semibold text-navy-900">{{ doc.title }}</p>
+          </div>
+          <span class="shrink-0 rounded bg-navy-900 px-2.5 py-1 font-bold text-[var(--gold-light)]">PDF ↗</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div data-documents-empty class="documents-empty hidden rounded-[24px] border border-dashed border-[#C8D9F0] bg-white px-6 py-12 text-center">
+      <p class="font-display text-lg font-extrabold text-navy-900">
+        <span class="lang-only-en">No documents match this search.</span>
+        <span class="lang-only-ta font-ta-display">இந்தத் தேடலுக்கு ஆவணங்கள் இல்லை.</span>
+      </p>
+      <p class="mt-1 text-sm text-ink-muted">
+        <span class="lang-only-en">Try a different title or document category.</span>
+        <span class="lang-only-ta font-ta-body">வேறு தலைப்பு அல்லது வகையைத் தேடுங்கள்.</span>
+      </p>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

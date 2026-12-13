@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Admission Helpdesk 2026–27 — Direct Counselling, Helpline &amp; Callback | JKKMCT{% endblock %}
+{% block meta_description %}Connect directly with the JKKMCT Admission Helpdesk. Call {{ cms_settings.admission_helpline|default:"7010262520" }} or {{ cms_settings.admission_landline|default:"04285-260755" }}, chat on WhatsApp, verify required documents, or request an instant callback.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Admission" section_ta="சேர்க்கை" page_en="Admission Helpdesk" page_ta="சேர்க்கை உதவி மையம்" title_en="Admission Helpdesk &amp; Counselling Desk" title_ta="மாணவர் சேர்க்கை உதவி மற்றும் ஆலோசனை மையம்" subtitle_en="Direct telephone support, TNEA counselling guidance, scholarship &amp; hostel assistance for 2026–27 admissions." subtitle_ta="நேரடி தொலைபேசி உதவி, TNEA கலந்தாய்வு வழிகாட்டுதல், கல்வி உதவித்தொகை மற்றும் விடுதி விவரங்கள்." %}
+
+<section class="py-12 bg-white border-b border-[var(--rule-light)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+    <!-- 4 Instant Contact Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="pro-card p-5 border-t-4 border-t-[#C9A227] flex flex-col justify-between gap-4">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-[#6D4E00] font-bold">Mobile Helpline</p>
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A] mt-1">Admission Coordinator</h2>
+          <p class="mt-2 font-mono font-bold text-xl text-[#1B2A4A]">{{ cms_settings.admission_helpline|default:"7010262520" }}</p>
+        </div>
+        <a href="tel:{{ cms_settings.admission_helpline|default:'7010262520' }}" class="btn-gold text-xs py-2 justify-center font-bold">
+          <span class="lang-only-en">Call Mobile Now →</span>
+          <span class="lang-only-ta font-ta-body">அழைக்கவும் →</span>
+        </a>
+      </div>
+
+      <div class="pro-card p-5 border-t-4 border-t-[#1B2A4A] flex flex-col justify-between gap-4">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-[#5A6472] font-bold">Landline Desk</p>
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A] mt-1">Admission Office</h2>
+          <p class="mt-2 font-mono font-bold text-xl text-[#1B2A4A]">{{ cms_settings.admission_landline|default:"04285-260755" }}</p>
+        </div>
+        <a href="tel:{{ cms_settings.admission_landline|default:'04285-260755'|cut:'-' }}" class="btn-outline-navy text-xs py-2 justify-center font-bold">
+          <span class="lang-only-en">Call Landline →</span>
+          <span class="lang-only-ta font-ta-body">அலுவலக எண் →</span>
+        </a>
+      </div>
+
+      <div class="pro-card p-5 border-t-4 border-t-[#C9A227] flex flex-col justify-between gap-4">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-[#6D4E00] font-bold">Instant Chat</p>
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A] mt-1">WhatsApp Helpdesk</h2>
+          <p class="mt-2 text-xs text-[#5A6472] leading-relaxed">Send marksheet / eligibility questions directly on official WhatsApp.</p>
+        </div>
+        <a href="https://wa.me/91{{ cms_settings.admission_helpline|default:'7010262520' }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-[#E8BC45] hover:bg-[#0A192F] text-xs font-bold text-center transition-colors">
+          Chat on WhatsApp ↗
+        </a>
+      </div>
+
+      <div class="pro-card p-5 border-t-4 border-t-[#1B2A4A] flex flex-col justify-between gap-4">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-[#5A6472] font-bold">TNEA Counselling</p>
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A] mt-1">Code: {{ cms_settings.tnea_code|default:"2758" }}</h2>
+          <p class="mt-2 text-xs text-[#5A6472]">
+            {% if not cms_settings.tnea_confirmed %}[To be confirmed on official TNEA portal] • {% endif %}{{ cms_settings.working_hours|default:"Mon – Sat, 8:45 AM – 4:45 PM" }}
+          </p>
+        </div>
+        <a href="{% url 'core:admission' %}" class="gold-rule-link text-xs">Full Application Form →</a>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Helpdesk Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Left: Department Directory, Checklist & Quick Guidance -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="pro-card p-6 space-y-4">
+          <div>
+            <p class="section-eyebrow">
+              <span class="lang-only-en">Counselling &amp; Support Desks</span>
+              <span class="lang-only-ta font-ta-body">ஆலோசனை &amp; உதவிப் பிரிவுகள்</span>
+            </p>
+            <h2 class="font-display font-bold text-2xl text-[#1B2A4A] mt-1">Key Campus Contacts</h2>
+            <div class="section-rule"></div>
+          </div>
+
+          <dl class="divide-y divide-[var(--rule-light)] text-sm">
+            <div class="py-3 flex flex-wrap justify-between gap-2">
+              <dt class="font-semibold text-[#1B2A4A]">College Main Office</dt>
+              <dd class="font-mono text-xs text-[#1A1A1A]">{{ cms_settings.office_phone|default:"04285-260754 / 55" }}</dd>
+            </div>
+            <div class="py-3 flex flex-wrap justify-between gap-2">
+              <dt class="font-semibold text-[#1B2A4A]">Principal / General Enquiries</dt>
+              <dd class="text-xs"><a href="mailto:{{ cms_settings.general_email|default:'principal@jkkmct.edu.in' }}" class="underline font-semibold text-[#1B2A4A]">{{ cms_settings.general_email|default:"principal@jkkmct.edu.in" }}</a></dd>
+            </div>
+            <div class="py-3 flex flex-wrap justify-between gap-2">
+              <dt class="font-semibold text-[#1B2A4A]">Training &amp; Placement ({{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }})</dt>
+              <dd class="font-mono text-xs text-[#1A1A1A]">{{ cms_settings.placement_officer_phone|default:"9566951629" }}</dd>
+            </div>
+            <div class="py-3 flex flex-wrap justify-between gap-2">
+              <dt class="font-semibold text-[#1B2A4A]">Controller of Examinations ({{ cms_settings.coe_name|default:"Dr. S. B. Manoojkumaar" }})</dt>
+              <dd class="font-mono text-xs text-[#1A1A1A]">{{ cms_settings.coe_phone|default:"9944221667" }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="pro-card p-6 space-y-4 bg-[#F4F6F8]">
+          <div>
+            <p class="section-eyebrow">Document Checklist</p>
+            <h3 class="font-display font-bold text-lg text-[#1B2A4A] mt-1">Certificates Needed During Admission</h3>
+            <div class="section-rule"></div>
+          </div>
+          <ul class="space-y-2 text-xs sm:text-sm text-ink list-disc pl-5">
+            <li>10th Standard &amp; 12th (+2) / Diploma / UG Mark Sheets</li>
+            <li>Transfer Certificate (TC) &amp; Conduct Certificate from previous institution</li>
+            <li>Community Certificate (for BC / BCM / MBC / SC / SCA / ST applicants)</li>
+            <li>First Graduate Certificate (if applicable for Tamil Nadu Govt. fee waiver)</li>
+            <li>Aadhaar Card Copy, Nativity Certificate (if applicable) &amp; Passport-size Photographs</li>
+          </ul>
+          <div class="pt-3 border-t border-[var(--rule-light)] flex flex-wrap gap-4 text-xs font-bold">
+            <a href="{% url 'core:programmes' %}" class="gold-rule-link">All 15 Programmes →</a>
+            <a href="{% url 'core:bus_routes' %}" class="gold-rule-link">Bus Routes ({{ bus_routes_count }}) →</a>
+            <a href="{% url 'core:documents' %}" class="gold-rule-link">Eligibility &amp; Disclosures →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Request a Callback / Helpdesk Query Form -->
+      <div class="lg:col-span-6">
+        {% if submitted %}
+        <div class="mb-5 p-5 rounded-2xl border-l-4 border-[#C9A227] bg-[#F4F6F8] shadow-sm">
+          <p class="font-display font-bold text-[#1B2A4A] text-sm">
+            <span class="lang-only-en">Callback request received — our Admission Helpdesk ({{ cms_settings.admission_helpline|default:"7010262520" }}) will reach out to you shortly.</span>
+            <span class="lang-only-ta font-ta-display">உங்கள் அழைப்பு கோரிக்கை பெறப்பட்டது — சேர்க்கை உதவி மையம் விரைவில் உங்களைத் தொடர்பு கொள்ளும்.</span>
+          </p>
+        </div>
+        {% elif captcha_error %}
+        <div class="mb-5 p-4 rounded-xl border border-red-300 bg-red-50 text-red-900 text-xs font-semibold">
+          Incorrect security verification sum. Please solve the math question and submit again.
+        </div>
+        {% endif %}
+
+        <form method="post" class="pro-card p-6 sm:p-8 space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="captcha_expected" value="1">
+          <div>
+            <p class="section-eyebrow">Quick Callback</p>
+            <h2 class="font-display font-bold text-2xl text-[#1B2A4A] mt-1">Request Admission Callback</h2>
+            <div class="section-rule"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="hd-name" class="block text-xs font-semibold text-ink mb-1">Student / Parent Name *</label>
+              <input id="hd-name" name="name" type="text" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+            </div>
+            <div>
+              <label for="hd-phone" class="block text-xs font-semibold text-ink mb-1">Mobile Number *</label>
+              <input id="hd-phone" name="phone" type="tel" required pattern="[0-9]{10}" placeholder="10-digit mobile" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+            </div>
+            <div>
+              <label for="hd-email" class="block text-xs font-semibold text-ink mb-1">Email Address</label>
+              <input id="hd-email" name="email" type="email" placeholder="optional@email.com" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+            </div>
+            <div>
+              <label for="hd-topic" class="block text-xs font-semibold text-ink mb-1">Help Topic *</label>
+              <select id="hd-topic" name="topic" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+                <option value="B.E. / B.Tech. UG Admission">B.E. / B.Tech. UG Admission</option>
+                <option value="Lateral Entry Diploma Admission">Lateral Entry (Diploma)</option>
+                <option value="M.E. / MBA / MCA PG Admission">M.E. / MBA / MCA PG Admission</option>
+                <option value="Scholarship &amp; First Graduate Fee Waiver">Scholarship &amp; Fee Waiver</option>
+                <option value="Hostel &amp; Bus Transport">Hostel &amp; Bus Transport</option>
+                <option value="TNEA Counselling Guidance">TNEA Counselling Guidance</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="hd-course" class="block text-xs font-semibold text-ink mb-1">Preferred Programme (Optional)</label>
+            <select id="hd-course" name="course" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+              <option value="">-- Any Programme / Need Guidance --</option>
+              {% for c in ug_courses %}<option value="{{ c.name }}">{{ c.name }} (UG)</option>{% endfor %}
+              {% for c in pg_courses %}<option value="{{ c.name }}">{{ c.name }} (PG)</option>{% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label for="hd-msg" class="block text-xs font-semibold text-ink mb-1">Your Question / Preferred Callback Time *</label>
+            <textarea id="hd-msg" name="message" rows="3" required placeholder="Share your cutoff, qualification, or preferred time to call..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label for="hd-captcha" class="block text-xs font-semibold text-ink mb-1">Security Check: What is {{ captcha_question }}? *</label>
+              <input id="hd-captcha" name="captcha_answer" type="text" required inputmode="numeric" placeholder="Enter sum" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2 text-xs text-ink">
+            <input id="hd-consent" type="checkbox" required class="mt-0.5 w-4 h-4 accent-[#1B2A4A]">
+            <label for="hd-consent">I consent to JKKMCT Admissions contacting me under India's DPDP Act, 2023.</label>
+          </div>
+
+          <button type="submit" class="btn-gold w-full justify-center py-3 font-bold text-sm">
+            <span class="lang-only-en">Request Helpdesk Callback →</span>
+            <span class="lang-only-ta font-ta-body">அழைப்பு கோரிக்கை சமர்ப்பிக்க →</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Master Search — JKKMCT{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with section_en="Search" section_ta="தேடல்" page_en="Master Campus Search" page_ta="வளாகத் தேடல்" title_en="Campus Search & Directory" title_ta="வளாகத் தேடல் & தகவல் மையம்" subtitle_en="Explore Departments, Programmes, Admissions, Facilities, Research & Services" subtitle_ta="துறைகள், படிப்புகள், சேர்க்கை, வசதிகள், ஆராய்ச்சி மற்றும் சேவைகள்" %}
+
+<section class="py-12 bg-paper/60 min-h-[60vh]">
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 space-y-8">
+
+    <!-- Elevated Master Search Bar Card -->
+    <div class="pro-card p-4 sm:p-6 bg-white border border-gray-200/80 rounded-[12px] shadow-sm">
+      <form method="get" action="{% url 'core:search' %}" class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.7 10.7z"></path>
+            </svg>
+          </div>
+          <input type="search" name="q" value="{{ q }}" placeholder="Type keywords: CSE, Admissions, Hostel, Bus, Placements, Patents, Exam..."
+                 class="w-full pl-11 pr-4 py-3 rounded-[8px] border border-gray-300 focus:border-navy-900 focus:ring-1 focus:ring-navy-900 bg-paper text-navy-900 text-sm font-sans placeholder:text-gray-400">
+        </div>
+        <button type="submit" class="btn-gold px-7 py-3 rounded-[8px] text-sm font-bold flex items-center justify-center gap-2 flex-shrink-0">
+          <span>Search</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Quick Suggested Keywords -->
+      <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-ink-muted font-bold uppercase tracking-wider text-[11px]">Popular Searches:</span>
+        <a href="{% url 'core:search' %}?q=CSE" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">B.E. CSE</a>
+        <a href="{% url 'core:search' %}?q=AI%20%26%20Data%20Science" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">AI &amp; Data Science</a>
+        <a href="{% url 'core:search' %}?q=Admissions" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">Admissions 2026</a>
+        <a href="{% url 'core:search' %}?q=Hostel" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">Hostels &amp; Mess</a>
+        <a href="{% url 'core:search' %}?q=Bus%20Routes" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">Bus Routes</a>
+        <a href="{% url 'core:search' %}?q=Placements" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">Placements (₹12 LPA)</a>
+        <a href="{% url 'core:search' %}?q=Patents" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">Patents &amp; Research</a>
+        <a href="{% url 'core:search' %}?q=Exam%20Timetable" class="px-2.5 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 border border-navy-100 font-medium transition-colors">Exam Timetable</a>
+      </div>
+    </div>
+
+    {% if q %}
+    <!-- Results Header & Category Filter Tabs -->
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-display font-bold text-navy-900">
+            Search Results for <span class="text-gold">"{{ q }}"</span>
+          </h2>
+          <p class="text-xs text-ink-muted mt-0.5">Found {{ search_data.total_count }} institutional records matching your query.</p>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      {% if search_data.categories %}
+      <div class="flex flex-wrap gap-2 pt-2 border-b border-gray-200 pb-3">
+        <a href="{% url 'core:search' %}?q={{ q }}&cat=all"
+           class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {% if not active_category or active_category == 'all' %}bg-navy-900 text-gold shadow-sm{% else %}bg-white border border-gray-200 text-navy-800 hover:bg-gold/15{% endif %}">
+          All Categories ({{ search_data.total_count }})
+        </a>
+        {% for cat_name, cat_items in search_data.categories.items %}
+        <a href="{% url 'core:search' %}?q={{ q }}&cat={{ cat_name|urlencode }}"
+           class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {% if active_category == cat_name %}bg-navy-900 text-gold shadow-sm{% else %}bg-white border border-gray-200 text-navy-800 hover:bg-gold/15{% endif %}">
+          {{ cat_name }} ({{ cat_items|length }})
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Results Card Grid -->
+    {% if filtered_results %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for item in filtered_results %}
+      <div class="pro-card bg-white border border-gray-200/90 rounded-[12px] p-5 flex flex-col justify-between hover:border-gold/60 transition-all hover:-translate-y-0.5">
+        <div>
+          <!-- Badge & Category -->
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-navy-50 text-navy-900 border border-navy-100">
+              {{ item.badge }}
+            </span>
+            <span class="text-[11px] text-ink-muted font-medium">
+              {{ item.category }}
+            </span>
+          </div>
+
+          <!-- Title -->
+          <h3 class="text-base font-bold text-navy-900 hover:text-gold transition-colors mb-1.5">
+            <a href="{{ item.url }}" {% if item.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
+              {{ item.title }}
+            </a>
+          </h3>
+
+          <!-- Subtitle -->
+          {% if item.subtitle %}
+          <p class="text-xs font-semibold text-gold mb-2">{{ item.subtitle }}</p>
+          {% endif %}
+
+          <!-- Description -->
+          <p class="text-xs text-ink-muted leading-relaxed line-clamp-3">
+            {{ item.description }}
+          </p>
+        </div>
+
+        <!-- Action Link -->
+        <div class="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between">
+          <a href="{{ item.url }}" {% if item.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+             class="text-xs font-bold text-navy-900 hover:text-gold inline-flex items-center gap-1.5 transition-colors group">
+            <span>Explore Details</span>
+            <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </a>
+          {% if item.is_external %}
+          <span class="text-[10px] text-ink-muted">PDF Document</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State with Intelligent Suggestions -->
+    <div class="pro-card bg-white border border-gray-200 rounded-[12px] p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-4">
+      <div class="w-14 h-14 rounded-full bg-navy-50 text-gold flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-navy-900">No matching records found for "{{ q }}"</h3>
+      <p class="text-xs text-ink-muted leading-relaxed">
+        Try checking for spelling errors, using course acronyms (e.g. CSE, AI, MECH), or searching general categories like Admissions, Hostels, Bus Routes, or Placements.
+      </p>
+
+      {% if search_data.suggestions %}
+      <div class="pt-4 border-t border-gray-100">
+        <p class="text-[11px] font-bold text-navy-900 uppercase tracking-wider mb-3">Recommended Searches:</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          {% for sugg in search_data.suggestions %}
+          <a href="{% url 'core:search' %}?q={{ sugg }}" class="px-3 py-1 rounded-full bg-navy-50 hover:bg-gold/20 text-navy-900 text-xs font-semibold border border-navy-100 transition-colors">
+            {{ sugg }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Initial Prompt State (when no search query entered yet) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+      <div class="pro-card bg-white p-6 rounded-[12px] border border-gray-200">
+        <div class="w-10 h-10 rounded-full bg-gold/15 text-navy-900 flex items-center justify-center font-bold text-base mb-3">🎓</div>
+        <h3 class="font-bold text-navy-900 text-base mb-1">Academic Directory</h3>
+        <p class="text-xs text-ink-muted mb-4">Explore our 15 undergraduate and postgraduate engineering courses, faculty, and research labs.</p>
+        <a href="{% url 'core:departments' %}" class="text-xs font-bold text-gold hover:underline">View All Departments →</a>
+      </div>
+
+      <div class="pro-card bg-white p-6 rounded-2xl border border-gray-200">
+        <p class="section-eyebrow">Facilities</p>
+        <h3 class="font-bold text-navy-900 text-base mt-1 mb-1">Campus Life &amp; Facilities</h3>
+        <p class="text-xs text-ink-muted mb-4">Discover student hostels, college bus routes, central library, sports grounds, and AICTE IDEA Lab.</p>
+        <a href="{% url 'core:life_at_jkkmct' %}" class="gold-rule-link text-xs">Explore Campus Life →</a>
+      </div>
+
+      <div class="pro-card bg-white p-6 rounded-2xl border border-gray-200">
+        <p class="section-eyebrow">Admissions &amp; Careers</p>
+        <h3 class="font-bold text-navy-900 text-base mt-1 mb-1">Admissions &amp; Placements</h3>
+        <p class="text-xs text-ink-muted mb-4">Information on Counselling Code 2758 [To be confirmed], eligibility PDFs, and Placement Cell records.</p>
+        <a href="{% url 'core:admission' %}" class="gold-rule-link text-xs">Admission Details →</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

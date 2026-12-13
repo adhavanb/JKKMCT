@@ -1,0 +1,402 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}JKKMCT Admin Console{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    .cms-wysiwyg-editor { min-height: 84px; outline: none; line-height: 1.6; }
+    .cms-wysiwyg-editor:empty::before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; display: block; user-select: none; }
+    .cms-wysiwyg-editor h2 { font-size: 1.15rem; font-weight: 800; color: #1B2A4A; margin: 0.4rem 0 0.2rem; }
+    .cms-wysiwyg-editor h3 { font-size: 1rem; font-weight: 700; color: #1B2A4A; margin: 0.35rem 0 0.15rem; }
+    .cms-wysiwyg-editor ul { list-style: disc; padding-left: 1.35rem; margin: 0.25rem 0; }
+    .cms-wysiwyg-editor ol { list-style: decimal; padding-left: 1.35rem; margin: 0.25rem 0; }
+    .cms-wysiwyg-editor blockquote { border-left: 3px solid #C9A227; padding-left: 0.75rem; color: #5A6472; font-style: italic; margin: 0.3rem 0; }
+    .cms-wysiwyg-editor a { color: #1B2A4A; text-decoration: underline; font-weight: 600; }
+  </style>
+  {% if site_settings %}
+  <style id="cms-admin-theme-tokens">
+    {% if site_settings.brand_navy_hex != '#1B2A4A' or site_settings.brand_gold_hex != '#C9A227' %}
+    #cms-sidebar, .bg-\[\#1B2A4A\] { background-color: {{ site_settings.brand_navy_hex }} !important; }
+    .text-\[\#1B2A4A\] { color: {{ site_settings.brand_navy_hex }} !important; }
+    .bg-\[\#C9A227\] { background-color: {{ site_settings.brand_gold_hex }} !important; }
+    .border-\[\#C9A227\] { border-color: {{ site_settings.brand_gold_hex }} !important; }
+    {% endif %}
+  </style>
+  {% endif %}
+</head>
+<body class="bg-[#F4F6F8] text-[#1A1A1A] min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Left Navy Sidebar (#1B2A4A) — collapsible on mobile (<1024px) -->
+  <aside id="cms-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-[#1B2A4A] text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 border-r border-[#C9A227]/30 shrink-0">
+    <div class="flex flex-col min-h-0 flex-1">
+      <!-- Brand Header -->
+      <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between gap-3">
+        <a href="{% url 'cms:dashboard' %}" class="flex items-center gap-3 min-w-0">
+          <img src="{% static 'img/jkkmct-crest.png' %}" alt="JKKMCT Crest" width="40" height="40" class="w-10 h-10 object-contain bg-white rounded-md p-1 shrink-0">
+          <div class="min-w-0">
+            <p class="font-display font-bold text-sm text-white leading-tight truncate">JKKMCT Admin</p>
+            <p class="text-[11px] font-mono text-[#E8BC45] uppercase tracking-wider">CMS Console</p>
+          </div>
+        </a>
+        <button type="button" id="cms-sidebar-close" class="lg:hidden px-2.5 py-1 rounded border border-white/30 text-xs font-bold text-white" aria-label="Close Sidebar">×</button>
+      </div>
+
+      <!-- Scrollable Navigation Menu -->
+      <nav aria-label="Admin Console Navigation" class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-xs font-semibold">
+        <a href="{% url 'cms:dashboard' %}" class="flex items-center justify-between px-3 py-2.5 rounded-lg {% if active_menu == 'dashboard' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/90 hover:bg-white/10{% endif %}">
+          <span>Dashboard Overview</span>
+        </a>
+
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Homepage &amp; Identity</p>
+        <a href="{% url 'cms:home_slides' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'home_slides' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Home Slider &amp; Posters</a>
+        <a href="{% url 'cms:home_sections' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'home_sections' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Home Management (14 Sections)</a>
+        <a href="{% url 'cms:about' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'about' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">About Us &amp; Leadership</a>
+
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Academics &amp; Research</p>
+        <a href="{% url 'cms:academics' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'academics' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Academics &amp; Faculty</a>
+        <a href="{% url 'cms:admissions' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'admissions' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Admissions &amp; Fees</a>
+        <a href="{% url 'cms:research' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'research' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Research &amp; Projects</a>
+        <a href="{% url 'cms:placement' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'placement' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Placement &amp; MoUs</a>
+
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Governance &amp; Campus</p>
+        <a href="{% url 'cms:quality' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'quality' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Quality (IQAC / NAAC / NBA)</a>
+        <a href="{% url 'cms:campus_life' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'campus_life' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Campus Life &amp; Transport</a>
+
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Publishing &amp; Media</p>
+        <a href="{% url 'cms:news_events' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'news_events' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">News &amp; Events Showcase</a>
+        <a href="{% url 'cms:documents' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'documents' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">PDF &amp; Document Vault</a>
+        <a href="{% url 'cms:media' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'media' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Gallery &amp; Media Library</a>
+
+        {% if user_role == 'super_admin' or user_role == 'admin' %}
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Forms &amp; Inboxes</p>
+        <a href="{% url 'cms:inquiries_type' form_type='contact' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'inquiries_contact' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Contact Us Inquiries</a>
+        <a href="{% url 'cms:inquiries_type' form_type='admission' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'inquiries_admission' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Admission Enquiries</a>
+        <a href="{% url 'cms:inquiries_type' form_type='feedback' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'inquiries_feedback' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Feedback &amp; Grievance / Alumni</a>
+        {% endif %}
+
+        {% if user_role == 'super_admin' or user_role == 'admin' or user_role == 'editor' %}
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Builders &amp; Settings</p>
+        <a href="{% url 'cms:menus' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'menus' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Menu Builder</a>
+        <a href="{% url 'cms:pages' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'pages' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Page Builder</a>
+        {% endif %}
+        {% if user_role == 'super_admin' or user_role == 'admin' %}
+        <a href="{% url 'cms:settings' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'settings' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Site Settings</a>
+        <a href="{% url 'cms:seo' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'seo' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">SEO &amp; Technical</a>
+        {% endif %}
+
+        {% if user_role == 'super_admin' %}
+        <p class="px-3 pt-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[#E8BC45]/85">Security &amp; Administration</p>
+        <a href="{% url 'cms:theme' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'theme' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Theme Settings</a>
+        <a href="{% url 'cms:users' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'users' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Users &amp; Roles</a>
+        <a href="{% url 'cms:audit_logs' %}" class="block px-3 py-2 rounded-lg {% if active_menu == 'audit_logs' %}bg-[#C9A227] text-[#1B2A4A] font-bold{% else %}text-white/85 hover:bg-white/10{% endif %}">Audit Logs</a>
+        <a href="{% url 'cms:backup_download' %}" class="block px-3 py-2 rounded-lg text-white/85 hover:bg-white/10">Database Backup Download</a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="p-3 border-t border-white/15 space-y-2 text-xs">
+      <a href="{% url 'core:home' %}" target="_blank" rel="noopener" class="block text-center px-3 py-2 rounded-lg border border-white/25 text-white/90 hover:border-[#C9A227] hover:text-[#E8BC45]">
+        View Public Website ↗
+      </a>
+      <form method="post" action="{% url 'cms:logout_all' %}" onsubmit="return confirm('Sign out from ALL devices and browsers?');">
+        {% csrf_token %}
+        <button type="submit" class="w-full px-3 py-1.5 rounded-lg border border-white/20 text-white/80 hover:border-[#C9A227] hover:text-white text-[11px] font-semibold text-center cursor-pointer">
+          Logout All Devices
+        </button>
+      </form>
+      <form method="post" action="{% url 'cms:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="w-full px-3 py-2 rounded-lg bg-white/10 hover:bg-red-700 text-white font-bold text-center cursor-pointer">
+          Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Admin Bar -->
+    <header class="bg-white border-b border-[var(--border)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+      <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+        <button type="button" id="cms-sidebar-open" class="lg:hidden px-3 py-2 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold" aria-label="Open Admin Menu">Menu</button>
+        <form method="get" action="{% url 'cms:global_search' %}" class="flex-1 max-w-md flex items-center gap-2">
+          <input type="search" name="q" value="{{ request.GET.q|default:'' }}" aria-label="Search admin content" placeholder="Search admin content (news, events, faculty, docs)..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[#F4F6F8] text-xs sm:text-sm">
+          <button type="submit" class="px-3 py-2 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold shrink-0">Find</button>
+        </form>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <a href="{% url 'cms:inquiries_type' form_type='contact' %}" aria-label="View unread notifications" class="px-3 py-1.5 rounded-lg bg-[#F4F6F8] border border-[var(--border)] text-[#1B2A4A] font-semibold hover:border-[#C9A227]">
+          Inbox Notifications ({{ unread_inquiries_count|default:0 }})
+        </a>
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-[#1B2A4A] text-[#E8BC45] font-display font-bold flex items-center justify-center shrink-0">
+            {{ request.user.email|default:"AD"|slice:":2"|upper }}
+          </span>
+          <div class="hidden sm:block leading-tight">
+            <p class="font-bold text-[#1B2A4A]">{{ request.user.cms_profile.full_name|default:request.user.email }}</p>
+            <p class="text-[10px] font-mono uppercase text-[#6D4E00] font-bold">{{ user_role|default:"Admin" }}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Alerts / Flash Messages -->
+    {% if messages %}
+    <div class="px-4 sm:px-6 pt-4 space-y-2">
+      {% for msg in messages %}
+      <div class="p-3.5 rounded-xl border-l-4 {% if msg.tags == 'error' %}border-red-600 bg-red-50 text-red-900{% else %}border-[#C9A227] bg-white text-[#1B2A4A]{% endif %} shadow-sm text-xs sm:text-sm font-semibold">
+        {{ msg }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Body -->
+    <main class="flex-1 p-4 sm:p-6 space-y-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Media Library Picker Modal (used across screens to replace ANY site image cleanly) -->
+  <dialog id="cms-media-picker" class="w-[min(94vw,860px)] max-h-[85vh] rounded-2xl border border-[var(--border)] bg-white p-0 shadow-2xl overflow-hidden m-auto">
+    <div class="p-4 bg-[#1B2A4A] text-white flex items-center justify-between">
+      <h2 class="font-display font-bold text-base">Select Image from JKKMCT Media Library</h2>
+      <button type="button" onclick="document.getElementById('cms-media-picker').close()" class="px-3 py-1 rounded bg-white/15 text-xs font-bold">Close</button>
+    </div>
+    <div class="p-4 space-y-3 overflow-y-auto max-h-[70vh]">
+      <input id="cms-media-filter" type="search" placeholder="Filter media assets by title or folder..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] text-xs">
+      <div id="cms-media-picker-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const sb = document.getElementById('cms-sidebar');
+      const openBtn = document.getElementById('cms-sidebar-open');
+      const closeBtn = document.getElementById('cms-sidebar-close');
+      if (openBtn && sb) openBtn.addEventListener('click', () => sb.classList.remove('-translate-x-full'));
+      if (closeBtn && sb) closeBtn.addEventListener('click', () => sb.classList.add('-translate-x-full'));
+
+      let activeInputId = null;
+      let activePreviewId = null;
+      let mediaItems = [];
+      const dlg = document.getElementById('cms-media-picker');
+      const grid = document.getElementById('cms-media-picker-grid');
+      const filterInput = document.getElementById('cms-media-filter');
+
+      const renderPicker = (q = '') => {
+        if (!grid) return;
+        const ql = q.toLowerCase();
+        const filtered = mediaItems.filter(m => !ql || m.title.toLowerCase().includes(ql) || m.folder.toLowerCase().includes(ql));
+        grid.innerHTML = filtered.slice(0, 60).map(m => `
+          <button type="button" data-pick-id="${m.id}" data-pick-url="${m.url}" class="text-left p-2 rounded-xl border border-[var(--border)] hover:border-[#C9A227] bg-[#F4F6F8] cursor-pointer">
+            <img src="${m.url}" alt="${m.alt_text || m.alt || m.title}" class="w-full aspect-[4/3] object-cover rounded-lg bg-[#1B2A4A]">
+            <p class="mt-1.5 text-[11px] font-bold text-[#1B2A4A] truncate">${m.title}</p>
+            <p class="text-[10px] font-mono text-[#5A6472]">${m.folder}</p>
+          </button>
+        `).join('');
+      };
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-media-pick-target]');
+        if (trigger && dlg) {
+          activeInputId = trigger.getAttribute('data-media-pick-target');
+          activePreviewId = trigger.getAttribute('data-media-pick-preview');
+          if (!mediaItems.length) {
+            fetch('{% url "cms:media_json" %}').then(r => r.json()).then(d => {
+              mediaItems = d.items || [];
+              renderPicker('');
+              dlg.showModal();
+            });
+          } else {
+            renderPicker('');
+            dlg.showModal();
+          }
+          return;
+        }
+        const picked = e.target.closest('[data-pick-id]');
+        if (picked && activeInputId) {
+          const inp = document.getElementById(activeInputId);
+          if (inp) inp.value = picked.getAttribute('data-pick-id');
+          if (activePreviewId) {
+            const prev = document.getElementById(activePreviewId);
+            if (prev) prev.src = picked.getAttribute('data-pick-url');
+          }
+          dlg.close();
+        }
+      });
+
+      if (filterInput) filterInput.addEventListener('input', (e) => renderPicker(e.target.value));
+    })();
+
+    (() => {
+      // Visual WYSIWYG Paragraph Toolbar for CMS textareas (no raw HTML shown while editing)
+      const skipNames = new Set(['objectives_lines', 'members_lines', 'regulations_lines', 'internal_notes']);
+      const defaultPlaceholderFor = (ta) => {
+        if (ta.getAttribute('placeholder')) return ta.getAttribute('placeholder');
+        const n = (ta.name || '').toLowerCase();
+        if (n.includes('_ta') || n.includes('tamil')) return 'தமிழ் உள்ளடக்கத்தை இங்கே தட்டச்சு செய்யவும் (Bold, List, Link toolbar பயன்படுத்தலாம்)...';
+        if (n.includes('subtitle')) return 'Short 1–2 line summary displayed below the section heading...';
+        if (n.includes('address')) return 'College campus postal address with pin code...';
+        if (n.includes('quote')) return 'Alumni or student testimonial quote...';
+        if (n.includes('answer')) return 'Clear answer shown when visitors expand this FAQ...';
+        if (n.includes('reply')) return 'Type your official reply message to the applicant...';
+        return 'Type paragraph content here — use B, I, U, Headings, Lists or Links above (auto-formatted on the live site)...';
+      };
+
+      const toEditorHtml = (raw) => {
+        const val = (raw || '').trim();
+        if (!val) return '';
+        if (/<[a-z][\s\S]*>/i.test(val)) return val;
+        const div = document.createElement('div');
+        div.textContent = raw;
+        return div.innerHTML.replace(/\r?\n/g, '<br>');
+      };
+
+      const cleanEditorHtml = (htmlStr) => {
+        const cleaned = (htmlStr || '')
+          .replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        const txt = cleaned.replace(/<br\s*\/?>/gi, '').replace(/&nbsp;/gi, ' ').replace(/<[^>]+>/g, '').trim();
+        return txt ? cleaned.trim() : '';
+      };
+
+      window.initCmsRichEditors = (root = document) => {
+        root.querySelectorAll('main textarea, #page-sections-container textarea').forEach((ta) => {
+          if (ta.readOnly || ta.disabled || ta.dataset.noToolbar === '1' || skipNames.has(ta.name)) return;
+          if (ta.dataset.toolbarReady === '1') {
+            if (ta._syncFromValue) ta._syncFromValue();
+            return;
+          }
+          ta.dataset.toolbarReady = '1';
+
+          const ph = defaultPlaceholderFor(ta);
+          const wrap = document.createElement('div');
+          wrap.className = 'cms-rte-wrap rounded-lg border border-[#D4DAE3] bg-white overflow-hidden focus-within:border-[#1B2A4A] focus-within:ring-1 focus-within:ring-[#1B2A4A]/20';
+          const bar = document.createElement('div');
+          bar.className = 'cms-rte-toolbar flex flex-wrap items-center gap-1 px-2 py-1.5 bg-[#F4F6F8] border-b border-[#E2E6EC] text-[11px] font-bold text-[#1B2A4A]';
+
+          const editor = document.createElement('div');
+          editor.contentEditable = 'true';
+          editor.className = 'cms-wysiwyg-editor w-full px-3 py-2 text-xs text-[#1A1A1A] bg-white';
+          editor.style.minHeight = Math.max(76, (parseInt(ta.getAttribute('rows') || '3', 10) * 24)) + 'px';
+          editor.setAttribute('data-placeholder', ph);
+          editor.innerHTML = toEditorHtml(ta.value);
+
+          let sourceMode = false;
+          const syncToTextarea = () => {
+            if (sourceMode) return;
+            ta.value = cleanEditorHtml(editor.innerHTML);
+          };
+          ta._syncFromValue = () => {
+            editor.innerHTML = toEditorHtml(ta.value);
+          };
+
+          const exec = (cmd, val = null) => {
+            editor.focus();
+            document.execCommand(cmd, false, val);
+            syncToTextarea();
+          };
+
+          const btns = [
+            { label: 'B', title: 'Bold (Ctrl+B)', cls: 'font-extrabold', fn: () => exec('bold') },
+            { label: 'I', title: 'Italic (Ctrl+I)', cls: 'italic', fn: () => exec('italic') },
+            { label: 'U', title: 'Underline (Ctrl+U)', cls: 'underline', fn: () => exec('underline') },
+            { label: 'H2', title: 'Heading 2', cls: '', fn: () => exec('formatBlock', '<h2>') },
+            { label: 'H3', title: 'Heading 3', cls: '', fn: () => exec('formatBlock', '<h3>') },
+            { label: '¶ Text', title: 'Normal Paragraph', cls: '', fn: () => exec('formatBlock', '<p>') },
+            { label: '• List', title: 'Bullet List', cls: '', fn: () => exec('insertUnorderedList') },
+            { label: '1. List', title: 'Numbered List', cls: '', fn: () => exec('insertOrderedList') },
+            { label: '❝ Quote', title: 'Blockquote', cls: '', fn: () => exec('formatBlock', '<blockquote>') },
+            {
+              label: '🔗 Link', title: 'Insert Link', cls: '', fn: () => {
+                const url = window.prompt('Enter URL (e.g. https://jkkmct.edu.in or /admission/):', 'https://');
+                if (url) exec('createLink', url);
+              }
+            },
+            { label: 'Clear', title: 'Remove formatting', cls: 'text-[#5A6472]', fn: () => exec('removeFormat') },
+          ];
+
+          btns.forEach((b) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = b.label;
+            btn.title = b.title;
+            btn.className = `px-2 py-0.5 rounded border border-[#D4DAE3] bg-white hover:bg-[#1B2A4A] hover:text-white transition-colors cursor-pointer ${b.cls}`;
+            btn.addEventListener('mousedown', (ev) => ev.preventDefault());
+            btn.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              if (sourceMode) return;
+              b.fn();
+            });
+            bar.appendChild(btn);
+          });
+
+          const srcBtn = document.createElement('button');
+          srcBtn.type = 'button';
+          srcBtn.textContent = '</> Source';
+          srcBtn.title = 'Switch between Visual Editor and HTML Source';
+          srcBtn.className = 'ml-auto px-2 py-0.5 rounded border border-[#D4DAE3] bg-white text-[#5A6472] hover:bg-[#1B2A4A] hover:text-white transition-colors cursor-pointer';
+          srcBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            sourceMode = !sourceMode;
+            if (sourceMode) {
+              syncToTextarea();
+              editor.classList.add('hidden');
+              ta.classList.remove('hidden');
+              srcBtn.textContent = 'Visual Editor';
+              srcBtn.classList.add('bg-[#C9A227]/30', 'text-[#1B2A4A]');
+            } else {
+              editor.innerHTML = toEditorHtml(ta.value);
+              ta.classList.add('hidden');
+              editor.classList.remove('hidden');
+              srcBtn.textContent = '</> Source';
+              srcBtn.classList.remove('bg-[#C9A227]/30', 'text-[#1B2A4A]');
+            }
+          });
+          bar.appendChild(srcBtn);
+
+          ta.parentNode.insertBefore(wrap, ta);
+          wrap.appendChild(bar);
+          wrap.appendChild(editor);
+          ta.classList.remove('rounded-lg', 'border', 'border-[#D4DAE3]');
+          ta.classList.add('hidden', 'border-0', 'rounded-none', 'focus:outline-none', 'w-full', 'px-3', 'py-2', 'font-mono', 'text-xs');
+          wrap.appendChild(ta);
+
+          editor.addEventListener('input', syncToTextarea);
+          editor.addEventListener('blur', syncToTextarea);
+          editor.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey)) return;
+            const k = e.key.toLowerCase();
+            if (k === 'b') { e.preventDefault(); exec('bold'); }
+            else if (k === 'i') { e.preventDefault(); exec('italic'); }
+            else if (k === 'u') { e.preventDefault(); exec('underline'); }
+          });
+
+          const form = ta.closest('form');
+          if (form && !form.dataset.rteBound) {
+            form.dataset.rteBound = '1';
+            form.addEventListener('submit', () => {
+              form.querySelectorAll('.cms-wysiwyg-editor').forEach((ed) => {
+                if (ed.classList.contains('hidden')) return;
+                const hiddenTa = ed.parentNode.querySelector('textarea');
+                if (hiddenTa) hiddenTa.value = cleanEditorHtml(ed.innerHTML);
+              });
+            });
+          }
+        });
+      };
+
+      window.initCmsRichEditors(document);
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

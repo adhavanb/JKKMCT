@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+
+@theme {
+  --color-navy-900: #1F2A44;
+  --color-navy-800: #235AA5;
+  --color-navy-700: #2C69BE;
+  --color-navy-600: #3B7AD1;
+  --color-paper: #FFFFFF;
+  --color-mist: #E8F0FE;
+  --color-ink: #111827;
+  --color-ink-muted: #475569;
+  --color-gold: #F59E0B;
+  --color-gold-light: #FFD44D;
+
+  --font-display: 'Bricolage Grotesque', Georgia, serif;
+  --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-ta-display: 'Anek Tamil', 'Noto Sans Tamil', sans-serif;
+  --font-ta-body: 'Noto Sans Tamil', 'Anek Tamil', sans-serif;
+}
+
+/* 3D Isometric Perspective Bento Grid for Campus Navigation Overlay */
+.campus-nav-viewport {
+  perspective: 1100px;
+}
+.campus-nav-board {
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: grab;
+}
+.campus-nav-board:active {
+  cursor: grabbing;
+}
+@media (min-width: 768px) {
+  .campus-nav-board {
+    transform: rotateX(20deg) rotateZ(-5deg) scale(0.98);
+  }
+}
+.campus-nav-card {
+  min-height: 118px;
+  background-color: #E8F0FE;
+  border: 1px solid rgba(191, 219, 254, 0.7);
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+.campus-nav-card:hover,
+.campus-nav-card:focus-within,
+.campus-nav-card.is-active {
+  background-color: #1F2A44;
+  border: 2px solid #F59E0B;
+  transform: translateZ(28px) translateY(-5px);
+  box-shadow: 0 20px 38px -10px rgba(245, 158, 11, 0.45);
+}
+.campus-nav-card:hover .nav-card-num,
+.campus-nav-card:focus-within .nav-card-num,
+.campus-nav-card.is-active .nav-card-num {
+  background-color: #F59E0B;
+  color: #1F2A44;
+}
+.campus-nav-card:hover .nav-card-title,
+.campus-nav-card:focus-within .nav-card-title,
+.campus-nav-card.is-active .nav-card-title {
+  color: #FFFFFF;
+}
+.campus-nav-card:hover .nav-sub-pill,
+.campus-nav-card:focus-within .nav-sub-pill,
+.campus-nav-card.is-active .nav-sub-pill {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+.campus-nav-card:hover .nav-sub-pill:hover,
+.campus-nav-card:focus-within .nav-sub-pill:hover,
+.campus-nav-card.is-active .nav-sub-pill:hover {
+  background-color: #F59E0B;
+  color: #1F2A44;
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-nav-board,
+  .campus-nav-card {
+    transform: none !important;
+    transition: none !important;
+  }
+}

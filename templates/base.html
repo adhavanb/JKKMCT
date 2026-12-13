@@ -1,0 +1,1140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ active_lang|default:'en' }}" data-lang="{{ active_lang|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if cms_seo and cms_seo.meta_title %}{{ cms_seo.meta_title }}{% else %}{% block title %}{% if active_lang == 'ta' %}{{ cms_settings.college_name_ta|default:"ஜே.கே.கே. முனிராஜா தொழில்நுட்பக் கல்லூரி (தன்னாட்சி)" }} — JKKMCT{% else %}{{ cms_settings.college_name|default:"J.K.K. Munirajah College of Technology" }} (Autonomous) — JKKMCT{% endif %}{% endblock %}{% endif %}</title>
+  <meta name="description" content="{% if cms_seo and cms_seo.meta_description %}{{ cms_seo.meta_description }}{% else %}{% block meta_description %}J.K.K. Munirajah College of Technology (Autonomous), T.N. Palayam, Gobichettipalayam, Erode — Anna University affiliated, AICTE approved, NAAC 'A' Grade (3.09).{% endblock %}{% endif %}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}J.K.K. Munirajah College of Technology (Autonomous) — JKKMCT{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Established 2008 in T.N. Palayam, Gobichettipalayam, Erode. NAAC 'A' Grade (3.09), 10-Year Autonomous Status (2024–34), AICTE Approved, Affiliated to Anna University.{% endblock %}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/about-campus.webp' %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Preload core font files (including bundled Noto Sans Tamil) -->
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="preload" href="{% static 'fonts/bricolage-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/manrope-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/noto-sans-tamil-tamil.woff2' %}" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+  <!-- Three.js is resolved through this import map by static/js/hero-3d.js.
+       GSAP/ScrollTrigger are loaded here so the hero can drive camera motion
+       from scroll in a single, coordinated scene. Assets are self-hosted so the
+       experience does not depend on a third-party CDN being reachable. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "{% static 'vendor/three/three.module.min.js' %}"
+      }
+    }
+  </script>
+  <script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+  <script src="{% static 'vendor/gsap/ScrollTrigger.min.js' %}" defer></script>
+
+  {% if cms_settings %}
+  <style id="cms-theme-tokens">
+    {% if cms_settings.brand_navy_hex != '#1B2A4A' or cms_settings.brand_gold_hex != '#C9A227' %}
+    :root {
+      --navy-900: {{ cms_settings.brand_navy_hex }};
+      --navy-700: {{ cms_settings.brand_navy_hex }};
+      --navy-600: {{ cms_settings.brand_navy_hex }};
+      --color-navy-900: {{ cms_settings.brand_navy_hex }};
+      --color-navy-700: {{ cms_settings.brand_navy_hex }};
+      --color-navy-600: {{ cms_settings.brand_navy_hex }};
+      --gold: {{ cms_settings.brand_gold_hex }};
+      --gold-light: {{ cms_settings.brand_gold_hex }};
+      --color-gold: {{ cms_settings.brand_gold_hex }};
+      --color-gold-light: {{ cms_settings.brand_gold_hex }};
+    }
+    .bg-navy-900, .bg-navy-800, .bg-navy-950, .bg-\[\#061020\], .bg-\[\#1B2A4A\], .pro-card-dark {
+      background-color: {{ cms_settings.brand_navy_hex }} !important;
+    }
+    .text-navy-900, .text-navy-700, .text-\[\#1B2A4A\] {
+      color: {{ cms_settings.brand_navy_hex }} !important;
+    }
+    .bg-gold, .btn-gold, .bg-\[\#C9A227\] {
+      background-color: {{ cms_settings.brand_gold_hex }} !important;
+    }
+    .border-gold, .border-l-gold {
+      border-color: {{ cms_settings.brand_gold_hex }} !important;
+    }
+    {% endif %}
+  </style>
+  {% endif %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-paper text-ink antialiased selection:bg-gold selection:text-navy-900">
+  <a href="#main-content" class="skip-link">
+    <span class="lang-only-en">Skip to main content</span>
+    <span class="lang-only-ta font-ta-body">முதன்மை உள்ளடக்கத்திற்குச் செல்லவும்</span>
+  </a>
+
+  <!-- Signature Device 1: The Gold Thread -->
+  <div class="gold-thread-rail" aria-hidden="true">
+    <div class="gold-thread-fill"></div>
+  </div>
+
+  <!-- Thin Top Contact & Accreditation Bar (Compact) -->
+  <div class="bg-[#153D75] text-paper border-b border-white/15 text-[11px]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5">
+        <span>
+          <span class="lang-only-en">Phone:</span><span class="lang-only-ta font-ta-body">தொலைபேசி:</span>
+          <a href="tel:{{ cms_settings.office_phone|default:'04285-260754'|cut:'/'|cut:' ' }}" class="underline decoration-gold/70 hover:text-[var(--gold-light)]">{{ cms_settings.office_phone|default:"04285-260754" }}</a>
+        </span>
+        <span>
+          <span class="lang-only-en">Admission:</span><span class="lang-only-ta font-ta-body">சேர்க்கை:</span>
+          <a href="tel:{{ cms_settings.admission_helpline|default:'7010262520' }}" class="underline decoration-gold/70 hover:text-[var(--gold-light)]">{{ cms_settings.admission_helpline|default:"7010262520" }}</a>
+        </span>
+        <span class="hidden sm:inline">
+          <span class="lang-only-en">Placement:</span><span class="lang-only-ta font-ta-body">வேலைவாய்ப்பு:</span>
+          <a href="tel:{{ cms_settings.placement_officer_phone|default:'9566951629' }}" class="underline decoration-gold/70 hover:text-[var(--gold-light)]">{{ cms_settings.placement_officer_phone|default:"9566951629" }}</a>
+        </span>
+        <span class="hidden md:inline"><a href="mailto:{{ cms_settings.general_email|default:'principal@jkkmct.edu.in' }}" class="underline decoration-gold/70 hover:text-[var(--gold-light)]">{{ cms_settings.general_email|default:"principal@jkkmct.edu.in" }}</a></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] tracking-wide uppercase">
+        <span class="text-[var(--gold-light)] font-mono font-bold" title="Counselling Code subject to official college confirmation">Counselling Code: {{ cms_settings.tnea_code|default:"2758" }}{% if not cms_settings.tnea_confirmed %} [TBC]{% endif %}</span>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="{% url 'core:support_naac' %}" class="text-[var(--gold-light)] font-semibold hover:underline">NAAC</a>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="{% url 'core:support_iqac' %}" class="hover:text-[var(--gold-light)]">IQAC</a>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="{% url 'core:life_at_jkkmct' %}" class="hover:text-[var(--gold-light)]">Life at JKKMCT</a>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="{% url 'core:support_idealab' %}" class="hover:text-[var(--gold-light)]">AICTE-IDEA LAB</a>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="https://jkkmct.edu.in/JKKMCT-NIRF2026.pdf" target="_blank" rel="noopener" class="hover:text-[var(--gold-light)]">NIRF 2026</a>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="https://nad.digilocker.gov.in/" target="_blank" rel="noopener" class="hover:text-[var(--gold-light)]">DigiLocker</a>
+        <span aria-hidden="true" class="text-white/30">|</span>
+        <a href="{% url 'core:campus_3d' %}" class="text-[var(--gold-light)] font-semibold hover:underline">
+          <span class="lang-only-en">3D Campus</span>
+          <span class="lang-only-ta font-ta-body">3D வளாகம்</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brand Banner Row (Compact Height — Full College Name Clearly Visible) -->
+  <div class="bg-navy-900 text-white border-b border-white/15">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-1.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
+      <a href="{% url 'core:home' %}" class="flex items-center gap-3 min-w-0 w-full sm:w-auto">
+        <img src="{% static 'img/jkkmct-crest.png' %}" alt="JKKMCT Crest" width="48" height="48" fetchpriority="high" decoding="async" class="w-11 h-11 sm:w-12 sm:h-12 object-contain bg-white rounded-[4px] p-0.5 border border-gold/75 shadow-sm shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span class="font-display font-bold text-sm sm:text-lg lg:text-xl leading-tight text-white">
+              <span class="lang-only-en">{{ cms_settings.college_name|default:"J.K.K. Munirajah College of Technology" }}</span>
+              <span class="lang-only-ta font-ta-display">{{ cms_settings.college_name_ta|default:"ஜே.கே.கே. முனிராஜா தொழில்நுட்பக் கல்லூரி" }}</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full border border-gold/70 bg-navy-700 text-[var(--gold-light)] font-mono text-[10px] font-semibold whitespace-nowrap">
+              <span class="lang-only-en">Autonomous</span>
+              <span class="lang-only-ta font-ta-body">தன்னாட்சி</span>
+            </span>
+          </div>
+          <p class="hidden sm:block text-[11px] sm:text-xs text-paper/80 leading-snug">
+            <span class="lang-only-en">T.N. Palayam, Gobichettipalayam, Erode — 638506 • Approved by AICTE • Affiliated to Anna University</span>
+            <span class="lang-only-ta font-ta-body">டி.என். பாளையம், கோபிச்செட்டிபாளையம், ஈரோடு — 638506 • AICTE &amp; அண்ணா பல்கலைக்கழக அங்கீகாரம்</span>
+          </p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0 justify-end sm:justify-start self-end sm:self-auto">
+        <!-- Strict EN | தமிழ் Switcher -->
+        <div role="group" aria-label="Language switcher" class="inline-flex items-center border border-white/25 rounded-[7px] p-0.5 text-[11px] font-semibold">
+          <button type="button" data-lang-btn="en" aria-pressed="true" class="px-2 py-1 rounded-[5px] transition-colors aria-[pressed=true]:bg-gold aria-[pressed=true]:text-navy-900 text-white">EN</button>
+          <button type="button" data-lang-btn="ta" aria-pressed="false" class="px-2 py-1 rounded-[5px] font-ta-body transition-colors aria-[pressed=true]:bg-gold aria-[pressed=true]:text-navy-900 text-white">தமிழ்</button>
+        </div>
+
+        <button type="button" data-search-open aria-label="Search site" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] border border-white/25 text-[11px] text-paper hover:border-gold hover:text-[var(--gold-light)] transition-colors whitespace-nowrap">
+          <span class="lang-only-en">Search</span>
+          <span class="lang-only-ta font-ta-body">தேடுக</span>
+          <kbd class="font-mono text-[9px] px-1 py-0.5 bg-navy-700 rounded-[2px] text-[var(--gold-light)]">Ctrl+K</kbd>
+        </button>
+
+        <span class="hidden sm:inline-flex">
+          <a href="{% url 'core:admission' %}" class="btn-gold hidden sm:inline-flex text-xs py-1.5 px-3.5 whitespace-nowrap">
+            <span class="lang-only-en">Apply Now</span>
+            <span class="lang-only-ta font-ta-body">விண்ணப்பிக்க</span>
+          </a>
+        </span>
+
+        <button type="button" data-drawer-open aria-label="Open menu" class="lg:hidden inline-flex items-center justify-center px-2.5 py-1.5 rounded-[7px] border border-white/30 text-xs font-semibold text-white hover:border-gold">
+          <span class="lang-only-en">Menu</span>
+          <span class="lang-only-ta font-ta-body">பட்டியல்</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Single-Line Navigation Bar (Hidden by default; toggled via Full-Page Menu) -->
+  <header id="desktop-top-nav" class="sticky top-0 z-40 hidden bg-navy-700 text-white border-b border-gold/40 shadow-sm">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+      <nav aria-label="Primary Navigation" class="flex items-center justify-between gap-2 text-[13px] font-semibold text-paper">
+        <div class="flex items-center gap-7">
+          <a href="{% url 'core:home' %}" class="py-1.5 whitespace-nowrap hover:text-[var(--gold-light)] transition-colors">
+            <span class="lang-only-en">Home</span>
+            <span class="lang-only-ta font-ta-body">முகப்பு</span>
+          </a>
+
+          <!-- About Us -->
+          <div class="relative nav-dropdown">
+            <button type="button" aria-expanded="false" aria-haspopup="true" class="py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">About Us</span>
+              <span class="lang-only-ta font-ta-body">எங்களைப் பற்றி</span>
+              <span aria-hidden="true" class="text-[10px] text-[var(--gold-light)]">▾</span>
+            </button>
+            <div class="nav-dropdown-panel absolute left-0 top-full w-64 bg-navy-900 border border-white/20 rounded-[2px] py-2 shadow-2xl z-50">
+              <a href="{% url 'core:about_trust' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">About Trust</span><span class="lang-only-ta font-ta-body">அறக்கட்டளை பற்றி</span></a>
+              <a href="{% url 'core:vision_mission' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Vision &amp; Mission</span><span class="lang-only-ta font-ta-body">தொலைநோக்கு &amp; இலக்கு</span></a>
+              <a href="{% url 'core:founder_desk' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Founder Desk</span><span class="lang-only-ta font-ta-body">நிறுவனர் உரை</span></a>
+              <a href="{% url 'core:chairman_desk' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Chairman Desk</span><span class="lang-only-ta font-ta-body">தலைவர் உரை</span></a>
+              <a href="{% url 'core:secretary_desk' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Secretary Desk</span><span class="lang-only-ta font-ta-body">செயலாளர் உரை</span></a>
+              <a href="{% url 'core:director_research_desk' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Director Research</span><span class="lang-only-ta font-ta-body">ஆராய்ச்சி இயக்குநர் உரை</span></a>
+              <a href="{% url 'core:principal_desk' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Principal Desk</span><span class="lang-only-ta font-ta-body">முதல்வர் உரை</span></a>
+              <a href="{% url 'core:ranking_accreditation' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Ranking &amp; Accreditation</span><span class="lang-only-ta font-ta-body">தரவரிசை &amp; அங்கீகாரம்</span></a>
+              <a href="{% url 'core:committees' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Committees</span><span class="lang-only-ta font-ta-body">குழுக்கள்</span></a>
+              <a href="{% url 'core:strategic_plan' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Strategic Plan (2023–27)</span><span class="lang-only-ta font-ta-body">மூலோபாயத் திட்டம்</span></a>
+              <a href="{% url 'core:documents' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Disclosures &amp; Documents</span><span class="lang-only-ta font-ta-body">ஆவண மையம்</span></a>
+              <a href="{% url 'core:contact' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Contact Us</span><span class="lang-only-ta font-ta-body">தொடர்பு கொள்ள</span></a>
+            </div>
+          </div>
+
+          <!-- Academics -->
+          <div class="relative nav-dropdown">
+            <button type="button" aria-expanded="false" aria-haspopup="true" class="py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">Academics</span>
+              <span class="lang-only-ta font-ta-body">கல்வி</span>
+              <span aria-hidden="true" class="text-[10px] text-[var(--gold-light)]">▾</span>
+            </button>
+            <div class="nav-dropdown-panel absolute left-0 top-full w-64 bg-navy-900 border border-white/20 rounded-[4px] py-2 shadow-2xl z-50">
+              <div class="px-4 pt-1 pb-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--gold-light)]/90">
+                <span class="lang-only-en">Departments</span><span class="lang-only-ta font-ta-body">துறைகள்</span>
+              </div>
+              <a href="{% url 'core:departments_ug' %}" class="flex items-center justify-between px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]">
+                <span><span class="lang-only-en">UG Departments</span><span class="lang-only-ta font-ta-body">UG துறைகள் (இளங்கலை)</span></span>
+                <span class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-[var(--gold-light)]">B.E / B.Tech</span>
+              </a>
+              <a href="{% url 'core:departments_pg' %}" class="flex items-center justify-between px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]">
+                <span><span class="lang-only-en">PG Departments</span><span class="lang-only-ta font-ta-body">PG துறைகள் (முதுகலை)</span></span>
+                <span class="px-1.5 py-0.5 rounded bg-gold/20 text-[10px] font-mono text-[var(--gold-light)]">M.E / MBA / MCA</span>
+              </a>
+              <a href="{% url 'core:departments' %}" class="block px-4 py-1.5 text-[11px] text-white/75 hover:bg-navy-700 hover:text-[var(--gold-light)] border-b border-white/10 mb-1">
+                <span class="lang-only-en">All Departments (12) →</span><span class="lang-only-ta font-ta-body">அனைத்து துறைகள் (12) →</span>
+              </a>
+              <a href="{% url 'core:programmes' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Programmes Offered (15)</span><span class="lang-only-ta font-ta-body">பாடப்பிரிவுகள் (15)</span></a>
+              <a href="{% url 'core:events' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Events &amp; Activities</span><span class="lang-only-ta font-ta-body">நிகழ்வுகள் &amp; செயல்பாடுகள்</span></a>
+              <a href="{% url 'core:achievements' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Achievements</span><span class="lang-only-ta font-ta-body">சாதனைகள்</span></a>
+              <a href="{% url 'core:library' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Learning Centre (Library)</span><span class="lang-only-ta font-ta-body">கற்றல் மையம் (நூலகம்)</span></a>
+              <a href="{% url 'core:campus_3d' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">3D Campus Explorer</span><span class="lang-only-ta font-ta-body">3D வளாக உலா</span></a>
+            </div>
+          </div>
+
+          <a href="{% url 'core:admission' %}" class="py-1.5 whitespace-nowrap hover:text-[var(--gold-light)] transition-colors">
+            <span class="lang-only-en">Admission</span>
+            <span class="lang-only-ta font-ta-body">சேர்க்கை</span>
+          </a>
+
+          <a href="{% url 'core:examinations' %}" class="py-1.5 whitespace-nowrap hover:text-[var(--gold-light)] transition-colors">
+            <span class="lang-only-en">Examinations</span>
+            <span class="lang-only-ta font-ta-body">தேர்வுகள்</span>
+          </a>
+
+          <!-- Placement -->
+          <div class="relative nav-dropdown">
+            <button type="button" aria-expanded="false" aria-haspopup="true" class="py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">Placement</span>
+              <span class="lang-only-ta font-ta-body">வேலைவாய்ப்பு</span>
+              <span aria-hidden="true" class="text-[10px] text-[var(--gold-light)]">▾</span>
+            </button>
+            <div class="nav-dropdown-panel absolute left-0 top-full w-56 bg-navy-900 border border-white/20 rounded-[2px] py-2 shadow-2xl z-50">
+              <a href="{% url 'core:placement_training' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Training Methodologies</span><span class="lang-only-ta font-ta-body">பயிற்சி முறைகள்</span></a>
+              <a href="{% url 'core:placement_mous' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">MoUs</span><span class="lang-only-ta font-ta-body">புரிந்துணர்வு ஒப்பந்தங்கள்</span></a>
+              <a href="{% url 'core:placement_recruiters' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Our Recruiters</span><span class="lang-only-ta font-ta-body">நிறுவனங்கள்</span></a>
+              <a href="{% url 'core:placement_records' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Placement Records</span><span class="lang-only-ta font-ta-body">வேலைவாய்ப்பு பதிவுகள்</span></a>
+            </div>
+          </div>
+
+          <!-- Research -->
+          <div class="relative nav-dropdown">
+            <button type="button" aria-expanded="false" aria-haspopup="true" class="py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">Research</span>
+              <span class="lang-only-ta font-ta-body">ஆராய்ச்சி</span>
+              <span aria-hidden="true" class="text-[10px] text-[var(--gold-light)]">▾</span>
+            </button>
+            <div class="nav-dropdown-panel absolute left-0 top-full w-56 bg-navy-900 border border-white/20 rounded-[2px] py-2 shadow-2xl z-50">
+              <a href="{% url 'core:research_policy' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Research Policies</span><span class="lang-only-ta font-ta-body">ஆராய்ச்சிக் கொள்கை</span></a>
+              <a href="{% url 'core:research_faculty' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Faculty Research Works</span><span class="lang-only-ta font-ta-body">பேராசிரியர் ஆய்வுகள்</span></a>
+              <a href="{% url 'core:research_patents' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Patent Publications</span><span class="lang-only-ta font-ta-body">காப்புரிமை வெளியீடுகள்</span></a>
+              <a href="{% url 'core:research_funding' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Funding Projects</span><span class="lang-only-ta font-ta-body">நிதியுதவித் திட்டங்கள்</span></a>
+              <a href="{% url 'core:research_projects' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Student Projects</span><span class="lang-only-ta font-ta-body">மாணவர் திட்டங்கள்</span></a>
+            </div>
+          </div>
+
+          <!-- Support Corner -->
+          <div class="relative nav-dropdown">
+            <button type="button" aria-expanded="false" aria-haspopup="true" class="py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">Support Corner</span>
+              <span class="lang-only-ta font-ta-body">உதவிப் பிரிவு</span>
+              <span aria-hidden="true" class="text-[10px] text-[var(--gold-light)]">▾</span>
+            </button>
+            <div class="nav-dropdown-panel absolute right-0 top-full w-[520px] bg-navy-900 border border-white/20 rounded-[2px] p-4 shadow-2xl z-50">
+              <div class="grid grid-cols-3 gap-4 text-xs">
+                <div>
+                  <p class="font-mono text-[10px] uppercase text-[var(--gold-light)] mb-2">
+                    <span class="lang-only-en">Student Support</span><span class="lang-only-ta font-ta-body">மாணவர் உதவி</span>
+                  </p>
+                  <a href="{% url 'core:support_grievance' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Online Grievance</span><span class="lang-only-ta font-ta-body">இணைய குறைதீர்ப்பு</span></a>
+                  <a href="{% url 'core:support_antiragging' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Anti-Ragging</span><span class="lang-only-ta font-ta-body">பகடிவதை தடுப்பு</span></a>
+                  <a href="{% url 'core:support_scst' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">SC/ST Cell</span><span class="lang-only-ta font-ta-body">SC/ST பிரிவு</span></a>
+                  <a href="{% url 'core:support_icc' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Internal Complaint Committee</span><span class="lang-only-ta font-ta-body">உள் புகார் குழு</span></a>
+                  <a href="{% url 'core:support_counsellor' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Students Counsellor</span><span class="lang-only-ta font-ta-body">மாணவர் ஆலோசகர்</span></a>
+                  <a href="{% url 'core:support_helpdesk' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">HelpDesk</span><span class="lang-only-ta font-ta-body">உதவி மையம்</span></a>
+                  <a href="{% url 'core:bus_routes' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Bus Routes</span><span class="lang-only-ta font-ta-body">பேருந்து வழித்தடங்கள்</span></a>
+                </div>
+                <div>
+                  <p class="font-mono text-[10px] uppercase text-[var(--gold-light)] mb-2">
+                    <span class="lang-only-en">Quality</span><span class="lang-only-ta font-ta-body">தர உறுதி</span>
+                  </p>
+                  <a href="{% url 'core:support_naac' %}" class="block py-1.5 hover:text-[var(--gold-light)]">NAAC</a>
+                  <a href="{% url 'core:support_iqac' %}" class="block py-1.5 hover:text-[var(--gold-light)]">IQAC</a>
+                  <a href="{% url 'core:documents' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Document Centre</span><span class="lang-only-ta font-ta-body">ஆவண மையம்</span></a>
+                  <a href="{% url 'core:support_feedback' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Feedback Reports</span><span class="lang-only-ta font-ta-body">கருத்து அறிக்கைகள்</span></a>
+                </div>
+                <div>
+                  <p class="font-mono text-[10px] uppercase text-[var(--gold-light)] mb-2">
+                    <span class="lang-only-en">Community</span><span class="lang-only-ta font-ta-body">சமூகம்</span>
+                  </p>
+                  <a href="{% url 'core:support_alumni' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Alumni Registration</span><span class="lang-only-ta font-ta-body">முன்னாள் மாணவர்</span></a>
+                  <a href="{% url 'core:support_welfare' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Faculty Welfare Club</span><span class="lang-only-ta font-ta-body">ஆசிரியர் நல மன்றம்</span></a>
+                  <a href="{% url 'core:life_at_jkkmct' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">Life at JKKMCT</span><span class="lang-only-ta font-ta-body">வளாக வாழ்க்கை</span></a>
+                  <a href="{% url 'core:support_idealab' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">AICTE IDEA Lab</span><span class="lang-only-ta font-ta-body">AICTE IDEA ஆய்வகம்</span></a>
+                  <a href="{% url 'core:news_events' %}" class="block py-1.5 hover:text-[var(--gold-light)]"><span class="lang-only-en">News &amp; Events</span><span class="lang-only-ta font-ta-body">செய்திகள் &amp; நிகழ்வுகள்</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Events -->
+          <div class="relative nav-dropdown">
+            <a href="{% url 'core:events' %}" aria-haspopup="true" class="py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">Events</span>
+              <span class="lang-only-ta font-ta-body">நிகழ்வுகள்</span>
+              <span aria-hidden="true" class="text-[10px] text-[var(--gold-light)]">▾</span>
+            </a>
+            <div class="nav-dropdown-panel absolute left-0 top-full w-64 bg-navy-900 border border-white/20 rounded-[2px] py-2 shadow-2xl z-50">
+              <a href="{% url 'core:events' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Events &amp; Activities Showcase</span><span class="lang-only-ta font-ta-body">நிகழ்வுகள் &amp; செயல்பாடுகள்</span></a>
+              <a href="{% url 'core:news_events' %}" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Full News &amp; Circulars Archive</span><span class="lang-only-ta font-ta-body">முழு செய்தி &amp; நிகழ்வுத் தொகுப்பு</span></a>
+              <a href="{% url 'core:news_events' %}?special=1" class="block px-4 py-2 text-xs hover:bg-navy-700 hover:text-[var(--gold-light)]"><span class="lang-only-en">Special Days Archive</span><span class="lang-only-ta font-ta-body">சிறப்பு தினங்கள் தொகுப்பு</span></a>
+            </div>
+          </div>
+
+          {% for m_item in cms_header_menu %}
+            {% if not m_item.parent_label and m_item.label_en not in 'Home,About Us,Academics,Admission,Examinations,Placement,Research,Support Corner,Events,Contact Us' %}
+            <a href="{{ m_item.url }}" class="py-1.5 whitespace-nowrap hover:text-[var(--gold-light)] transition-colors">
+              <span class="lang-only-en">{{ m_item.label_en }}</span>
+              <span class="lang-only-ta font-ta-body">{{ m_item.label_ta|default:m_item.label_en }}</span>
+            </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="{% url 'core:contact' %}" class="py-1.5 whitespace-nowrap text-[var(--gold-light)] hover:underline">
+            <span class="lang-only-en">Contact Us</span>
+            <span class="lang-only-ta font-ta-body">தொடர்புக்கு</span>
+          </a>
+          <button type="button" id="close-top-nav-btn" aria-label="Hide Top Bar" title="Hide Top Bar"
+            class="w-7 h-7 rounded-lg bg-white/10 hover:bg-[#F59E0B] hover:text-[#1F2A44] text-white text-xs font-bold flex items-center justify-center transition-colors cursor-pointer">✕</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-In Drawer -->
+  <div id="mobile-drawer" hidden class="fixed inset-0 z-50 bg-navy-900 text-paper flex flex-col justify-between p-6 overflow-y-auto">
+    <div>
+      <div class="flex items-center justify-between pb-4 border-b border-white/15">
+        <span class="font-display font-bold text-lg text-[var(--gold-light)]">
+          <span class="lang-only-en">JKKMCT Menu</span>
+          <span class="lang-only-ta font-ta-display">வழிசெலுத்தல் பட்டியல்</span>
+        </span>
+        <button type="button" data-drawer-close class="px-3 py-1.5 rounded-[8px] border border-white/40 text-sm font-semibold text-white">
+          <span class="lang-only-en">Close ×</span>
+          <span class="lang-only-ta font-ta-body">மூடுக ×</span>
+        </button>
+      </div>
+      <div class="mt-5 space-y-4 text-sm">
+        <a href="{% url 'core:home' %}" data-drawer-close class="block font-display font-bold text-base text-white hover:text-[var(--gold-light)]"><span class="lang-only-en">Home</span><span class="lang-only-ta font-ta-body">முகப்பு</span></a>
+        <div class="border-t border-white/10 pt-3">
+          <p class="font-mono text-[11px] uppercase text-[var(--gold-light)] mb-2"><span class="lang-only-en">About Us</span><span class="lang-only-ta font-ta-body">எங்களைப் பற்றி</span></p>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="{% url 'core:about_trust' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">About Trust</span><span class="lang-only-ta font-ta-body">அறக்கட்டளை</span></a>
+            <a href="{% url 'core:vision_mission' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Vision &amp; Mission</span><span class="lang-only-ta font-ta-body">தொலைநோக்கு</span></a>
+            <a href="{% url 'core:founder_desk' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Founder Desk</span><span class="lang-only-ta font-ta-body">நிறுவனர்</span></a>
+            <a href="{% url 'core:chairman_desk' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Chairman Desk</span><span class="lang-only-ta font-ta-body">தலைவர்</span></a>
+            <a href="{% url 'core:secretary_desk' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Secretary Desk</span><span class="lang-only-ta font-ta-body">செயலாளர்</span></a>
+            <a href="{% url 'core:director_research_desk' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Director Research</span><span class="lang-only-ta font-ta-body">ஆராய்ச்சி இயக்குநர்</span></a>
+            <a href="{% url 'core:principal_desk' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Principal Desk</span><span class="lang-only-ta font-ta-body">முதல்வர்</span></a>
+            <a href="{% url 'core:ranking_accreditation' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Accreditation</span><span class="lang-only-ta font-ta-body">அங்கீகாரம்</span></a>
+            <a href="{% url 'core:committees' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Committees</span><span class="lang-only-ta font-ta-body">குழுக்கள்</span></a>
+          </div>
+        </div>
+        <div class="border-t border-white/10 pt-3">
+          <p class="font-mono text-[11px] uppercase text-[var(--gold-light)] mb-2"><span class="lang-only-en">Academics &amp; Campus</span><span class="lang-only-ta font-ta-body">கல்வி &amp; வளாகம்</span></p>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="{% url 'core:departments_ug' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">UG Departments</span><span class="lang-only-ta font-ta-body">UG துறைகள்</span></a>
+            <a href="{% url 'core:departments_pg' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">PG Departments</span><span class="lang-only-ta font-ta-body">PG துறைகள்</span></a>
+            <a href="{% url 'core:departments' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">All Departments (12)</span><span class="lang-only-ta font-ta-body">அனைத்து துறைகள்</span></a>
+            <a href="{% url 'core:programmes' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Programmes</span><span class="lang-only-ta font-ta-body">பாடப்பிரிவுகள்</span></a>
+            <a href="{% url 'core:admission' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Admission</span><span class="lang-only-ta font-ta-body">சேர்க்கை</span></a>
+            <a href="{% url 'core:examinations' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Examinations</span><span class="lang-only-ta font-ta-body">தேர்வுகள்</span></a>
+            <a href="{% url 'core:placement_records' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Placements</span><span class="lang-only-ta font-ta-body">வேலைவாய்ப்பு</span></a>
+            <a href="{% url 'core:research_policy' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Research</span><span class="lang-only-ta font-ta-body">ஆராய்ச்சி</span></a>
+            <a href="{% url 'core:campus_3d' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">3D Campus</span><span class="lang-only-ta font-ta-body">3D வளாகம்</span></a>
+            <a href="{% url 'core:events' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Events &amp; Activities</span><span class="lang-only-ta font-ta-body">நிகழ்வுகள்</span></a>
+            <a href="{% url 'core:news_events' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">News Archive</span><span class="lang-only-ta font-ta-body">செய்திகள்</span></a>
+          </div>
+        </div>
+        <div class="border-t border-white/10 pt-3">
+          <p class="font-mono text-[11px] uppercase text-[var(--gold-light)] mb-2"><span class="lang-only-en">Support &amp; Quality</span><span class="lang-only-ta font-ta-body">உதவி &amp; தரம்</span></p>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="{% url 'core:support_grievance' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Grievance</span><span class="lang-only-ta font-ta-body">குறைதீர்ப்பு</span></a>
+            <a href="{% url 'core:support_naac' %}" data-drawer-close class="hover:text-[var(--gold-light)]">NAAC</a>
+            <a href="{% url 'core:support_iqac' %}" data-drawer-close class="hover:text-[var(--gold-light)]">IQAC</a>
+            <a href="{% url 'core:documents' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Documents</span><span class="lang-only-ta font-ta-body">ஆவணங்கள்</span></a>
+            <a href="{% url 'core:bus_routes' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Bus Routes</span><span class="lang-only-ta font-ta-body">பேருந்துகள்</span></a>
+            <a href="{% url 'core:contact' %}" data-drawer-close class="hover:text-[var(--gold-light)]"><span class="lang-only-en">Contact</span><span class="lang-only-ta font-ta-body">தொடர்பு</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pt-5 border-t border-white/15 space-y-1.5 text-xs mt-6">
+      <p class="text-[var(--gold-light)] font-semibold">{{ cms_settings.office_phone|default:"04285-260754" }} • Admission: {{ cms_settings.admission_helpline|default:"7010262520" }} • Placement: {{ cms_settings.placement_officer_phone|default:"9566951629" }}</p>
+      <a href="{% url 'core:admission' %}" data-drawer-close class="btn-gold w-full mt-2">
+        <span class="lang-only-en">Apply Now</span>
+        <span class="lang-only-ta font-ta-body">இப்போது விண்ணப்பிக்க</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Master Command Palette / Spotlight Search Modal -->
+  <dialog id="search-palette" aria-label="Site search" class="fixed inset-0 m-auto z-[9999] w-[min(94vw,720px)] max-h-[85vh] rounded-[14px] border border-navy-900/20 bg-white text-ink p-0 shadow-2xl backdrop:bg-navy-900/80 overflow-hidden">
+    <div class="flex flex-col max-h-[85vh] w-full overflow-hidden">
+      <!-- Header / Input Row -->
+      <div class="p-3.5 sm:p-4 bg-navy-900 border-b border-white/15 flex items-center gap-3 flex-shrink-0">
+        <div class="text-gold flex-shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.7 10.7z"></path>
+          </svg>
+        </div>
+        <form action="{% url 'core:search' %}" method="get" class="flex-1 flex items-center gap-2 m-0" id="cmd-search-form">
+          <label for="cmd-search-input" class="sr-only">Search JKKMCT</label>
+          <input id="cmd-search-input" name="q" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="Search departments, courses, admissions, hostel, bus, NBA, DigiLocker..."
+                 class="w-full bg-transparent text-sm sm:text-base text-paper placeholder:text-paper/60 font-sans px-1 py-1 rounded">
+          <button type="submit" class="btn-gold text-xs py-1.5 px-3.5 rounded-[8px] font-semibold flex-shrink-0">
+            <span class="lang-only-en">Search</span><span class="lang-only-ta font-ta-body">தேடுக</span>
+          </button>
+        </form>
+        <button type="button" data-search-close aria-label="Close search" class="px-2.5 py-1 rounded-[6px] bg-white/15 hover:bg-white/25 text-xs font-mono text-white transition-colors">Esc</button>
+      </div>
+
+      <!-- Live Search Results & Quick Suggestions Container -->
+      <div id="search-palette-body" class="overflow-y-auto max-h-[calc(85vh-120px)] p-4 divide-y divide-gray-100 flex-1">
+        
+        <!-- Live Dynamic Results Box (rendered by JS as user types) -->
+        <div id="search-live-results" class="space-y-1.5" style="display: none;">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- Default Prompt & Popular Quick Searches (visible before typing) -->
+        <div id="search-default-prompts" class="space-y-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy-900 mb-2 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true"></span>
+              <span class="lang-only-en">Popular Searches &amp; Shortcuts</span>
+              <span class="lang-only-ta font-ta-body">பிரபலமான தேடல்கள்</span>
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" data-quick-search="CSE" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">B.E. CSE</button>
+              <button type="button" data-quick-search="AI &amp; Data Science" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">AI &amp; Data Science</button>
+              <button type="button" data-quick-search="Admissions 2026" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Admissions (TNEA 2758)</button>
+              <button type="button" data-quick-search="Hostel" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Hostels &amp; Dining</button>
+              <button type="button" data-quick-search="Bus Routes" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Bus Routes</button>
+              <button type="button" data-quick-search="Placement Records" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Placement Records</button>
+              <button type="button" data-quick-search="NBA" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">NBA Accreditation</button>
+              <button type="button" data-quick-search="DigiLocker" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">DigiLocker NAD</button>
+              <button type="button" data-quick-search="Patents" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Patents &amp; Research</button>
+              <button type="button" data-quick-search="Exam Timetable" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Exam Timetable</button>
+              <button type="button" data-quick-search="Anti Ragging" class="px-2.5 py-1 rounded-full bg-mist hover:bg-gold/25 text-navy-900 border border-navy-900/15 transition-colors font-medium">Anti-Ragging Cell</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-gray-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy-900 mb-2">
+              <span class="lang-only-en">Key Institutional Portals</span>
+              <span class="lang-only-ta font-ta-body">முக்கிய இணைப்புகள்</span>
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <a href="{% url 'core:departments' %}" class="p-2.5 rounded-[8px] bg-paper hover:bg-gold/15 border border-navy-900/15 transition-all flex flex-col">
+                <span class="font-bold text-navy-900">Departments</span>
+                <span class="text-[11px] text-ink-muted">All 12 Branches</span>
+              </a>
+              <a href="{% url 'core:programmes' %}" class="p-2.5 rounded-[8px] bg-paper hover:bg-gold/15 border border-navy-900/15 transition-all flex flex-col">
+                <span class="font-bold text-navy-900">Programmes</span>
+                <span class="text-[11px] text-ink-muted">UG &amp; PG Degrees</span>
+              </a>
+              <a href="{% url 'core:documents' %}" class="p-2.5 rounded-[8px] bg-paper hover:bg-gold/15 border border-navy-900/15 transition-all flex flex-col">
+                <span class="font-bold text-navy-900">NIRF &amp; NAAC</span>
+                <span class="text-[11px] text-ink-muted">Mandatory Disclosures</span>
+              </a>
+              <a href="{% url 'core:campus_3d' %}" class="p-2.5 rounded-[8px] bg-paper hover:bg-gold/15 border border-navy-900/15 transition-all flex flex-col">
+                <span class="font-bold text-navy-900">Campus Tour</span>
+                <span class="text-[11px] text-ink-muted">23.58 Acres Overview</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer keyboard navigation hint -->
+      <div class="p-2.5 px-4 bg-paper border-t border-gray-200 flex items-center justify-between text-[11px] text-ink-muted flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-gray-300 font-mono text-[10px]">↑</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white border border-gray-300 font-mono text-[10px]">↓</kbd> navigate</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-gray-300 font-mono text-[10px]">Enter</kbd> select</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-gray-300 font-mono text-[10px]">Esc</kbd> close</span>
+        </div>
+        <span class="font-semibold text-navy-900">Master Search • JKKMCT</span>
+      </div>
+    </div>
+  </dialog>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ==================== INSTITUTIONAL FOOTER ==================== -->
+  <footer class="bg-[#1A4B8C] text-white border-t-4 border-[#F5B81D] mt-0 overflow-hidden {% block footer_extra_class %}{% endblock %}">
+
+    <!-- Top Split Architectural Band: Left White Brand Panel + Right Deep Navy Menus & Contacts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left White Brand Panel with Real JKKMCT Logo & Angled Gold Divider -->
+      <div class="lg:col-span-3 bg-white text-[#1B2A4A] px-6 py-9 relative flex flex-col items-center justify-center text-center gap-3 z-10">
+        <!-- Diagonal White + Gold Slant Edge (Desktop) -->
+        <svg viewBox="0 0 40 400" preserveAspectRatio="none" aria-hidden="true" class="hidden lg:block absolute top-0 -right-8 w-8 h-full pointer-events-none">
+          <polygon points="0,0 32,0 0,400" fill="#FFFFFF"/>
+          <polygon points="32,0 40,0 8,400 0,400" fill="#F5B81D"/>
+        </svg>
+
+        <img src="{% if cms_settings and cms_settings.logo_light %}{{ cms_settings.logo_light.url }}{% else %}{% static 'img/jkkmct-crest.png' %}{% endif %}"
+             alt="JKKMCT Official Logo" width="84" height="84"
+             class="w-20 h-20 object-contain mx-auto">
+
+        <h3 class="font-display font-extrabold text-lg leading-snug text-[#1B2A4A]">
+          <span class="lang-only-en">{{ cms_settings.college_name|default:"J.K.K. Munirajah College of Technology" }}</span>
+          <span class="lang-only-ta font-ta-display">{{ cms_settings.college_name_ta|default:"ஜே.கே.கே. முனிராஜா தொழில்நுட்பக் கல்லூரி" }}</span>
+        </h3>
+
+        <span class="inline-block bg-[#F5B81D] text-[#1B2A4A] px-4 py-1 text-xs font-extrabold tracking-wide -skew-x-12 shadow-sm">
+          <span class="inline-block skew-x-12">(Autonomous)</span>
+        </span>
+
+        <p class="text-[11px] font-bold text-[#1B2A4A]/90 leading-relaxed border-y border-[#E2E6EC] py-2 w-full">
+          NAAC ‘A’ Grade (3.09) • AICTE Approved<br>Affiliated to Anna University
+        </p>
+
+        <p class="text-[11px] text-[#5A6472] leading-relaxed">
+          <span class="lang-only-en">{{ cms_settings.footer_about_en|default:"Established in 2008 by Annai J.K.K. Sampoorani Ammal Charitable Trust on a 23.58-acre campus near Gobichettipalayam, committed to academic excellence and innovation." }}</span>
+          <span class="lang-only-ta font-ta-body">{{ cms_settings.footer_about_ta|default:"அன்னை ஜே.கே.கே. சம்பூரணி அம்மாள் அறக்கட்டளையால் 2008-ல் டி.என். பாளையத்தில் நிறுவப்பட்ட தன்னாட்சிப் பொறியியல் கல்லூரி." }}</span>
+        </p>
+      </div>
+
+      <!-- Right Deep Navy Panel: 4 Menu Columns + Contact & Social Strip -->
+      <div class="lg:col-span-9 relative px-6 sm:px-10 lg:pl-14 lg:pr-10 py-10 flex flex-col justify-between gap-8">
+        <!-- Subtle Real Campus Building Silhouette -->
+        <img src="{% static 'img/campus-main.webp' %}" alt="" aria-hidden="true" loading="lazy"
+             class="hidden lg:block pointer-events-none select-none absolute right-0 bottom-0 h-full w-2/5 object-cover opacity-10">
+
+        <!-- 4 Real Menu Columns -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-7 relative z-10">
+
+          <!-- Col 1: Academics -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white/10 border border-[#F5B81D]/40 flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5B81D" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </span>
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Academics</h4>
+                <div class="w-7 h-0.5 bg-[#F5B81D] mt-1"></div>
+              </div>
+            </div>
+            <ul class="space-y-2 text-xs text-white/85">
+              <li><a href="{% url 'core:programmes' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Programmes (UG &amp; PG)</span></a></li>
+              <li><a href="{% url 'core:departments' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Departments (12)</span></a></li>
+              <li><a href="{% url 'core:news_events' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>News &amp; Circulars</span></a></li>
+              <li><a href="{% url 'core:examinations' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Examinations &amp; COE</span></a></li>
+              <li><a href="{% url 'core:research_policy' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Research &amp; Innovation</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Col 2: Campus Life -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white/10 border border-[#F5B81D]/40 flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5B81D" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              </span>
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Campus Life</h4>
+                <div class="w-7 h-0.5 bg-[#F5B81D] mt-1"></div>
+              </div>
+            </div>
+            <ul class="space-y-2 text-xs text-white/85">
+              <li><a href="{% url 'core:admission' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Admissions 2026</span></a></li>
+              <li><a href="{% url 'core:admission_helpdesk' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Admission Helpdesk</span></a></li>
+              <li><a href="{% url 'core:placement_training' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Training &amp; Placement</span></a></li>
+              <li><a href="{% url 'core:library' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Library &amp; e-Resources</span></a></li>
+              <li><a href="{% url 'core:events' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Events &amp; Activities</span></a></li>
+              <li><a href="{% url 'core:bus_routes' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Bus Routes &amp; Transport</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Governance -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white/10 border border-[#F5B81D]/40 flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5B81D" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Governance</h4>
+                <div class="w-7 h-0.5 bg-[#F5B81D] mt-1"></div>
+              </div>
+            </div>
+            <ul class="space-y-2 text-xs text-white/85">
+              <li><a href="{% url 'core:about_trust' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>About the Trust</span></a></li>
+              <li><a href="{% url 'core:vision_mission' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Vision, Mission &amp; Policy</span></a></li>
+              <li><a href="{% url 'core:strategic_plan' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Institutional Strategic Plan</span></a></li>
+              <li><a href="{% url 'core:support_naac' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>NAAC Accreditation (‘A’ – 3.09)</span></a></li>
+              <li><a href="{% url 'core:support_iqac' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>IQAC &amp; AQAR Documents</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Col 4: Resources & Portals (+ Dynamic CMS Footer Items) -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white/10 border border-[#F5B81D]/40 flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5B81D" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </span>
+              <div>
+                <h4 class="font-display font-bold text-sm text-white">Resources</h4>
+                <div class="w-7 h-0.5 bg-[#F5B81D] mt-1"></div>
+              </div>
+            </div>
+            <ul class="space-y-2 text-xs text-white/85">
+              <li><a href="{% url 'core:documents' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Mandatory Disclosure</span></a></li>
+              <li><a href="{% url 'core:support_grievance' %}" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>Grievance &amp; Anti-Ragging</span></a></li>
+              <li><a href="https://www.ugc.gov.in/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>UGC / AICTE / Anna Univ</span></a></li>
+              <li><a href="https://coeresults.jkkmct.edu.in" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>COE Results Portal</span></a></li>
+              <li><a href="https://www.nirfindia.org/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>NIRF / DigiLocker NAD</span></a></li>
+              {% for fitem in cms_footer_menu %}
+              <li><a href="{{ fitem.url }}" {% if fitem.open_in_new_tab %}target="_blank" rel="noopener"{% endif %} class="inline-flex items-center gap-1.5 hover:text-[#F5B81D] transition-colors"><span class="text-[#F5B81D] font-bold">›</span><span>{{ fitem.label_en }}</span></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Horizontal Contact & Social Strip -->
+        <div class="border-t border-white/15 pt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center text-xs relative z-10">
+          <!-- Address -->
+          <div class="flex items-start gap-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5B81D" class="shrink-0 mt-0.5" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+            <p class="text-white/85 leading-snug">
+              <span class="lang-only-en">{{ cms_settings.address_en|default:"T.N. Palayam Post, Gobichettipalayam Taluk, Erode – 638506, Tamil Nadu" }}</span>
+              <span class="lang-only-ta font-ta-body">{{ cms_settings.address_ta|default:"டி.என். பாளையம் அஞ்சல், கோபிச்செட்டிபாளையம், ஈரோடு – 638506" }}</span>
+            </p>
+          </div>
+
+          <!-- Phone Numbers -->
+          <div class="flex items-start gap-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5B81D" class="shrink-0 mt-0.5" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+            <div class="text-white/90 space-y-0.5">
+              <a href="tel:{{ cms_settings.office_phone|default:'04285-260754'|cut:'/'|cut:' ' }}" class="block hover:text-[#F5B81D]">{{ cms_settings.office_phone|default:"04285-260754 / 55" }}</a>
+              <a href="tel:{{ cms_settings.admission_helpline|default:'7010262520' }}" class="block hover:text-[#F5B81D] font-semibold text-[#F5B81D]">+91 {{ cms_settings.admission_helpline|default:"7010262520" }}</a>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="flex items-center gap-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#F5B81D" class="shrink-0" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <a href="mailto:{{ cms_settings.general_email|default:'principal@jkkmct.edu.in' }}" class="text-white/90 hover:text-[#F5B81D] break-all">{{ cms_settings.general_email|default:"principal@jkkmct.edu.in" }}</a>
+          </div>
+
+          <!-- Website & TNEA Code -->
+          <div class="flex items-center gap-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5B81D" stroke-width="2" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <div class="text-white/90">
+              <a href="{% url 'core:home' %}" class="block hover:text-[#F5B81D]">www.jkkmct.edu.in</a>
+              <span class="text-[10px] text-[#F5B81D] font-mono">TNEA Code: {{ cms_settings.tnea_code|default:"2758" }}</span>
+            </div>
+          </div>
+
+          <!-- Follow Us Social Icons -->
+          <div class="space-y-1.5">
+            <p class="font-display font-bold text-xs text-[#F5B81D]">Follow Us</p>
+            <div class="flex items-center gap-2">
+              <a href="{{ cms_settings.social_links_json.youtube|default:'https://www.youtube.com/@jkkmct' }}" target="_blank" rel="noopener" aria-label="YouTube" class="w-8 h-8 rounded-full border border-white/40 flex items-center justify-center hover:border-[#F5B81D] hover:text-[#F5B81D] transition-colors">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              </a>
+              <a href="{{ cms_settings.social_links_json.linkedin|default:'https://www.linkedin.com/school/jkk-munirajah-college-of-technology' }}" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-8 h-8 rounded-full border border-white/40 flex items-center justify-center hover:border-[#F5B81D] hover:text-[#F5B81D] transition-colors">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+              </a>
+              <a href="{{ cms_settings.social_links_json.facebook|default:'https://facebook.com/jkkmct' }}" target="_blank" rel="noopener" aria-label="Facebook" class="w-8 h-8 rounded-full border border-white/40 flex items-center justify-center hover:border-[#F5B81D] hover:text-[#F5B81D] transition-colors">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+              </a>
+              <a href="{{ cms_settings.social_links_json.whatsapp|default:'https://wa.me/917010262520' }}" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-8 h-8 rounded-full border border-white/40 flex items-center justify-center hover:border-[#F5B81D] hover:text-[#F5B81D] transition-colors">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Split Bar: Left Gold Copyright + Right White Utility Links & Back to Top -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 pb-14 md:pb-0 bg-white text-[#1B2A4A]">
+      <div class="lg:col-span-5 bg-[#F5B81D] text-[#1B2A4A] px-6 py-3.5 text-xs font-bold flex items-center justify-center lg:justify-start relative">
+        <span>© {% now "Y" %} {{ cms_settings.college_name|default:"J.K.K. Munirajah College of Technology" }} (Autonomous). All Rights Reserved.</span>
+        <svg viewBox="0 0 28 48" preserveAspectRatio="none" aria-hidden="true" class="hidden lg:block absolute top-0 -right-7 w-7 h-full pointer-events-none">
+          <polygon points="0,0 28,0 0,48" fill="#F5B81D"/>
+        </svg>
+      </div>
+      <div class="lg:col-span-7 px-6 sm:px-8 py-3 flex flex-wrap items-center justify-center lg:justify-end gap-4 sm:gap-5 text-xs font-semibold">
+        <a href="/sitemap.xml" class="hover:text-[#C9A227] transition-colors">Sitemap</a>
+        <span aria-hidden="true" class="text-[#D4DAE3]">|</span>
+        <a href="{% url 'core:privacy_policy' %}" class="hover:text-[#C9A227] transition-colors">Privacy Policy</a>
+        <span aria-hidden="true" class="text-[#D4DAE3]">|</span>
+        <a href="{% url 'core:documents' %}" class="hover:text-[#C9A227] transition-colors">Mandatory Disclosure</a>
+        <span aria-hidden="true" class="text-[#D4DAE3]">|</span>
+        <a href="{% url 'core:contact' %}" class="hover:text-[#C9A227] transition-colors">Contact Us</a>
+        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="ml-1 px-4 py-1.5 bg-[#123466] hover:bg-[#1E4E92] text-white font-bold text-xs -skew-x-12 cursor-pointer transition-colors">
+          <span class="inline-block skew-x-12">↑ Back to Top</span>
+        </button>
+      </div>
+    </div>
+
+  </footer>
+
+  {% block page_floats %}
+  <!-- Global 5-Menu Animated Radial Semicircle Wheel (Desktop right edge) -->
+  <style>
+    .radial-dock-wheel {
+      transform-origin: 200px 180px;
+      transform: scale(0.22) rotate(-58deg);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
+      filter: drop-shadow(-8px 6px 20px rgba(10, 25, 47, 0.34));
+    }
+    #radial-quick-dock[data-radial-open="true"] .radial-dock-wheel {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .radial-slice {
+      transform-origin: 200px 180px;
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease;
+    }
+    .radial-slice:hover, .radial-slice:focus-visible {
+      transform: scale(1.045);
+      filter: brightness(1.12);
+      outline: none;
+    }
+    .radial-hub-arrow {
+      transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #radial-quick-dock[data-radial-open="true"] .radial-hub-arrow {
+      transform: rotate(180deg);
+    }
+    @keyframes radialHubPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.55), -4px 4px 16px rgba(10, 25, 47, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(201, 162, 39, 0), -4px 4px 16px rgba(10, 25, 47, 0.35); }
+    }
+    .radial-hub-pulse { animation: radialHubPulse 2.6s ease-in-out infinite; }
+    #radial-quick-dock[data-radial-open="true"] .radial-hub-pulse { animation: none; }
+  </style>
+
+  <aside id="radial-quick-dock" data-radial-open="false" aria-label="Quick 5-Menu Radial Navigation" class="hidden md:block fixed right-0 top-1/2 -translate-y-1/2 z-40 w-[200px] h-[360px] pointer-events-none select-none">
+    <!-- Expandable 5-Slice Semicircle SVG Wheel -->
+    <svg viewBox="0 0 200 360" width="200" height="360" class="radial-dock-wheel block">
+      <!-- 1. Admission Helpdesk (90° - 126°) -->
+      <a href="{% url 'core:admission_helpdesk' %}" aria-label="Admission Helpdesk" class="radial-slice cursor-pointer">
+        <path d="M 200.00 4.00 A 176 176 0 0 0 96.55 37.61 L 178.84 150.88 A 36 36 0 0 1 200.00 144.00 Z" fill="#1B2A4A" stroke="#FFFFFF" stroke-width="2.5"/>
+        <g transform="translate(164.8, 70)">
+          <g transform="translate(-10, -20)" fill="none" stroke="#E8BC45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 14v-3a7 7 0 0 1 14 0v3"/><path d="M2 14h3v4H2z"/><path d="M15 14h3v4h-3z"/>
+          </g>
+          <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" letter-spacing="0.06em">ADMISSION</text>
+          <text x="0" y="19" text-anchor="middle" fill="#E8BC45" font-size="8.5" font-weight="800" letter-spacing="0.06em">HELPDESK</text>
+        </g>
+      </a>
+
+      <!-- 2. Programmes / Courses (126° - 162°) -->
+      <a href="{% url 'core:programmes' %}" aria-label="Programmes Offered" class="radial-slice cursor-pointer">
+        <path d="M 96.55 37.61 A 176 176 0 0 0 32.61 125.61 L 165.76 168.88 A 36 36 0 0 1 178.84 150.88 Z" fill="#1B2A4A" stroke="#FFFFFF" stroke-width="2.5"/>
+        <g transform="translate(107.8, 114)">
+          <g transform="translate(-10, -19)" fill="none" stroke="#E8BC45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H2z"/><path d="M18 4h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/>
+          </g>
+          <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" letter-spacing="0.06em">COURSES</text>
+          <text x="0" y="19" text-anchor="middle" fill="#E8BC45" font-size="7.5" font-weight="700" letter-spacing="0.05em">UG &amp; PG</text>
+        </g>
+      </a>
+
+      <!-- 3. Apply Online (162° - 198°, Featured Gold Slice) -->
+      <a href="{% url 'core:admission' %}" aria-label="Apply Online for Admission" class="radial-slice cursor-pointer">
+        <path d="M 32.61 125.61 A 176 176 0 0 0 32.61 234.39 L 165.76 191.12 A 36 36 0 0 1 165.76 168.88 Z" fill="#F5B81D" stroke="#FFFFFF" stroke-width="2.5"/>
+        <g transform="translate(86.0, 180)">
+          <g transform="translate(-11, -21)" fill="none" stroke="#1B2A4A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 9v5M2 9l9-4.5L20 9l-9 4.5z"/><path d="M5.5 11v4c2.5 2.5 8.5 2.5 11 0v-4"/>
+          </g>
+          <text x="0" y="9" text-anchor="middle" fill="#1B2A4A" font-size="9.5" font-weight="900" letter-spacing="0.06em">APPLY</text>
+          <text x="0" y="20" text-anchor="middle" fill="#1B2A4A" font-size="9.5" font-weight="900" letter-spacing="0.06em">ONLINE</text>
+        </g>
+      </a>
+
+      <!-- 4. Placements (198° - 234°) -->
+      <a href="{% url 'core:placement_training' %}" aria-label="Training and Placements" class="radial-slice cursor-pointer">
+        <path d="M 32.61 234.39 A 176 176 0 0 0 96.55 322.39 L 178.84 209.12 A 36 36 0 0 1 165.76 191.12 Z" fill="#1B2A4A" stroke="#FFFFFF" stroke-width="2.5"/>
+        <g transform="translate(107.8, 246)">
+          <g transform="translate(-10, -19)" fill="none" stroke="#E8BC45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="16" height="11" rx="2"/><path d="M7 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
+          </g>
+          <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" letter-spacing="0.06em">PLACEMENTS</text>
+          <text x="0" y="19" text-anchor="middle" fill="#E8BC45" font-size="7.5" font-weight="700" letter-spacing="0.05em">CAREER CELL</text>
+        </g>
+      </a>
+
+      <!-- 5. Enquiry Now (234° - 270°) -->
+      <a href="{% url 'core:contact' %}" aria-label="Enquiry Now" class="radial-slice cursor-pointer">
+        <path d="M 96.55 322.39 A 176 176 0 0 0 200.00 356.00 L 200.00 216.00 A 36 36 0 0 1 178.84 209.12 Z" fill="#1B2A4A" stroke="#FFFFFF" stroke-width="2.5"/>
+        <g transform="translate(164.8, 286)">
+          <g transform="translate(-10, -19)" fill="none" stroke="#E8BC45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13a2 2 0 0 1-2 2H6l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>
+          </g>
+          <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" letter-spacing="0.06em">ENQUIRY</text>
+          <text x="0" y="19" text-anchor="middle" fill="#E8BC45" font-size="8.5" font-weight="800" letter-spacing="0.06em">NOW</text>
+        </g>
+      </a>
+    </svg>
+
+    <!-- Center Toggle Hub (Always docked on right edge) -->
+    <button type="button" id="radial-dock-toggle" aria-expanded="false" aria-label="Toggle 5 Quick Action Menus"
+      class="pointer-events-auto radial-hub-pulse absolute right-0 top-1/2 -translate-y-1/2 w-[54px] h-[68px] rounded-l-full bg-[#1B2A4A] hover:bg-[#0A192F] text-white border-2 border-r-0 border-[#FFFFFF] ring-2 ring-[#C9A227] flex items-center justify-center pl-1.5 cursor-pointer transition-colors">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8BC45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="radial-hub-arrow" aria-hidden="true">
+        <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+      </svg>
+    </button>
+  </aside>
+
+  <script>
+    (() => {
+      const dock = document.getElementById('radial-quick-dock');
+      const btn = document.getElementById('radial-dock-toggle');
+      if (!dock || !btn) return;
+      let closeTimer = null;
+      const setOpen = (state) => {
+        dock.setAttribute('data-radial-open', state ? 'true' : 'false');
+        btn.setAttribute('aria-expanded', state ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(dock.getAttribute('data-radial-open') !== 'true');
+      });
+      btn.addEventListener('mouseenter', () => {
+        if (closeTimer) clearTimeout(closeTimer);
+        setOpen(true);
+      });
+      dock.addEventListener('mouseenter', () => {
+        if (closeTimer) clearTimeout(closeTimer);
+      });
+      dock.addEventListener('mouseleave', () => {
+        closeTimer = setTimeout(() => setOpen(false), 260);
+      });
+      document.addEventListener('click', (e) => {
+        if (!dock.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+    })();
+  </script>
+
+  <!-- Mobile Fixed Bottom 5-Tab Action Bar (< 768px) -->
+  <nav role="region" aria-label="Mobile Quick 5-Menu Actions" class="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-[#1B2A4A] border-t-2 border-[#C9A227] text-white text-[10px] font-bold text-center shadow-[0_-4px_16px_rgba(10,25,47,0.22)]">
+    <a href="{% url 'core:admission_helpdesk' %}" class="py-2.5 px-1 border-r border-white/15 hover:text-[#E8BC45] truncate">
+      <span class="lang-only-en">Helpdesk</span><span class="lang-only-ta font-ta-body">உதவி</span>
+    </a>
+    <a href="{% url 'core:programmes' %}" class="py-2.5 px-1 border-r border-white/15 hover:text-[#E8BC45] truncate">
+      <span class="lang-only-en">Courses</span><span class="lang-only-ta font-ta-body">படிப்பு</span>
+    </a>
+    <a href="{% url 'core:admission' %}" class="py-2.5 px-1 border-r border-white/15 bg-[#C9A227] text-[#1B2A4A] font-extrabold truncate">
+      <span class="lang-only-en">Apply</span><span class="lang-only-ta font-ta-body">சேர்க்கை</span>
+    </a>
+    <a href="{% url 'core:placement_training' %}" class="py-2.5 px-1 border-r border-white/15 hover:text-[#E8BC45] truncate">
+      <span class="lang-only-en">Placement</span><span class="lang-only-ta font-ta-body">வேலை</span>
+    </a>
+    <a href="{% url 'core:contact' %}" class="py-2.5 px-1 hover:text-[#E8BC45] truncate">
+      <span class="lang-only-en">Enquiry</span><span class="lang-only-ta font-ta-body">தொடர்பு</span>
+    </a>
+  </nav>
+
+  <!-- Back to Top button positioned cleanly above the WhatsApp widget -->
+  <button type="button" id="back-to-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" class="fixed bottom-28 md:bottom-16 right-4 z-40 hidden items-center gap-1.5 px-3 py-2 rounded-lg bg-navy-900 text-[var(--gold-light)] border border-gold/60 text-xs font-bold shadow-[var(--shadow-soft)] hover:bg-navy-800">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    <span>Top</span>
+  </button>
+
+  <!-- Single compact collapsible WhatsApp widget bottom-right -->
+  <div id="whatsapp-float" class="fixed bottom-16 md:bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+    <div id="whatsapp-card" class="hidden w-64 bg-white border border-[var(--border)] rounded-xl p-4 shadow-[var(--shadow-card)] text-ink">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 mb-2">
+        <span class="text-xs font-bold text-navy-900">JKKMCT Admission Desk</span>
+        <button type="button" id="whatsapp-card-close" aria-label="Close WhatsApp help panel" class="text-slate-muted hover:text-navy-900 text-xs font-bold px-1.5 py-0.5 rounded">Close</button>
+      </div>
+      <p class="text-[11px] text-slate-muted leading-relaxed mb-3">
+        Reach Admission Office directly on WhatsApp (+91 {{ cms_settings.admission_helpline|default:'7010262520' }}) or call {{ cms_settings.admission_landline|default:'04285-260755' }}.
+      </p>
+      <a href="https://wa.me/91{{ cms_settings.admission_helpline|default:'7010262520' }}" target="_blank" rel="noopener" class="btn-gold w-full justify-center text-xs py-2">
+        Chat on WhatsApp →
+      </a>
+    </div>
+    <button type="button" id="whatsapp-toggle" aria-expanded="false" aria-controls="whatsapp-card" aria-label="Toggle Admission WhatsApp contact" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-navy-900 text-[var(--gold-light)] border border-gold text-xs font-bold shadow-[var(--shadow-soft)] hover:bg-navy-800">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>WhatsApp</span>
+      <span class="hidden sm:inline font-mono">{{ cms_settings.admission_helpline|default:'7010262520' }}</span>
+    </button>
+  </div>
+  {% endblock %}
+
+  <!-- Compact Cookie / DPDP Notice (dismissible, stores preference in localStorage) -->
+  <div id="cookie-notice" role="region" aria-label="Cookie and privacy notice" class="hidden fixed bottom-4 left-4 z-40 max-w-sm bg-white border border-[var(--border)] rounded-xl p-3.5 shadow-[var(--shadow-card)] text-xs text-ink">
+    <p class="text-[11px] text-slate-muted leading-relaxed">
+      We use essential session cookies for language preference (EN/Tamil) and form security under India's DPDP Act, 2023.
+      <a href="{% url 'core:privacy_policy' %}" class="text-navy-900 font-semibold underline ml-1">Privacy Policy</a>
+    </p>
+    <div class="mt-2.5 flex items-center gap-2">
+      <button type="button" id="cookie-accept-btn" class="px-3 py-1.5 rounded bg-navy-900 text-white text-[11px] font-bold hover:bg-navy-800">Got it</button>
+    </div>
+  </div>
+
+  <!-- Compact Right-Side Menu Trigger (Default Desktop Entry) -->
+  <button type="button" id="side-menu-trigger" aria-label="Open Full Menu"
+    class="fixed top-4 right-4 z-50 hidden lg:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1F2A44] text-white border border-[#F59E0B]/60 shadow-lg hover:bg-[#F59E0B] hover:text-[#1F2A44] transition-colors cursor-pointer">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+    <span class="font-display font-bold text-xs uppercase tracking-wider">Menu</span>
+  </button>
+
+  <!-- Full-Page Architectural Menu Overlay (Slides Right-to-Left) -->
+  <div id="fullpage-menu-overlay" role="dialog" aria-modal="true" aria-label="Site Navigation"
+    class="fixed inset-0 z-50 bg-[#0F172A]/75 backdrop-blur-md overflow-y-auto translate-x-full opacity-0 pointer-events-none transition-all duration-500 ease-out">
+    <img src="{% static 'img/about-campus.webp' %}" alt="" aria-hidden="true" class="fixed inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
+    <div class="campus-nav-viewport relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/20">
+        <div>
+          <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#F59E0B]">J.K.K. Munirajah College of Technology</p>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">Campus Navigation</h2>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="toggle-top-nav-btn" title="Switch to Top Bar Menu"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#E8F0FE] text-[#1F2A44] hover:bg-[#1F2A44] hover:text-[#F59E0B] border border-[#C7D7F5] text-xs font-bold transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/>
+            </svg>
+            <span>Show Top Bar</span>
+          </button>
+          <button type="button" id="close-fullpage-menu" aria-label="Close Menu"
+            class="w-10 h-10 rounded-xl bg-[#1F2A44] text-white hover:bg-[#F59E0B] hover:text-[#1F2A44] font-bold text-lg flex items-center justify-center transition-colors cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="campus-nav-board" class="campus-nav-board mt-8 p-2 md:p-4 rounded-[28px] bg-transparent">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">01</span>
+            <a href="{% url 'core:home' %}" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">Home</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="{% url 'core:home' %}#section-about" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">About Campus</a>
+              <a href="{% url 'core:home' %}#section-updates" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">News &amp; Events</a>
+            </div>
+          </div>
+        </div>
+
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">02</span>
+            <a href="{% url 'core:about_trust' %}" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">About Us</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="{% url 'core:about_trust' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">About Trust</a>
+              <a href="{% url 'core:vision_mission' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Vision &amp; Mission</a>
+              <a href="{% url 'core:founder_desk' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Founder Desk</a>
+              <a href="{% url 'core:chairman_desk' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Chairman Desk</a>
+              <a href="{% url 'core:secretary_desk' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Secretary Desk</a>
+              <a href="{% url 'core:director_research_desk' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Director Research</a>
+              <a href="{% url 'core:principal_desk' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Principal Desk</a>
+            </div>
+          </div>
+        </div>
+
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">03</span>
+            <a href="{% url 'core:departments' %}" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">Academics</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="{% url 'core:departments' %}?level=UG" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">UG (B.E/B.Tech)</a>
+              <a href="{% url 'core:departments' %}?level=PG" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">PG (M.E/MBA/MCA)</a>
+              <a href="{% url 'core:programmes' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Programmes (15)</a>
+              <a href="{% url 'core:library' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Library</a>
+            </div>
+          </div>
+        </div>
+
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">04</span>
+            <a href="{% url 'core:admission' %}" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">Admission</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="{% url 'core:admission' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Apply Online</a>
+              <a href="{% url 'core:admission' %}#eligibility" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Eligibility</a>
+              <a href="{% url 'core:admission' %}#fees" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Fee Structure</a>
+            </div>
+          </div>
+        </div>
+
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">05</span>
+            <a href="{% url 'core:examinations' %}" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">Examinations</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="{% url 'core:examinations' %}" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">COE Office</a>
+              <a href="{% url 'core:examinations' %}#regulations" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Regulations R-2024</a>
+              <a href="{% url 'core:examinations' %}#circulars" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Circulars</a>
+            </div>
+          </div>
+        </div>
+
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">06</span>
+            <a href="/placement/" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">Placement</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="/placement/" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Training Cell</a>
+              <a href="/placement/#recruiters" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Recruiters</a>
+              <a href="/placement/#softskills" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">Soft Skills</a>
+            </div>
+          </div>
+        </div>
+
+        <div data-nav-prefix="/" class="campus-nav-card p-3.5 rounded-xl flex flex-col justify-between">
+          <div>
+            <span class="nav-card-num inline-flex px-2.5 py-0.5 rounded-md bg-[#1F2A44] text-white font-mono text-[11px] font-bold transition-colors">07</span>
+            <a href="/research/" class="nav-card-title mt-2 block font-display font-extrabold text-sm text-[#1F2A44] transition-colors">Research</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="/research/" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">R&amp;D Cell</a>
+              <a href="/support/idea-lab/" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">AICTE IDEA Lab</a>
+              <a href="/support/naac/" class="nav-sub-pill relative z-20 px-2 py-0.5 rounded bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white font-semibold transition-colors">NAAC</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="group p-5 rounded-2xl bg-[#1F2A44] text-white border border-[#F59E0B] shadow-sm transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <span class="inline-flex px-2.5 py-0.5 rounded-md bg-[#F59E0B] text-[#1F2A44] font-mono text-[11px] font-bold">08</span>
+            <a href="{% url 'core:contact' %}" class="mt-3 block font-display font-extrabold text-lg text-white">Contact &amp; Support</a>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px]">
+              <a href="{% url 'core:contact' %}" class="px-2 py-0.5 rounded bg-white/15 text-white hover:bg-[#F59E0B] hover:text-[#1F2A44] font-semibold">Contact Us</a>
+              <a href="/support/grievance/" class="px-2 py-0.5 rounded bg-white/15 text-white hover:bg-[#F59E0B] hover:text-[#1F2A44] font-semibold">Grievance</a>
+              <a href="/support/alumni/" class="px-2 py-0.5 rounded bg-white/15 text-white hover:bg-[#F59E0B] hover:text-[#1F2A44] font-semibold">Alumni</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const trigger = document.getElementById('side-menu-trigger');
+    const overlay = document.getElementById('fullpage-menu-overlay');
+    const closeBtn = document.getElementById('close-fullpage-menu');
+    const topNav = document.getElementById('desktop-top-nav');
+    const toggleTopBtn = document.getElementById('toggle-top-nav-btn');
+    const closeTopBtn = document.getElementById('close-top-nav-btn');
+    if (!trigger || !overlay || !topNav) return;
+
+    const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (navEntry && navEntry.type === 'reload') {
+      sessionStorage.removeItem('jkkmct_top_nav');
+    } else if (sessionStorage.getItem('jkkmct_top_nav') === '1') {
+      topNav.classList.remove('hidden');
+      topNav.classList.add('lg:block');
+      trigger.classList.add('lg:hidden');
+    }
+
+    const openOverlay = () => {
+      overlay.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+      document.body.style.overflow = 'hidden';
+    };
+    const closeOverlay = () => {
+      overlay.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+      document.body.style.overflow = '';
+    };
+    trigger.addEventListener('click', openOverlay);
+    if (closeBtn) closeBtn.addEventListener('click', closeOverlay);
+    if (toggleTopBtn) {
+      toggleTopBtn.addEventListener('click', () => {
+        sessionStorage.setItem('jkkmct_top_nav', '1');
+        closeOverlay();
+        setTimeout(() => {
+          topNav.classList.remove('hidden');
+          topNav.classList.add('lg:block', 'translate-x-full', 'opacity-0', 'transition-all', 'duration-500', 'ease-out');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              topNav.classList.remove('translate-x-full', 'opacity-0');
+            });
+          });
+          trigger.classList.add('lg:hidden');
+        }, 350);
+      });
+    }
+    if (closeTopBtn) {
+      closeTopBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('jkkmct_top_nav');
+        topNav.classList.add('translate-x-full', 'opacity-0');
+        setTimeout(() => {
+          topNav.classList.add('hidden');
+          topNav.classList.remove('lg:block', 'translate-x-full', 'opacity-0');
+          trigger.classList.remove('lg:hidden');
+        }, 350);
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.classList.contains('translate-x-full')) closeOverlay();
+    });
+  })();
+  </script>
+
+  <script src="{% static 'js/ui.js' %}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

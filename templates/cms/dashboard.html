@@ -1,0 +1,138 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Dashboard Overview — JKKMCT Admin Console{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="font-mono text-[11px] uppercase tracking-widest text-[#6D4E00] font-bold">J.K.K. Munirajah College of Technology (Autonomous)</p>
+    <h1 class="font-display font-bold text-2xl sm:text-3xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2 text-xs">
+    {% if user_role == 'super_admin' %}
+    <a href="{% url 'cms:backup_download' %}" class="px-3.5 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Download DB Backup</a>
+    {% endif %}
+    <a href="{% url 'cms:news_events' %}" class="px-3.5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold">+ Add News / Event</a>
+  </div>
+</div>
+
+<!-- Row 1: Primary 4 Stat Cards (Matches Reference Structure with Live JKKMCT DB Counts) -->
+<section aria-label="Primary Institutional Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+  {% for card in row1_cards %}
+  <a href="{% if card.url_arg %}{% url card.url card.url_arg %}{% else %}{% url card.url %}{% endif %}"
+     class="bg-white rounded-xl border border-[#E2E6EC] p-5 hover:border-[#C9A227] transition-colors shadow-sm flex flex-col justify-between gap-3">
+    <div class="flex items-start justify-between gap-2">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#5A6472]">{{ card.label }}</p>
+      <span class="w-2.5 h-2.5 rounded-full {% if card.accent == 'gold' %}bg-[#C9A227]{% else %}bg-[#1B2A4A]{% endif %}"></span>
+    </div>
+    <div>
+      <p class="font-display font-bold text-3xl text-[#1B2A4A]">{{ card.value }}</p>
+      <p class="mt-1 text-xs text-[#5A6472]">{{ card.sub }}</p>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+
+<!-- Row 2: 6 JKKMCT Academic & Operations Stat Cards -->
+<section aria-label="JKKMCT Academic and Operations Metrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+  {% for card in row2_cards %}
+  <a href="{% if card.url_arg %}{% url card.url card.url_arg %}{% else %}{% url card.url %}{% endif %}"
+     class="bg-white rounded-xl border border-[#E2E6EC] p-4 hover:border-[#1B2A4A] transition-colors">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6472]">{{ card.label }}</p>
+    <p class="mt-1 font-display font-bold text-2xl text-[#1B2A4A]">{{ card.value }}</p>
+    <p class="mt-1 text-[11px] text-[#5A6472] leading-snug">{{ card.sub }}</p>
+  </a>
+  {% endfor %}
+</section>
+
+<!-- Pending Attention Alert Panel -->
+<section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+  <div class="flex items-center justify-between gap-2 border-b border-[#E2E6EC] pb-3 mb-4">
+    <div>
+      <p class="font-mono text-[10px] uppercase tracking-widest text-[#6D4E00] font-bold">Action Queue</p>
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Pending Attention &amp; Rule 0 Verification Flags</h2>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-[#F4F6F8] border border-[#E2E6EC] text-xs font-bold text-[#1B2A4A]">
+      {{ pending_attention.pdf_placeholders }} Empty PDF Placeholders
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <div class="p-3.5 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC]">
+      <p class="text-xs font-bold text-[#1B2A4A]">Unread Inquiries</p>
+      <p class="font-display font-bold text-xl text-[#1B2A4A] mt-0.5">{{ pending_attention.unread_inquiries }}</p>
+      {% if is_admin_or_super %}
+      <a href="{% url 'cms:inquiries' %}" class="text-[11px] font-bold text-[#6D4E00] hover:underline">Open Inquiries Inbox →</a>
+      {% endif %}
+    </div>
+    <div class="p-3.5 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC]">
+      <p class="text-xs font-bold text-[#1B2A4A]">Draft News &amp; Events</p>
+      <p class="font-display font-bold text-xl text-[#1B2A4A] mt-0.5">{{ pending_attention.draft_news }}</p>
+      <a href="{% url 'cms:news_events' %}?status=draft" class="text-[11px] font-bold text-[#6D4E00] hover:underline">Review Drafts →</a>
+    </div>
+    <div class="p-3.5 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC]">
+      <p class="text-xs font-bold text-[#1B2A4A]">Unconfirmed College Facts</p>
+      <p class="font-display font-bold text-xl text-[#1B2A4A] mt-0.5">{{ pending_attention.unconfirmed_items|length }}</p>
+      <span class="text-[11px] text-[#5A6472]">Marked [To be confirmed by college]</span>
+    </div>
+  </div>
+
+  {% if pending_attention.unconfirmed_items %}
+  <ul class="space-y-1.5 text-xs text-[#5A6472] list-disc pl-5">
+    {% for item in pending_attention.unconfirmed_items %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<!-- Two-Column Area: Left = Recent Content Activity, Right = Content Management Quick Actions -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Left Column: Recent Content Activity -->
+  <div class="lg:col-span-7 bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <div class="flex items-center justify-between border-b border-[#E2E6EC] pb-3 mb-4">
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Recent Content Activity</h2>
+      {% if is_super_admin %}
+      <a href="{% url 'cms:audit_logs' %}" class="text-xs font-bold text-[#1B2A4A] hover:underline">Full Audit Log →</a>
+      {% endif %}
+    </div>
+    <div class="space-y-3">
+      {% for act in recent_activities %}
+      <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-[#1B2A4A] truncate">{{ act.summary }}</p>
+          <p class="text-[11px] text-[#5A6472] mt-0.5">
+            <span class="font-mono uppercase font-semibold">{{ act.action }}</span> • {{ act.model_name }} • by {{ act.actor_email }}
+          </p>
+        </div>
+        <span class="text-[11px] font-mono text-[#5A6472] shrink-0">{{ act.created_at|date:"d M H:i" }}</span>
+      </div>
+      {% empty %}
+      <p class="text-xs text-[#5A6472] py-6 text-center">No recent changes logged yet. Any CMS edit will appear here automatically.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Column: Content Management Quick Actions -->
+  <div class="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <div class="border-b border-[#E2E6EC] pb-3 mb-4">
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Content Management</h2>
+      <p class="text-xs text-[#5A6472]">Direct shortcuts to update text, PDFs, faculty &amp; posters</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+      {% for qa in quick_actions %}
+      <a href="{% if qa.arg %}{% url qa.url qa.arg %}{% else %}{% url qa.url %}{% endif %}"
+         class="p-3 rounded-lg border border-[#E2E6EC] hover:border-[#C9A227] hover:bg-[#F4F6F8] transition-colors flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-[#1B2A4A]">{{ qa.title }}</p>
+          <p class="text-[11px] text-[#5A6472] truncate">{{ qa.desc }}</p>
+        </div>
+        <span class="text-[#1B2A4A] font-bold text-sm shrink-0">→</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Campus Life & Transport — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+      <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+    </div>
+    <a href="{% if tab == 'bus_routes' %}{% url 'core:bus_routes' %}{% else %}{% url 'core:life_at_jkkmct' %}{% endif %}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[#1B2A4A] text-xs font-bold text-[#1B2A4A] bg-white">View Live ↗</a>
+  </div>
+
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    <a href="{% url 'cms:campus_life_tab' 'facilities' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'facilities' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Facilities &amp; Clubs ({{ facilities|length }})</a>
+    <a href="{% url 'cms:campus_life_tab' 'bus_routes' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'bus_routes' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Bus Routes ({{ bus_routes|length }})</a>
+  </nav>
+
+  {% if tab == 'facilities' %}
+  {% if can_edit_content %}
+  <details class="bg-white rounded-xl border border-[#E2E6EC] p-4 shadow-sm text-xs mb-4">
+    <summary class="font-display font-bold text-sm text-[#1B2A4A] cursor-pointer">+ Add New Campus Facility</summary>
+    <form method="post" class="space-y-2 mt-3">
+      {% csrf_token %}<input type="hidden" name="action" value="save_facility">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input type="text" name="name_en" required placeholder="Facility Name (EN)" class="px-3 py-2 rounded border">
+        <input type="text" name="category" value="Facility" placeholder="Category" class="px-3 py-2 rounded border">
+      </div>
+      <textarea name="description" rows="2" placeholder="Facility Description" class="w-full px-3 py-2 rounded border"></textarea>
+      <button type="submit" class="px-4 py-2 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">Create Facility</button>
+    </form>
+  </details>
+  {% endif %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for f in facilities %}
+    <form method="post" class="bg-white rounded-xl border border-[#E2E6EC] p-4 shadow-sm space-y-2 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="save_facility"><input type="hidden" name="facility_id" value="{{ f.id }}">
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" name="name_en" value="{{ f.name_en }}" class="px-2.5 py-1.5 rounded border font-bold text-[#1B2A4A]">
+        <input type="text" name="category" value="{{ f.category }}" class="px-2.5 py-1.5 rounded border">
+      </div>
+      <textarea name="description" rows="2" class="w-full px-2.5 py-1.5 rounded border">{{ f.description }}</textarea>
+      {% if can_edit_content %}<div class="flex items-center gap-2"><button type="submit" class="px-3 py-1.5 rounded bg-[#1B2A4A] text-white font-bold">Save</button><button type="submit" name="action" value="delete_facility" onclick="return confirm('Delete this facility?')" class="px-3 py-1.5 rounded border border-red-300 text-red-700 font-bold">Delete</button></div>{% endif %}
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    {% if can_edit_content %}
+    <form method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs border-b border-[#E2E6EC] pb-4">
+      {% csrf_token %}<input type="hidden" name="action" value="save_bus_route">
+      <input type="text" name="route_no" required placeholder="Route No (e.g. R-12)" class="px-3 py-2 rounded border">
+      <input type="text" name="route_name" required placeholder="Erode — Gobi — T.N. Palayam" class="px-3 py-2 rounded border sm:col-span-2">
+      <input type="text" name="timings" placeholder="7:15 AM" class="px-3 py-2 rounded border">
+      <input type="text" name="stops" placeholder="Major stops (comma separated)" class="px-3 py-2 rounded border sm:col-span-3">
+      <button type="submit" class="px-4 py-2 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">+ Add Bus Route</button>
+    </form>
+    {% endif %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-3">Route</th><th class="py-2 pr-3">Name</th><th class="py-2 pr-3">Stops</th><th class="py-2 pr-3">Timings</th><th class="py-2">Action</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for b in bus_routes %}
+          <tr>
+            <td class="py-2.5 pr-3 font-bold">{{ b.route_no }}</td><td class="py-2.5 pr-3 font-semibold text-[#1B2A4A]">{{ b.route_name }}</td><td class="py-2.5 pr-3 text-[#5A6472]">{{ b.stops }}</td><td class="py-2.5 pr-3">{{ b.timings }}</td>
+            <td class="py-2.5">{% if can_edit_content %}<form method="post" onsubmit="return confirm('Delete route {{ b.route_no }}?');">{% csrf_token %}<input type="hidden" name="action" value="delete_bus_route"><input type="hidden" name="route_id" value="{{ b.id }}"><button type="submit" class="px-2 py-1 rounded border border-red-300 text-red-700 font-bold">Del</button></form>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

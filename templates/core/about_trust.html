@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static rich_text %}
+{% block title %}About Trust — JKKMCT{% endblock %}
+{% block content %}
+
+<!-- 1. Split Architectural Hero -->
+<section class="relative overflow-hidden bg-[#1F2A44] text-white border-b-4 border-[#F59E0B]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+    <!-- Left: Breadcrumb, Pill Badge, Display Title -->
+    <div class="lg:col-span-6 space-y-5">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-[#E8F0FE]/80">
+        <a href="{% url 'core:home' %}" class="hover:text-[#F59E0B] transition-colors"><span class="lang-only-en">Home</span><span class="lang-only-ta font-ta-body">முகப்பு</span></a>
+        <span>/</span>
+        <span><span class="lang-only-en">About Us</span><span class="lang-only-ta font-ta-body">எங்களைப் பற்றி</span></span>
+        <span>/</span>
+        <span class="text-[#F59E0B] font-bold"><span class="lang-only-en">About Trust</span><span class="lang-only-ta font-ta-body">அறக்கட்டளை</span></span>
+      </nav>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F59E0B] text-[#111111] text-xs font-extrabold tracking-wide shadow-sm">
+        <span class="lang-only-en">Founded in 1971 • Promoting Technical &amp; Higher Education in Rural Erode</span>
+        <span class="lang-only-ta font-ta-body">1971-ல் நிறுவப்பட்டது • ஈரோடு மாவட்டத்தில் உயர்கல்விப் பணி</span>
+      </div>
+
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-[1.1] tracking-tight text-white">
+        <span class="lang-only-en">Annai J.K.K. Sampoorani Ammal Charitable Trust</span>
+        <span class="lang-only-ta font-ta-display leading-[1.25]">அன்னை ஜே.கே.கே. சம்பூரணி அம்மாள் அறக்கட்டளை</span>
+      </h1>
+    </div>
+
+    <!-- Right: Layered Frosted-Glass 3D Perspective-Tilt Card + Ambient 3D Prism -->
+    <div class="lg:col-span-6 relative">
+      <div data-tilt-3d class="relative rounded-3xl p-3 bg-white/10 backdrop-blur-md border border-white/25 shadow-2xl">
+        <div class="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#1F2A44] border border-white/20">
+          <img src="{% static 'img/hero-campus.webp' %}" alt="JKKMCT Campus Building" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Founder Message & Mission Split Layout -->
+<section class="py-12 sm:py-16 bg-[#FFFFFF] border-b border-[#E8F0FE]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Left: Elevated Founder Signature Card + Milestones -->
+    <aside class="lg:col-span-5 space-y-5">
+      <div data-tilt-3d class="rounded-2xl bg-[#E8F0FE] border border-[#C7D7F5] p-6 shadow-sm space-y-5">
+        <div class="bg-white rounded-xl p-4 border border-[#C7D7F5]">
+          <img src="{% static 'img/logo-header.png' %}" alt="J.K.K. Munirajah College of Technology" class="w-full h-auto object-contain">
+        </div>
+
+        <div class="border-t border-[#C7D7F5] pt-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1F2A44]/70">Trust Founder</p>
+          <p class="font-display font-extrabold text-lg text-[#1F2A44] mt-1">Dr.J.K.K.Munirajah M.Tech., D.Lit., (Bolton)</p>
+          <p class="text-xs font-semibold text-[#1F2A44]/80 mt-0.5">Founder, J.K.K. Munirajah College of Technology</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-2">
+          <div class="rounded-xl bg-white border border-[#C7D7F5] p-3 text-center">
+            <p class="font-display font-extrabold text-lg text-[#1F2A44]">1971</p>
+            <p class="text-[10px] font-mono font-bold text-[#1F2A44]/75 uppercase">Founded</p>
+          </div>
+          <div class="rounded-xl bg-white border border-[#C7D7F5] p-3 text-center">
+            <p class="font-display font-extrabold text-lg text-[#1F2A44]">2008</p>
+            <p class="text-[10px] font-mono font-bold text-[#1F2A44]/75 uppercase">JKKMCT</p>
+          </div>
+          <div class="rounded-xl bg-[#1F2A44] text-white p-3 text-center">
+            <p class="font-display font-extrabold text-lg text-[#F59E0B]">{{ trust_institutions|length|default:"19" }}</p>
+            <p class="text-[10px] font-mono font-bold text-[#E8F0FE] uppercase">Institutions</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: Trust Heritage & Educational Mission -->
+    <div class="lg:col-span-7 bg-[#FFFFFF] rounded-2xl border border-[#E8F0FE] p-6 sm:p-8 shadow-sm space-y-5">
+      <div class="border-l-4 border-[#F59E0B] pl-4">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#1F2A44]/70">Heritage &amp; Vision</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1F2A44] mt-1">
+          <span class="lang-only-en">Trust Heritage &amp; Educational Mission</span>
+          <span class="lang-only-ta font-ta-display">அறக்கட்டளை வரலாறு மற்றும் கல்விப் பணி</span>
+        </h2>
+      </div>
+      <div class="text-sm sm:text-base text-[#1F2A44]/90 whitespace-pre-line leading-relaxed">{{ trust_text|rich_html }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Interactive Filterable 3D Bento Grid for Trust Institutions -->
+<section class="py-12 sm:py-16 bg-[#E8F0FE]/55 border-b border-[#C7D7F5]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#1F2A44]/70">Group of Institutions</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1F2A44] mt-1">
+          <span class="lang-only-en">Trust Institutions ({{ trust_institutions|length }})</span>
+          <span class="lang-only-ta font-ta-display">அறக்கட்டளை கல்வி நிறுவனங்கள் ({{ trust_institutions|length }})</span>
+        </h2>
+      </div>
+
+      {% if trust_institutions %}
+      <div class="flex flex-wrap items-center gap-2" id="trust-inst-filters">
+        <button type="button" data-inst-filter="ALL" class="px-3.5 py-1.5 rounded-full bg-[#1F2A44] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors">All ({{ trust_institutions|length }})</button>
+        <button type="button" data-inst-filter="PALAYAM" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors">T.N. Palayam</button>
+        <button type="button" data-inst-filter="KOMARAPALAYAM" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors">Komarapalayam</button>
+        <button type="button" data-inst-filter="INDUSTRIES" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors">Industries</button>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if trust_institutions %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5" id="trust-inst-grid">
+      {% for inst in trust_institutions %}
+      <{% if inst.url %}a href="{{ inst.url }}" target="_blank" rel="noopener"{% else %}div{% endif %} data-inst-group="{{ inst.group|upper }}" class="group relative aspect-[16/10] overflow-hidden rounded-lg bg-[#1F2A44] block">
+        <img src="{% if inst.image %}{{ inst.image }}{% else %}{% static 'img/about-campus.webp' %}{% endif %}"
+             alt="{{ inst.name }}" loading="lazy"
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/40 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 p-3.5 flex flex-col justify-end">
+          <span class="inline-block self-start px-2 py-0.5 rounded bg-[#F59E0B] text-[#1F2A44] font-mono text-[10px] font-extrabold uppercase tracking-wider mb-1.5">{{ inst.group }}</span>
+          <p class="font-display font-bold text-sm text-white group-hover:text-[#F59E0B] transition-colors leading-snug">{{ inst.name }}</p>
+        </div>
+      </{% if inst.url %}a{% else %}div{% endif %}>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-2xl bg-white border border-[#C7D7F5] p-6 text-sm text-[#1F2A44] whitespace-pre-line leading-relaxed">{{ other_institutions|default:"J.K.K. Munirajah Group of Institutions, T.N. Palayam, Erode." }}</div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 4. Explore Leadership 4-Card Dock -->
+<section class="py-12 sm:py-14 bg-[#FFFFFF]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div>
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#1F2A44]/70">Governance</p>
+      <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1F2A44] mt-1">
+        <span class="lang-only-en">Explore Leadership</span>
+        <span class="lang-only-ta font-ta-display">தலைமை உரைகள்</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="{% url 'core:founder_desk' %}" data-tilt-3d class="group rounded-2xl bg-[#E8F0FE]/70 hover:bg-[#1F2A44] border border-[#C7D7F5] p-5 transition-colors flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase text-[#F59E0B]">Leadership</span>
+          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] group-hover:text-white mt-1"><span class="lang-only-en">Founder Desk</span><span class="lang-only-ta font-ta-body">நிறுவனர் உரை</span></h3>
+        </div>
+        <span class="text-xs font-bold text-[#1F2A44] group-hover:text-[#F59E0B]">Read Message →</span>
+      </a>
+
+      <a href="{% url 'core:chairman_desk' %}" data-tilt-3d class="group rounded-2xl bg-[#E8F0FE]/70 hover:bg-[#1F2A44] border border-[#C7D7F5] p-5 transition-colors flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase text-[#F59E0B]">Leadership</span>
+          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] group-hover:text-white mt-1"><span class="lang-only-en">Chairman Desk</span><span class="lang-only-ta font-ta-body">தலைவர் உரை</span></h3>
+        </div>
+        <span class="text-xs font-bold text-[#1F2A44] group-hover:text-[#F59E0B]">Read Message →</span>
+      </a>
+
+      <a href="{% url 'core:secretary_desk' %}" data-tilt-3d class="group rounded-2xl bg-[#E8F0FE]/70 hover:bg-[#1F2A44] border border-[#C7D7F5] p-5 transition-colors flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase text-[#F59E0B]">Leadership</span>
+          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] group-hover:text-white mt-1"><span class="lang-only-en">Secretary Desk</span><span class="lang-only-ta font-ta-body">செயலாளர் உரை</span></h3>
+        </div>
+        <span class="text-xs font-bold text-[#1F2A44] group-hover:text-[#F59E0B]">Read Message →</span>
+      </a>
+
+      <a href="{% url 'core:principal_desk' %}" data-tilt-3d class="group rounded-2xl bg-[#E8F0FE]/70 hover:bg-[#1F2A44] border border-[#C7D7F5] p-5 transition-colors flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase text-[#F59E0B]">Leadership</span>
+          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] group-hover:text-white mt-1"><span class="lang-only-en">Principal Desk</span><span class="lang-only-ta font-ta-body">முதல்வர் உரை</span></h3>
+        </div>
+        <span class="text-xs font-bold text-[#1F2A44] group-hover:text-[#F59E0B]">Read Message →</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const filterBtns = Array.from(document.querySelectorAll('[data-inst-filter]'));
+  const cards = Array.from(document.querySelectorAll('#trust-inst-grid [data-inst-group]'));
+  if (!filterBtns.length || !cards.length) return;
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-inst-filter') || 'ALL';
+      filterBtns.forEach((b) => {
+        const on = b === btn;
+        b.className = on
+          ? 'px-3.5 py-1.5 rounded-full bg-[#1F2A44] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors'
+          : 'px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors';
+      });
+      cards.forEach((card) => {
+        const grp = card.getAttribute('data-inst-group') || '';
+        const show = key === 'ALL' || grp.includes(key);
+        card.classList.toggle('hidden', !show);
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

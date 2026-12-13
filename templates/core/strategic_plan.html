@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Strategic Plan (2023–2027) — JKKMCT{% endblock %}
+{% block meta_description %}Institutional Strategic Plan (2023–2027) and long-term autonomous development roadmap of J.K.K. Munirajah College of Technology (Autonomous), Erode.{% endblock %}
+{% block content %}
+{% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en="Strategic Plan" page_ta="மூலோபாயத் திட்டம்" title_en="Strategic Plan (2023–2027)" title_ta="நிறுவன மூலோபாயத் திட்டம் (2023–2027)" subtitle_en="Autonomous Institutional Roadmap for Academic Excellence, R&D Growth & Industry Readiness" subtitle_ta="கல்வித் தரம், ஆராய்ச்சி வளர்ச்சி மற்றும் தொழில்துறை தயார்நிலைக்கான 2023–2027 திட்டம்" %}
+
+<section class="about-page py-14 sm:py-20">
+  <div class="about-shell">
+    <div data-roadmap class="roadmap-rail space-y-6">
+
+      <article data-roadmap-item data-tilt-3d class="roadmap-item reveal-once overflow-hidden rounded-[28px] border border-[var(--rule-light)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-9">
+        <div class="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
+          <div class="max-w-[62ch]">
+            <span class="section-eyebrow">Official Charter PDF</span>
+            <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">Institutional Strategic Plan</h2>
+            <div class="section-rule"></div>
+            <p class="mt-5 text-sm leading-relaxed text-ink-muted sm:text-base">
+              Strategic deployment framework covering curriculum autonomy (2024–2034), NBA &amp; NAAC continuous quality enhancement, R&amp;D grants, and student career outcomes.
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+            <span class="rounded-full border border-[#C8D9F0] bg-[#EEF5FF] px-3 py-1 font-mono text-[11px] font-bold text-navy-900">2023–2027</span>
+            <a href="{{ plan_pdf }}" target="_blank" rel="noopener" class="btn-gold px-5 py-2.5 text-xs">Download Strategic Plan PDF</a>
+          </div>
+        </div>
+      </article>
+
+      <article data-roadmap-item data-tilt-3d class="roadmap-item reveal-once overflow-hidden rounded-[28px] border border-[var(--rule-light)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-9">
+        <div class="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
+          <div class="max-w-[62ch]">
+            <span class="section-eyebrow">IQAC Perspective Plan</span>
+            <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">IQAC Strategic Plan (2023–2027)</h2>
+            <div class="section-rule"></div>
+            <p class="mt-5 text-sm leading-relaxed text-ink-muted sm:text-base">
+              Five-year Internal Quality Assurance Cell (IQAC) deployment benchmarks, faculty development targets, green campus initiatives, and AICTE IDEA Lab milestones.
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+            <span class="rounded-full border border-[#C8D9F0] bg-[#EEF5FF] px-3 py-1 font-mono text-[11px] font-bold text-navy-900">2023–2027</span>
+            <a href="{{ iqac_plan_pdf }}" target="_blank" rel="noopener" class="btn-outline-navy px-5 py-2.5 text-xs">Download IQAC Plan (2023–2027) PDF</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

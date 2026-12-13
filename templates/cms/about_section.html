@@ -1,0 +1,124 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}About Us & Leadership — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <!-- Unconfirmed Campus Area Claim Manager (Rule 0) -->
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-base text-[#1B2A4A] mb-3">Campus Land Area Verification (Rule 0 Guard)</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_campus_claim">
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Verified File Value</label>
+        <input type="text" name="campus_acres" value="{{ site_settings.campus_acres }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Live Site Claim (Reference)</label>
+        <input type="text" name="campus_acres_alt" value="{{ site_settings.campus_acres_alt }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <label class="flex items-center gap-2 py-2 font-semibold text-[#1B2A4A]">
+        <input type="checkbox" name="campus_confirmed" {% if site_settings.campus_confirmed %}checked{% endif %}>
+        <span>Confirmed by College Office</span>
+      </label>
+      {% if can_edit_content %}
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold cursor-pointer">Save Campus Claim</button>
+      {% endif %}
+    </form>
+  </section>
+
+  <!-- About Pages & Leadership Desks Switcher + Editor -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-4 bg-white rounded-xl border border-[#E2E6EC] p-4 shadow-sm space-y-2 text-xs">
+      <h2 class="font-display font-bold text-base text-[#1B2A4A] pb-2 border-b border-[#E2E6EC]">About Sub-Pages</h2>
+      {% if can_edit_content %}
+      <details class="rounded-lg border border-[#E2E6EC] bg-[#F4F6F8] p-2.5">
+        <summary class="font-bold text-[#1B2A4A] cursor-pointer">+ Create New About Page</summary>
+        <form method="post" class="space-y-2 mt-2">
+          {% csrf_token %}<input type="hidden" name="action" value="create_page">
+          <input type="text" name="title_en" placeholder="Page Title (EN)" required class="w-full px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <input type="text" name="slug" placeholder="url-slug (optional)" class="w-full px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <button type="submit" class="w-full px-3 py-1.5 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">Create Page</button>
+        </form>
+      </details>
+      {% endif %}
+      {% for p in about_pages %}
+      <a href="?slug={{ p.slug }}" class="block px-3 py-2.5 rounded-lg border {% if selected_page and selected_page.id == p.id %}bg-[#1B2A4A] text-white border-[#1B2A4A] font-bold{% else %}bg-[#F4F6F8] border-[#E2E6EC] text-[#1B2A4A] hover:border-[#C9A227]{% endif %}">
+        {{ p.title_en }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="lg:col-span-8 space-y-6">
+      {% if selected_page %}
+      <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EC] pb-3">
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A]">{{ selected_page.title_en }}</h2>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-[#F4F6F8] text-xs font-mono text-[#5A6472]">/{{ selected_page.slug }}/</span>
+            <a href="{% if selected_page.slug == 'about-trust' %}{% url 'core:about_trust' %}{% elif selected_page.slug == 'vision-mission' %}{% url 'core:vision_mission' %}{% elif selected_page.slug == 'founder-desk' %}{% url 'core:founder_desk' %}{% elif selected_page.slug == 'chairman-desk' %}{% url 'core:chairman_desk' %}{% elif selected_page.slug == 'secretary-desk' %}{% url 'core:secretary_desk' %}{% elif selected_page.slug == 'principal-desk' %}{% url 'core:principal_desk' %}{% else %}/p/{{ selected_page.slug }}/{% endif %}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg border border-[#1B2A4A] text-xs font-bold text-[#1B2A4A]">View Live ↗</a>
+          </div>
+        </div>
+        <form method="post" class="space-y-4 text-xs">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_page">
+          <input type="hidden" name="page_id" value="{{ selected_page.id }}">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Title (English)</label>
+              <input type="text" name="title_en" value="{{ selected_page.title_en }}" required class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Title (Tamil)</label>
+              <input type="text" name="title_ta" value="{{ selected_page.title_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Subtitle / Designation (EN)</label>
+              <input type="text" name="subtitle_en" value="{{ selected_page.subtitle_en }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Subtitle / Designation (TA)</label>
+              <input type="text" name="subtitle_ta" value="{{ selected_page.subtitle_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#1B2A4A] mb-1">Content (English)</label>
+              <textarea name="body_en" rows="6" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ selected_page.body_en }}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#1B2A4A] mb-1">Content (Tamil)</label>
+              <textarea name="body_ta" rows="5" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ selected_page.body_ta }}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Status</label>
+              <select name="status" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+                <option value="published" {% if selected_page.status == 'published' %}selected{% endif %}>Published</option>
+                <option value="draft" {% if selected_page.status == 'draft' %}selected{% endif %}>Draft</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 pt-5 font-bold text-[#1B2A4A]">
+              <input type="checkbox" name="is_confirmed" {% if selected_page.is_confirmed %}checked{% endif %}>
+              <span>Factually Verified by College</span>
+            </label>
+          </div>
+          {% if can_edit_content %}
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Save Page</button>
+          </div>
+          {% endif %}
+        </form>
+        {% if can_edit_content %}
+        <form method="post" onsubmit="return confirm('Delete this About page permanently?')" class="pt-2 border-t border-[#E2E6EC]">
+          {% csrf_token %}<input type="hidden" name="action" value="delete_page"><input type="hidden" name="page_id" value="{{ selected_page.id }}">
+          <button type="submit" class="px-4 py-2 rounded-lg border border-red-300 text-red-700 font-bold text-xs hover:bg-red-50 cursor-pointer">Delete Page</button>
+        </form>
+        {% endif %}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

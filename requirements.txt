@@ -1,0 +1,6 @@
+# Production cPanel (Python 3.6.8) pure-Python wheels — zero C compiler needed
+Django==3.2.25
+asgiref==3.4.1
+pytz==2024.1
+sqlparse==0.4.4
+typing-extensions==4.1.1

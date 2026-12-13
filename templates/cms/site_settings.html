@@ -1,0 +1,68 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Site Settings — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <form method="post" class="bg-white rounded-xl border border-[#E2E6EC] p-6 shadow-sm space-y-6 text-xs">
+    {% csrf_token %}<input type="hidden" name="action" value="save_settings">
+
+    <div>
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3 border-b border-[#E2E6EC] pb-2">College Identity &amp; Tagline</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">College Name (EN)</label><input type="text" name="college_name" value="{{ settings_obj.college_name }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">College Name (TA)</label><input type="text" name="college_name_ta" value="{{ settings_obj.college_name_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Tagline (EN)</label><input type="text" name="tagline" value="{{ settings_obj.tagline }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Tagline (TA)</label><input type="text" name="tagline_ta" value="{{ settings_obj.tagline_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3 border-b border-[#E2E6EC] pb-2">Official Contacts &amp; Email Routing</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Office Phone</label><input type="text" name="office_phone" value="{{ settings_obj.office_phone }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Admission Landline</label><input type="text" name="admission_landline" value="{{ settings_obj.admission_landline }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Admission Helpline</label><input type="text" name="admission_helpline" value="{{ settings_obj.admission_helpline }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">WhatsApp Number</label><input type="text" name="whatsapp_number" value="{{ settings_obj.whatsapp_number }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Principal / General Email</label><input type="email" name="general_email" value="{{ settings_obj.general_email }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Form Alert Recipients (comma-sep)</label><input type="text" name="notification_emails" value="{{ settings_obj.notification_emails }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Placement Officer</label><input type="text" name="placement_officer_name" value="{{ settings_obj.placement_officer_name }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Placement Phone</label><input type="text" name="placement_officer_phone" value="{{ settings_obj.placement_officer_phone }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Placement Email</label><input type="email" name="placement_email" value="{{ settings_obj.placement_email }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Controller of Examinations</label><input type="text" name="coe_name" value="{{ settings_obj.coe_name }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">COE Email</label><input type="email" name="coe_email" value="{{ settings_obj.coe_email }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">COE Phone</label><input type="text" name="coe_phone" value="{{ settings_obj.coe_phone }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3 border-b border-[#E2E6EC] pb-2">Address, Hours, Footer &amp; Toggles</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Address (EN)</label><textarea name="address_en" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ settings_obj.address_en }}</textarea></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Address (TA)</label><textarea name="address_ta" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ settings_obj.address_ta }}</textarea></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Working Hours</label><input type="text" name="working_hours" value="{{ settings_obj.working_hours }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div><label class="block font-bold text-[#1B2A4A] mb-1">Community Radio</label><input type="text" name="radio_station" value="{{ settings_obj.radio_station }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+        <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Footer About Blurb (EN)</label><textarea name="footer_about_en" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ settings_obj.footer_about_en }}</textarea></div>
+        <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Google Maps Embed URL</label><input type="url" name="google_maps_embed" value="{{ settings_obj.google_maps_embed }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <label class="flex items-center gap-2 font-bold"><input type="checkbox" name="intro_enabled" {% if settings_obj.intro_enabled %}checked{% endif %}> Intro Animation Enabled</label>
+        <label class="flex items-center gap-2 font-bold"><input type="checkbox" name="poster_enabled" {% if settings_obj.poster_enabled %}checked{% endif %}> Poster Popup Enabled</label>
+        <label class="flex items-center gap-2 font-bold"><input type="checkbox" name="campus_3d_ready" {% if settings_obj.campus_3d_ready %}checked{% endif %}> 3D Campus Interactive Ready</label>
+      </div>
+    </div>
+
+    {% if privacy_page %}
+    <div>
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3 border-b border-[#E2E6EC] pb-2">Privacy &amp; DPDP Consent Text (/privacy-policy/)</h2>
+      <textarea name="privacy_body_en" rows="3" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ privacy_page.body_en }}</textarea>
+    </div>
+    {% endif %}
+
+    <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Save Site Settings</button>
+  </form>
+</div>
+{% endblock %}

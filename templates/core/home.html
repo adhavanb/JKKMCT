@@ -1,0 +1,2158 @@
+{% extends "base.html" %}
+{% load static rich_text %}
+
+{% block content %}
+{% if cms_settings.intro_enabled|default:True %}
+<!-- Silent Video Preloader Overlay (Plays full intro on load/refresh, muted, skippable) -->
+<div id="site-preloader" hidden role="dialog" aria-label="JKKMCT Intro Animation"
+  class="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center px-6 py-8 transition-opacity duration-300">
+  <div class="w-full max-w-[500px] aspect-video bg-white flex items-center justify-center overflow-hidden">
+    <video id="home-preloader-video" autoplay muted playsinline preload="auto"
+      poster="{% static 'img/jkkmct-crest.png' %}" class="w-full h-full object-contain preloader-video-seamless">
+      <source src="{% static 'video/jkkmct-preloader.mp4' %}" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="mt-2 text-center max-w-xl">
+    <h2
+      class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.04em] uppercase text-navy-900 leading-tight">
+      <span class="lang-only-en">J.K.K. Munirajah</span>
+      <span class="lang-only-ta font-ta-display tracking-normal normal-case">ஜே.கே.கே. முனிராஜா</span>
+    </h2>
+    <div class="mt-1.5 flex items-center justify-center gap-3">
+      <span class="h-[1px] w-8 sm:w-12 bg-gold" aria-hidden="true"></span>
+      <p class="font-display font-semibold text-xs sm:text-sm tracking-[0.22em] uppercase text-navy-700">
+        <span class="lang-only-en">College of Technology</span>
+        <span class="lang-only-ta font-ta-display tracking-normal normal-case text-sm">தொழில்நுட்பக் கல்லூரி</span>
+      </p>
+      <span class="h-[1px] w-8 sm:w-12 bg-gold" aria-hidden="true"></span>
+    </div>
+    <p class="mt-2.5 font-mono text-[11px] tracking-[0.16em] uppercase text-ink-muted">
+      <span class="lang-only-en">Autonomous • NAAC ‘A’ Grade • Erode</span>
+      <span class="lang-only-ta font-ta-body tracking-normal normal-case">தன்னாட்சி • NAAC ‘A’ தரம் • ஈரோடு</span>
+    </p>
+  </div>
+
+  <div class="mt-5 w-40 h-0.5 bg-mist rounded-full overflow-hidden" aria-hidden="true">
+    <div id="home-preloader-bar" class="h-full bg-gold transition-all duration-200" style="width: 10%;"></div>
+  </div>
+
+  <button type="button" data-preloader-skip
+    class="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase text-ink-muted hover:text-navy-900 border-b border-gold pb-0.5 transition-colors">
+    <span class="lang-only-en">Skip Intro →</span>
+    <span class="lang-only-ta font-ta-body tracking-normal normal-case">தவிர் →</span>
+  </button>
+</div>
+{% endif %}
+
+{% if cms_settings.poster_enabled|default:True %}
+<!-- ==================== SINGLE IMAGE ANNOUNCEMENT POPUP ==================== -->
+<div id="slide-popup-poster" hidden
+  class="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6 transition-all duration-300 opacity-0 pointer-events-none"
+  aria-modal="true" role="dialog" aria-label="JKKMCT Announcement Dialog">
+  <div id="slide-poster-backdrop" class="absolute inset-0 bg-navy-900/85 cursor-pointer"></div>
+
+  <div id="slide-poster-card"
+    class="relative z-10 w-auto max-w-[min(94vw,680px)] max-h-[92vh] transform translate-y-8 scale-95 transition-all duration-300 flex flex-col items-center">
+    <button type="button" id="close-slide-poster"
+      class="absolute -top-3.5 -right-3.5 sm:-top-4 sm:-right-4 w-10 h-10 rounded-full bg-navy-900 hover:bg-gold text-white hover:text-navy-900 border-2 border-white flex items-center justify-center font-bold text-base shadow-[var(--shadow-card)] transition-colors z-30 cursor-pointer"
+      aria-label="Close Announcement Dialog">
+      ×
+    </button>
+
+    <div id="poster-slider-container"
+      class="relative rounded-2xl overflow-hidden border-2 border-white/40 shadow-[var(--shadow-card)] bg-navy-900 flex items-center justify-center max-h-[86vh]">
+      <div id="poster-slide-track" class="relative w-auto flex items-center justify-center overflow-hidden">
+        {% for pslide in cms_poster_slides %}
+        <div class="poster-slide {% if forloop.first %}block{% else %}hidden{% endif %}"
+          data-slide-index="{{ forloop.counter0 }}">
+          <a href="{{ pslide.link_url|default:'/events/' }}">
+            <img src="{{ pslide.image.url }}" alt="{{ pslide.image.alt_text|default:pslide.title_en }}"
+              class="w-auto h-auto max-h-[84vh] max-w-[min(90vw,660px)] object-contain rounded-xl">
+          </a>
+        </div>
+        {% empty %}
+        <div class="poster-slide block" data-slide-index="0">
+          <img src="{% static 'img/popup-sports-day-2026.webp' %}"
+            alt="J.K.K. Munirajah College of Technology Sports Day 2026" width="464" height="576"
+            class="w-auto h-auto max-h-[84vh] max-w-[min(90vw,660px)] object-contain rounded-xl">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ==================== 01. 3D HERO — KNOWLEDGE ORRERY ==================== -->
+<div class="flex flex-col">
+  {% if not sections_by_key.hero or sections_by_key.hero.is_visible %}
+  <section id="section-hero" data-section-order="{{ sections_by_key.hero.order|default:1 }}" data-hero-3d
+    data-render="pending" aria-labelledby="hero-title" class="hero-3d scroll-mt-24 border-b-2 border-gold/40">
+
+    <!-- Full-bleed Campus Drone Video stage -->
+    <div class="hero-3d__media" aria-hidden="true">
+      <video id="hero-drone-video" autoplay muted loop playsinline preload="metadata"
+        poster="{% static 'img/hero-aerial.webp' %}" class="w-full h-full object-cover">
+        <source src="{% static 'video/campus-drone.mp4' %}" type="video/mp4">
+      </video>
+
+      <div class="hero-3d__grid"></div>
+      <div class="hero-3d__scrim"
+        style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0) 22%, rgba(15, 23, 42, 0) 78%, rgba(15, 23, 42, 0.45) 100%);">
+      </div>
+      <div class="hero-3d__vignette"></div>
+    </div>
+    <script>
+      (() => {
+        const vid = document.getElementById('hero-drone-video');
+        const hero = document.getElementById('section-hero');
+        if (!vid || !hero) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          vid.pause();
+          vid.removeAttribute('autoplay');
+          return;
+        }
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                vid.play().catch(() => { });
+              } else {
+                vid.pause();
+              }
+            });
+          }, { threshold: 0.1 }).observe(hero);
+        }
+      })();
+    </script>
+
+    <style>
+      @keyframes heroMarqueeRTL {
+        0% {
+          transform: translateX(0);
+        }
+
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      .hero-marquee-track {
+        display: flex;
+        width: max-content;
+        animation: heroMarqueeRTL 24s linear infinite;
+      }
+
+      .hero-marquee-wrap:hover .hero-marquee-track {
+        animation-play-state: paused;
+      }
+    </style>
+
+    <div class="relative z-10 w-full min-h-[420px] sm:min-h-[520px] lg:min-h-[580px] pointer-events-none">
+      <h1 id="hero-title" class="sr-only">J.K.K. Munirajah College of Technology (Autonomous)</h1>
+      <div class="pointer-events-auto absolute top-4 left-4 z-20">
+        <a href="{% url 'core:support_naac' %}"
+          class="inline-block rounded-xl bg-white/95 p-1 border border-[#F59E0B] shadow-md hover:scale-105 transition-transform"
+          aria-label="NAAC ‘A’ Grade — view accreditation details">
+          <img src="{% static 'img/naac-a-grade.jpg' %}" alt="NAAC Grade A accreditation"
+            class="h-12 sm:h-14 w-auto object-contain rounded-lg" decoding="async">
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Right-to-Left Continuous Marquee Stats Bar (Outside Video Area) -->
+    <div
+      class="hero-marquee-wrap relative z-10 w-full overflow-hidden bg-[#1F2A44] border-t border-white/15 py-2.5 px-2">
+      <div class="hero-marquee-track items-center gap-6 sm:gap-10">
+        {% for _ in "12" %}
+        <div class="flex items-center gap-6 sm:gap-10 shrink-0 px-3">
+          <div class="flex items-baseline gap-2.5 shrink-0">
+            <span class="font-display font-extrabold text-xl sm:text-2xl text-[#F59E0B]">15</span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider"><span
+                class="lang-only-en">Programmes</span><span
+                class="lang-only-ta font-ta-body">பாடப்பிரிவுகள்</span></span>
+            <span class="text-[11px] font-mono text-[#E8F0FE]/80"><span class="lang-only-en">(9 UG + 6 PG)</span><span
+                class="lang-only-ta font-ta-body">(9 இளங்கலை + 6 முதுகலை)</span></span>
+          </div>
+          <span class="text-white/30" aria-hidden="true">•</span>
+          <div class="flex items-baseline gap-2.5 shrink-0">
+            <span class="font-display font-extrabold text-xl sm:text-2xl text-[#F59E0B]">{{ cms_settings.campus_acres|cut:" acres"|default:"23.58" }}</span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider"><span
+                class="lang-only-en">Acres</span><span class="lang-only-ta font-ta-body">ஏக்கர்</span></span>
+            <span class="text-[11px] font-mono text-[#E8F0FE]/80"><span class="lang-only-en">T.N. Palayam,
+                Erode</span><span class="lang-only-ta font-ta-body">டி.என். பாளையம், ஈரோடு</span></span>
+          </div>
+          <span class="text-white/30" aria-hidden="true">•</span>
+          <div class="flex items-baseline gap-2.5 shrink-0">
+            <span class="font-display font-extrabold text-xl sm:text-2xl text-[#F59E0B]">3.09</span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider">NAAC ‘A’</span>
+            <span class="text-[11px] font-mono text-[#E8F0FE]/80"><span class="lang-only-en">Accredited 2022</span><span
+                class="lang-only-ta font-ta-body">2022 அங்கீகாரம்</span></span>
+          </div>
+          <span class="text-white/30" aria-hidden="true">•</span>
+          <div class="flex items-baseline gap-2.5 shrink-0">
+            <span class="font-display font-extrabold text-xl sm:text-2xl text-[#F59E0B]">2024–34</span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider"><span
+                class="lang-only-en">Autonomous</span><span class="lang-only-ta font-ta-body">தன்னாட்சி</span></span>
+            <span class="text-[11px] font-mono text-[#E8F0FE]/80"><span class="lang-only-en">UGC &amp; Anna
+                University</span><span class="lang-only-ta font-ta-body">UGC &amp; அண்ணா பல்கலைக்கழகம்</span></span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+</div>
+</section>
+{% endif %}
+
+<!-- ==================== ACCREDITATION RIBBON ==================== -->
+{% if not sections_by_key.accreditation or sections_by_key.accreditation.is_visible %}
+<section id="section-accreditation" data-section-order="{{ sections_by_key.accreditation.order|default:2 }}"
+  class="scroll-mt-24 bg-white border-b border-[var(--rule-light)] py-4">
+  <div
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm font-semibold text-navy-900">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-gold" aria-hidden="true"></span>
+      <span class="font-bold">NAAC ‘A’ (3.09)</span>
+    </div>
+    <span aria-hidden="true" class="text-ink-muted hidden sm:inline">•</span>
+    <div><span class="lang-only-en">AICTE Approved (2024–27)</span><span class="lang-only-ta font-ta-body">AICTE
+        அங்கீகாரம் (2024–27)</span></div>
+    <span aria-hidden="true" class="text-ink-muted hidden sm:inline">•</span>
+    <div><span class="lang-only-en">Anna University Affiliated</span><span class="lang-only-ta font-ta-body">அண்ணா
+        பல்கலைக்கழக இணைப்பு</span></div>
+    <span aria-hidden="true" class="text-ink-muted hidden sm:inline">•</span>
+    <div><span class="lang-only-en">UGC Autonomous (10 Years)</span><span class="lang-only-ta font-ta-body">UGC
+        தன்னாட்சி (10 ஆண்டுகள்)</span></div>
+    <span aria-hidden="true" class="text-ink-muted hidden sm:inline">•</span>
+    <a href="{{ sections_by_key.accreditation.cta_url|default:'/about/ranking-accreditation/' }}"
+      class="gold-rule-link text-xs">
+      <span class="lang-only-en">{{ sections_by_key.accreditation.cta_label|default:"View Accreditations →" }}</span>
+      <span class="lang-only-ta font-ta-body">அங்கீகாரங்களைக் காண்க →</span>
+    </a>
+  </div>
+  {% if sections_by_key.accreditation.subtitle_en or sections_by_key.accreditation.body_en %}
+  <div
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 pt-2 border-t border-[var(--rule-light)] text-xs text-ink-muted">
+    {% if sections_by_key.accreditation.subtitle_en %}
+    <div class="lang-only-en">{{ sections_by_key.accreditation.subtitle_en|rich_html }}</div>
+    <div class="lang-only-ta font-ta-body">{{ sections_by_key.accreditation.subtitle_ta|default:sections_by_key.accreditation.subtitle_en|rich_html }}</div>
+    {% endif %}
+    {% if sections_by_key.accreditation.body_en %}
+    <div class="lang-only-en mt-1">{{ sections_by_key.accreditation.body_en|rich_html }}</div>
+    <div class="lang-only-ta font-ta-body mt-1">{{ sections_by_key.accreditation.body_ta|default:sections_by_key.accreditation.body_en|rich_html }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- REVA-style Quick Program Finder Bar -->
+<section aria-label="Quick Program Finder" class="bg-[#1F2A44] text-white border-b border-[#2D3B5E] py-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span class="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0"></span>
+      <p class="font-display font-bold text-sm sm:text-base tracking-tight">
+        <span class="lang-only-en">Find Your Programme</span>
+        <span class="lang-only-ta font-ta-display">உங்கள் பாடப்பிரிவைத் தேர்ந்தெடுக்கவும்</span>
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'core:departments' %}?level=UG"
+        class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#F59E0B] hover:text-[#1F2A44] text-xs font-semibold transition-colors">
+        <span class="lang-only-en">UG (B.E / B.Tech)</span>
+        <span class="lang-only-ta font-ta-body">இளங்கலை (UG)</span>
+      </a>
+      <a href="{% url 'core:departments' %}?level=PG"
+        class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#F59E0B] hover:text-[#1F2A44] text-xs font-semibold transition-colors">
+        <span class="lang-only-en">PG (M.E / MBA / MCA)</span>
+        <span class="lang-only-ta font-ta-body">முதுகலை (PG)</span>
+      </a>
+      <a href="{% url 'core:programmes' %}"
+        class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#F59E0B] hover:text-[#1F2A44] text-xs font-semibold transition-colors">
+        <span class="lang-only-en">All 15 Programmes</span>
+        <span class="lang-only-ta font-ta-body">அனைத்து பாடப்பிரிவுகள்</span>
+      </a>
+      <a href="{% url 'core:admission' %}"
+        class="px-4 py-1.5 rounded-full bg-[#F59E0B] text-[#1F2A44] font-bold text-xs hover:bg-[#FBBF24] transition-colors">
+        <span class="lang-only-en">Apply Now →</span>
+        <span class="lang-only-ta font-ta-body">விண்ணப்பிக்க →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% if not sections_by_key.about or sections_by_key.about.is_visible %}
+<!-- ==================== 02. ABOUT THE CAMPUS ==================== -->
+<section id="section-about" data-section-order="{{ sections_by_key.about.order|default:3 }}"
+  class="relative overflow-hidden scroll-mt-24 py-16 border-b border-[var(--rule-light)] bg-white">
+  <img src="{% static 'img/web-bg/bg-white-facets.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-70 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white pointer-events-none"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-5 relative about-slide-img opacity-0 translate-x-12 transition-all duration-1000 ease-out">
+      <div class="relative rounded-2xl overflow-hidden shadow-[var(--shadow-card)] border border-[var(--border)] group">
+        <img
+          src="{% if sections_by_key.about.image %}{{ sections_by_key.about.image.url }}{% else %}{% static 'img/about-campus.webp' %}{% endif %}"
+          alt="{{ sections_by_key.about.image.alt_text|default:'JKKMCT Campus Academic Block' }}" loading="lazy"
+          width="900" height="600"
+          class="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+        <div class="absolute inset-x-0 bottom-0 bg-navy-900/85 p-4 text-white">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--gold-light)] font-bold">{{ cms_settings.campus_acres|default:"23.58 acres" }} Eco-Campus</p>
+          <p class="font-display font-bold text-base mt-0.5">T.N. Palayam, Gobichettipalayam, Erode</p>
+        </div>
+      </div>
+      <div
+        class="absolute -top-3 -right-3 px-3 py-1.5 rounded-full bg-navy-900 text-[var(--gold-light)] font-mono text-xs font-bold shadow-md border border-gold">
+        Est. 2008
+      </div>
+    </div>
+
+    <div
+      class="lg:col-span-7 space-y-4 about-slide-text opacity-0 -translate-x-12 transition-all duration-1000 ease-out">
+      <p class="section-eyebrow">
+        <span class="lang-only-en">{{ sections_by_key.about.eyebrow_en|default:"About the Campus" }}</span>
+        <span class="lang-only-ta font-ta-body">{{ sections_by_key.about.eyebrow_ta|default:"வளாகம் பற்றி" }}</span>
+      </p>
+      <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 leading-tight">
+        <span class="lang-only-en">{{ sections_by_key.about.title_en|default:"J.K.K. Munirajah College of Technology" }}</span>
+        <span class="lang-only-ta font-ta-display">{{ sections_by_key.about.title_ta|default:"ஜே.கே.கே. முனிராஜா தொழில்நுட்பக் கல்லூரி" }}</span>
+      </h2>
+      <div class="section-rule"></div>
+
+      <p class="text-ink text-base leading-relaxed">
+        <span class="lang-only-en">{{ sections_by_key.about.body_en|default:"J.K.K. Munirajah College of Technology, Approved by AICTE, New Delhi and Affiliated to Anna University, Chennai, An Autonomous Institution & Accredited by NAAC 'A' Grade, is situated in Thookenaickenpalayam, Erode, covering 23.58 acres near Gobichettipalayam, approximately 19.4 kilometers from Sathyamangalam. We offer bachelor's and master's programs across various disciplines, aiming to provide opportunities for talented students from rural areas to pursue courses in technology."|rich_html }}</span>
+        <span class="lang-only-ta font-ta-body">{{ sections_by_key.about.body_ta|default:"ஜே.கே.கே. முனிராஜா தொழில்நுட்பக் கல்லூரி, புதுடெல்லி AICTE அங்கீகாரமும் சென்னை அண்ணா பல்கலைக்கழக இணைப்பும் பெற்ற தன்னாட்சி மற்றும் NAAC 'A' தரச்சான்று பெற்ற கல்வி நிறுவனமாகும். ஈரோடு மாவட்டம் தூக்கநாயக்கன்பாளையத்தில், கோபிச்செட்டிபாளையத்திற்கு அருகில் சத்தியமங்கலத்திலிருந்து சுமார் 19.4 கி.மீ. தொலைவில் 23.58 ஏக்கர் பரப்பளவில் அமைந்துள்ளது. கிராமப்புற மாணவர்கள் தொழில்நுட்பக் கல்வியில் சிறந்து விளங்க இளங்கலை மற்றும் முதுகலைப் பாடப்பிரிவுகளை வழங்குகிறது."|rich_html }}</span>
+      </p>
+
+      <p class="text-ink text-base leading-relaxed">
+        <span class="lang-only-en">Our campus features dedicated spaces for academic buildings, Laboratories, Spacious
+          Playgrounds, hostels and gardens. At JKKMCT, we provide a transformative education, emphasizing academic
+          excellence, innovative programs and state-of-the-art infrastructure. Our holistic approach fosters industry
+          collaborations and promotes sustainable practices, preparing students for successful careers. With assured
+          placements from top recruiters and a commitment to green initiatives, we are dedicated to shaping aspiring
+          minds into skilled professionals. Join us in building a sustainable future through education.</span>
+        <span class="lang-only-ta font-ta-body">எங்கள் வளாகத்தில் கல்வி கட்டிடங்கள், நவீன ஆய்வகங்கள், விசாலமான
+          விளையாட்டு மைதானங்கள், விடுதிகள் மற்றும் பசுமைத் தோட்டங்கள் அமைந்துள்ளன. கல்வித் தரம், புதுமையான
+          பாடத்திட்டங்கள், தொழில்துறை ஒத்துழைப்புகள் மற்றும் பசுமை முயற்சிகளுடன் மாணவர்களைத் திறன்மிக்க வல்லுநர்களாக
+          உருவாக்கி, முன்னணி நிறுவனங்களில் வேலைவாய்ப்புகளைப் பெற வழிகாட்டுகிறோம்.</span>
+      </p>
+
+      <div class="pt-2 flex flex-wrap gap-2 text-xs font-semibold">
+        <span class="px-3 py-1 rounded-full bg-mist text-navy-900 border border-[var(--rule-light)]">Autonomous
+          2024–34</span>
+        <span class="px-3 py-1 rounded-full bg-mist text-navy-900 border border-[var(--rule-light)]">NAAC ‘A’
+          Accredited</span>
+        <span class="px-3 py-1 rounded-full bg-mist text-navy-900 border border-[var(--rule-light)]">15
+          Programmes</span>
+        <span class="px-3 py-1 rounded-full bg-mist text-navy-900 border border-[var(--rule-light)]">12 Academic
+          Departments</span>
+      </div>
+
+      <div class="pt-3 flex flex-wrap gap-6">
+        <a href="{% url 'core:about_trust' %}" class="gold-rule-link"><span class="lang-only-en">Read About Trust
+            →</span><span class="lang-only-ta font-ta-body">அறக்கட்டளை பற்றி →</span></a>
+        <a href="{% url 'core:chairman_desk' %}" class="gold-rule-link"><span class="lang-only-en">Chairman Desk
+            →</span><span class="lang-only-ta font-ta-body">தலைவர் உரை →</span></a>
+        <a href="{% url 'core:principal_desk' %}" class="gold-rule-link"><span class="lang-only-en">Principal Desk
+            →</span><span class="lang-only-ta font-ta-body">முதல்வர் உரை →</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== 03. 15 PROGRAMMES RADIAL ORBIT + SEQUENTIAL COLOR BLINK ==================== -->
+{% if not sections_by_key.programmes or sections_by_key.programmes.is_visible %}
+<style>
+  .prog-geo-bg {
+    background-color: #F4F7FC;
+    background-image:
+      linear-gradient(135deg, rgba(26, 75, 140, 0.03) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(26, 75, 140, 0.03) 25%, transparent 25%),
+      linear-gradient(45deg, rgba(26, 75, 140, 0.02) 25%, transparent 25%),
+      linear-gradient(315deg, rgba(26, 75, 140, 0.02) 25%, #F4F7FC 25%);
+    background-position: 36px 0, 36px 0, 0 0, 0 0;
+    background-size: 72px 72px;
+  }
+
+  .prog-zoom-card {
+    transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 420ms ease;
+    will-change: transform, opacity;
+  }
+
+  .prog-zoom-ready .prog-zoom-card:not(.is-visible) {
+    opacity: 0;
+    transform: scale(0.88) translateY(26px);
+  }
+
+  .prog-zoom-ready .prog-zoom-card.is-visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  @keyframes orbitRingSpin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .prog-center-ring {
+    background: conic-gradient(#F97316 0deg 60deg, #475569 60deg 120deg, #16A34A 120deg 180deg, #0284C7 180deg 240deg, #F59E0B 240deg 300deg, #0D9488 300deg 360deg);
+    animation: orbitRingSpin 22s linear infinite;
+  }
+
+  .orbit-node-btn {
+    transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 280ms ease;
+  }
+
+  .orbit-node-btn[data-blink="true"] {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 6px var(--blink-glow, rgba(245, 158, 11, 0.28)), 0 10px 22px -4px rgba(17, 24, 39, 0.25);
+    z-index: 30;
+  }
+
+  .orbit-card-item[data-blink="true"] .orbit-pill {
+    transform: scale(1.07);
+    filter: brightness(1.08);
+    box-shadow: 0 4px 12px -2px var(--blink-glow, rgba(245, 158, 11, 0.35));
+  }
+
+  .orbit-card-item[data-blink="true"] .orbit-title {
+    color: #1A4B8C;
+  }
+</style>
+
+<section id="section-programmes" data-section-order="{{ sections_by_key.programmes.order|default:4 }}"
+  class="relative scroll-mt-24 bg-white py-4 sm:py-5 px-4 sm:px-6 lg:px-8 border-b border-[var(--rule-light)] overflow-hidden">
+  <img src="{% static 'img/web-bg/bg-pastel-triangles.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white pointer-events-none"></div>
+  <div id="prog-zoom-card" class="relative z-10 prog-zoom-card w-full max-w-[1440px] mx-auto">
+    <!-- Compact Header with UG/PG Legend & CTA -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">
+            <span class="lang-only-en">{{ sections_by_key.programmes.title_en|default:"15 Programmes (9 UG + 6 PG)" }}</span>
+            <span class="lang-only-ta font-ta-display">{{ sections_by_key.programmes.title_ta|default:"15 பாடப்பிரிவுகள் (9 இளங்கலை + 6 முதுகலை)" }}</span>
+          </h2>
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD]">
+              <span class="w-2 h-2 rounded-full bg-[#0284C7]"></span> UG ({{ ug_courses|length }})
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3E8FF] text-[#6D28D9] border border-[#DDD6FE]">
+              <span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span> PG ({{ pg_courses|length }})
+            </span>
+          </div>
+        </div>
+        <p class="mt-0.5 text-xs sm:text-sm text-ink-muted">
+          <span class="lang-only-en">{{ sections_by_key.programmes.subtitle_en|default:"AICTE-approved & Anna University-affiliated engineering & management programmes." }}</span>
+          <span class="lang-only-ta font-ta-body">{{ sections_by_key.programmes.subtitle_ta|default:"AICTE மற்றும் அண்ணா பல்கலைக்கழக அங்கீகாரம் பெற்ற பாடப்பிரிவுகள்." }}</span>
+        </p>
+      </div>
+      <a href="{% url 'core:programmes' %}"
+        class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#0E6BA8] hover:bg-navy-900 text-white font-display font-bold text-xs shadow-sm transition-colors">
+        <span class="lang-only-en">View All {{ courses|length }} Programmes &amp; Intake →</span>
+        <span class="lang-only-ta font-ta-body">அனைத்து {{ courses|length }} பாடப்பிரிவுகள் →</span>
+      </a>
+    </div>
+
+    <!-- Desktop Full-Width Wide Ellipse Orbit Stage (zero label overlap) -->
+    <div id="prog-orbit-stage" class="hidden md:block relative mx-auto mt-1 w-full" style="height: 560px;">
+      <!-- Subtle Orbit Track Circle (auto-sized by JS to match rx*2, ry*2) -->
+      <div id="prog-orbit-ring"
+        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-[#CBD8EC]"
+        style="width: 820px; height: 400px;" aria-hidden="true"></div>
+
+      <!-- Center Multi-Color Hub (Counts 1 to 15 live) -->
+      <div
+        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center rounded-full p-2.5 shadow-xl"
+        style="width: 192px; height: 192px;">
+        <div class="prog-center-ring absolute inset-0 rounded-full" aria-hidden="true"></div>
+        <div
+          class="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#1E5BB8] to-[#0D3B82] text-white flex flex-col items-center justify-center text-center p-3 border-4 border-white">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8"
+            class="mb-0.5 opacity-95" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+          <div id="prog-orbit-counter"
+            class="font-display font-extrabold text-4xl leading-none text-[#FFD44D] transition-transform duration-200">
+            1</div>
+          <div class="font-display font-bold text-xs text-white/90 mt-0.5">of {{ courses|length }} Programmes</div>
+          <div id="prog-orbit-active-label"
+            class="text-[10.5px] font-bold text-[#FFD44D] mt-1 px-1.5 line-clamp-2 leading-tight">({{ ug_courses|length }} UG + {{ pg_courses|length }} PG)</div>
+        </div>
+      </div>
+
+      <!-- Orbit Nodes Container (Positioned around 360deg via JS) -->
+      {% for c in courses %}
+      <a href="{% url 'core:programmes' %}#{{ c.level|lower }}" data-orbit-idx="{{ forloop.counter0 }}"
+        data-prog-level="{{ c.level }}" data-prog-name="{{ c.name }}" class="orbit-card-item group block">
+        <span
+          class="orbit-node-btn relative w-10 h-10 rounded-full {% if c.level == 'PG' %}bg-[#FAF5FF] ring-2 ring-[#7C3AED]/20{% else %}bg-white{% endif %} border-[2.5px] flex items-center justify-center shadow-md shrink-0">
+          {% if c.level == 'PG' %}
+          <span
+            class="absolute -top-1.5 -right-1.5 px-1 py-0 rounded-full bg-[#7C3AED] text-white text-[8px] font-extrabold leading-tight shadow">PG</span>
+          {% endif %}
+          {% if 'Tech' in c.name %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <rect x="9" y="9" width="6" height="6" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+          {% elif c.level == 'PG' and 'M.E' in c.name %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            aria-hidden="true">
+            <rect x="3" y="4" width="18" height="14" rx="2" />
+            <path d="M7 9h10M7 13h5" />
+          </svg>
+          {% elif c.level == 'PG' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          {% else %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+          {% endif %}
+        </span>
+        <div class="orbit-meta">
+          <p
+            class="orbit-title font-display font-bold text-[12.5px] {% if c.level == 'PG' %}text-[#4C1D95]{% else %}text-ink{% endif %} leading-[1.2]">
+            {{ c.name }}</p>
+          <span
+            class="orbit-pill inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-white font-mono text-[10px] font-bold transition-all">{{ c.level }} • {{ c.intake }} Seats</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- Mobile Responsive Grid (below md) with same sequential color blink -->
+    <div class="md:hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {% for c in courses %}
+      <a href="{% url 'core:programmes' %}#{{ c.level|lower }}" data-orbit-mobile="{{ forloop.counter0 }}"
+        class="orbit-card-item flex items-center gap-3 p-3 rounded-2xl border border-[#E2EAF6] bg-[#FAFCFF]">
+        <span class="orbit-node-btn w-11 h-11 rounded-full bg-white border-2 flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="orbit-title font-display font-bold text-xs text-ink leading-snug">{{ c.name }}</p>
+          <span
+            class="orbit-pill inline-block mt-1 px-2 py-0.5 rounded-full text-white font-mono text-[10px] font-bold">{{ c.level }} • {{ c.intake }} Seats</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<script>
+  (() => {
+    const sec = document.getElementById('section-programmes');
+    const card = document.getElementById('prog-zoom-card');
+    if (sec && card && 'IntersectionObserver' in window) {
+      sec.classList.add('prog-zoom-ready');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) card.classList.add('is-visible');
+        });
+      }, { threshold: 0.12 });
+      io.observe(card);
+    }
+
+    const UG_PALETTE = [
+      { hex: '#0284C7', glow: 'rgba(2, 132, 199, 0.32)' },
+      { hex: '#0D9488', glow: 'rgba(13, 148, 136, 0.30)' },
+      { hex: '#16A34A', glow: 'rgba(22, 163, 74, 0.30)' },
+      { hex: '#2563EB', glow: 'rgba(37, 99, 235, 0.30)' },
+    ];
+    const PG_PALETTE = [
+      { hex: '#7C3AED', glow: 'rgba(124, 58, 237, 0.34)' },
+      { hex: '#EA580C', glow: 'rgba(234, 88, 12, 0.34)' },
+      { hex: '#DB2777', glow: 'rgba(219, 39, 119, 0.32)' },
+    ];
+
+    const stage = document.getElementById('prog-orbit-stage');
+    const nodes = Array.from(document.querySelectorAll('[data-orbit-idx]'));
+    const mobileNodes = Array.from(document.querySelectorAll('[data-orbit-mobile]'));
+    const centerLabel = document.getElementById('prog-orbit-active-label');
+    const centerCounter = document.getElementById('prog-orbit-counter');
+
+    const applyColor = (el, idx) => {
+      const isPg = (el.getAttribute('data-prog-level') || '').toUpperCase() === 'PG';
+      const list = isPg ? PG_PALETTE : UG_PALETTE;
+      const col = list[idx % list.length];
+      el.style.setProperty('--blink-glow', col.glow);
+      const circle = el.querySelector('.orbit-node-btn');
+      const pill = el.querySelector('.orbit-pill');
+      if (circle) {
+        circle.style.borderColor = col.hex;
+        circle.style.color = col.hex;
+      }
+      if (pill) pill.style.backgroundColor = col.hex;
+    };
+
+    const layoutOrbit = () => {
+      if (!stage || !nodes.length) return;
+      const W = stage.clientWidth || 1280;
+      const H = stage.clientHeight || 560;
+      const cx = W / 2;
+      const cy = H / 2;
+      const maxRx = Math.max(200, (W / 2) - 255);
+      const rx = Math.min(430, maxRx);
+      const ry = Math.max(175, Math.min(202, H * 0.36));
+      const ring = document.getElementById('prog-orbit-ring');
+      if (ring) {
+        ring.style.width = `${rx * 2}px`;
+        ring.style.height = `${ry * 2}px`;
+      }
+      const total = nodes.length;
+
+      nodes.forEach((el, idx) => {
+        applyColor(el, idx);
+        const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / total;
+        const nx = cx + rx * Math.cos(angle);
+        const ny = cy + ry * Math.sin(angle);
+
+        el.style.position = 'absolute';
+        el.style.left = `${nx}px`;
+        el.style.top = `${ny}px`;
+        el.style.transform = 'translate(-50%, -50%)';
+
+        const meta = el.querySelector('.orbit-meta');
+        if (meta) {
+          meta.style.position = 'absolute';
+          meta.style.width = '206px';
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          if (sin < -0.88) {
+            meta.style.left = '50%';
+            meta.style.right = 'auto';
+            meta.style.transform = 'translateX(-50%)';
+            meta.style.textAlign = 'center';
+            meta.style.bottom = '46px';
+            meta.style.top = 'auto';
+          } else if (sin > 0.88) {
+            meta.style.left = '50%';
+            meta.style.right = 'auto';
+            meta.style.transform = 'translateX(-50%)';
+            meta.style.textAlign = 'center';
+            meta.style.top = '46px';
+            meta.style.bottom = 'auto';
+          } else if (cos >= 0) {
+            meta.style.left = '48px';
+            meta.style.right = 'auto';
+            meta.style.top = sin > 0.45 ? '64%' : (sin < -0.45 ? '36%' : '50%');
+            meta.style.bottom = 'auto';
+            meta.style.transform = 'translateY(-50%)';
+            meta.style.textAlign = 'left';
+          } else {
+            meta.style.right = '48px';
+            meta.style.left = 'auto';
+            meta.style.top = sin > 0.45 ? '64%' : (sin < -0.45 ? '36%' : '50%');
+            meta.style.bottom = 'auto';
+            meta.style.transform = 'translateY(-50%)';
+            meta.style.textAlign = 'right';
+          }
+        }
+      });
+    };
+
+    mobileNodes.forEach((el, idx) => applyColor(el, idx));
+    layoutOrbit();
+    window.addEventListener('resize', layoutOrbit);
+
+    let active = 0;
+    const setBlink = (idx) => {
+      active = idx;
+      nodes.forEach((el, i) => {
+        const on = i === idx;
+        el.setAttribute('data-blink', on ? 'true' : 'false');
+        const btn = el.querySelector('.orbit-node-btn');
+        if (btn) btn.setAttribute('data-blink', on ? 'true' : 'false');
+      });
+      mobileNodes.forEach((el, i) => {
+        const on = i === idx;
+        el.setAttribute('data-blink', on ? 'true' : 'false');
+        const btn = el.querySelector('.orbit-node-btn');
+        if (btn) btn.setAttribute('data-blink', on ? 'true' : 'false');
+      });
+      if (centerCounter) {
+        centerCounter.textContent = String(idx + 1);
+        centerCounter.style.transform = 'scale(1.18)';
+        setTimeout(() => { centerCounter.style.transform = 'scale(1)'; }, 180);
+      }
+      if (centerLabel && nodes[idx]) {
+        const lvl = nodes[idx].getAttribute('data-prog-level') || '';
+        const nm = nodes[idx].getAttribute('data-prog-name') || '';
+        centerLabel.textContent = `${lvl}: ${nm}`;
+      }
+    };
+
+    if (nodes.length) {
+      setBlink(0);
+      let blinkTimer = setInterval(() => setBlink((active + 1) % nodes.length), 900);
+      nodes.forEach((el, idx) => {
+        el.addEventListener('mouseenter', () => {
+          clearInterval(blinkTimer);
+          setBlink(idx);
+        });
+        el.addEventListener('mouseleave', () => {
+          clearInterval(blinkTimer);
+          blinkTimer = setInterval(() => setBlink((active + 1) % nodes.length), 900);
+        });
+      });
+    }
+  })();
+</script>
+{% endif %}
+
+<!-- ==================== 04. 3-COLUMN BOARD: LATEST NEWS | EVENTS | COE (PORTRAIT STACKED PDF DECKS) ==================== -->
+{% if not sections_by_key.updates or sections_by_key.updates.is_visible %}
+<section id="section-updates" data-section-order="{{ sections_by_key.updates.order|default:5 }}"
+  class="scroll-mt-24 bg-[#F7FAFF] py-12 sm:py-14 border-b border-[var(--rule-light)]">
+  <style>
+    .vstack-stage {
+      position: relative;
+      height: 556px;
+      max-width: 340px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      touch-action: pan-x;
+      user-select: none;
+    }
+
+    .vstack-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 22px;
+      height: 486px;
+      border-radius: 1.25rem;
+      background: #ffffff;
+      border: 1px solid #D8E3F3;
+      box-shadow: 0 12px 28px -12px rgba(26, 75, 140, 0.16);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      will-change: transform, opacity;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vstack-card[data-pos="0"] {
+      transform: translateY(0px) scale(1);
+      z-index: 30;
+      opacity: 1;
+      border-color: #B6CCE9;
+      box-shadow: 0 20px 38px -14px rgba(26, 75, 140, 0.22);
+    }
+
+    .vstack-card[data-pos="-1"] {
+      transform: translateY(-18px) scale(0.94);
+      z-index: 22;
+      opacity: 0.72;
+      cursor: pointer;
+    }
+
+    .vstack-card[data-pos="1"] {
+      transform: translateY(24px) scale(0.955);
+      z-index: 20;
+      opacity: 0.94;
+      cursor: pointer;
+    }
+
+    .vstack-card[data-pos="2"] {
+      transform: translateY(46px) scale(0.91);
+      z-index: 10;
+      opacity: 0.82;
+      cursor: pointer;
+    }
+
+    .vstack-card[data-pos="hidden"] {
+      transform: translateY(64px) scale(0.86);
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+
+  <div class="relative overflow-hidden py-12 -my-12 bg-white">
+    <img src="{% static 'img/073A8289.JPG' %}" alt="" aria-hidden="true" loading="lazy"
+      class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+    <div
+      class="absolute inset-0 bg-gradient-to-b from-[#0F172A]/60 via-[#0F172A]/45 to-[#0F172A]/65 pointer-events-none">
+    </div>
+    <div class="absolute inset-0 [background:linear-gradient(to_right,transparent_0%,transparent_42%,#ffffff_70%,#ffffff_100%)] pointer-events-none"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header Row -->
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-9">
+        <div class="border-l-4 border-[#F5B81D] pl-4">
+          <p class="section-eyebrow !text-[#F5B81D] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+            <span class="lang-only-en">{{ sections_by_key.updates.eyebrow_en|default:"Campus Updates" }}</span>
+            <span class="lang-only-ta font-ta-body">{{ sections_by_key.updates.eyebrow_ta|default:"வளாக அறிவிப்புகள்" }}</span>
+          </p>
+          <h2
+            class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1 flex flex-wrap items-center gap-2">
+            <span class="lang-only-en">
+              {% if sections_by_key.updates.title_en and sections_by_key.updates.title_en != 'News, Events & Examinations' %}
+              {{ sections_by_key.updates.title_en }}
+              {% else %}
+              News, Events &amp; <span
+                class="inline-block px-2.5 py-0.5 rounded bg-[#F5B81D] text-navy-900">Examinations</span>
+              {% endif %}
+            </span>
+            <span class="lang-only-ta font-ta-display">{{ sections_by_key.updates.title_ta|default:"செய்திகள், நிகழ்வுகள் & தேர்வுகள்" }}</span>
+          </h2>
+        </div>
+        <p class="text-xs font-mono text-navy-900 font-semibold flex items-center gap-2">
+          <span
+            class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-[#D4E3F8] text-navy-900 font-bold">↕</span>
+          <span>Swipe up/down or tap ▲▼ on each stack • PDFs upfront</span>
+        </p>
+      </div>
+
+      <!-- 3 Independent Portrait Stacked Card Decks (No Outer Box) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-start">
+
+        <!-- Column 1: Latest News Portrait Stack -->
+        <div class="flex flex-col" data-vstack="news">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-1 border-b border-[#DCE6F5]">
+            <h3 class="font-display font-extrabold text-lg text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-navy-900 text-[#FFD44D] flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <path d="m3 11 18-5v12L3 14v-3z" />
+                  <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                </svg>
+              </span>
+              <span>
+                <span class="lang-only-en">Latest News</span>
+                <span class="lang-only-ta font-ta-display">சமீபத்திய செய்திகள்</span>
+              </span>
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-mono font-bold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] mr-1" data-vstack-counter>1 / {{ latest_news_items|length }}</span>
+              <button type="button" data-vstack-prev aria-label="Previous news card"
+                class="w-7 h-7 rounded-lg bg-white border border-[#D4E3F8] hover:border-navy-900 text-navy-900 text-xs font-bold flex items-center justify-center cursor-pointer transition-colors">▲</button>
+              <button type="button" data-vstack-next aria-label="Next news card"
+                class="w-7 h-7 rounded-lg bg-white border border-[#D4E3F8] hover:border-navy-900 text-navy-900 text-xs font-bold flex items-center justify-center cursor-pointer transition-colors">▼</button>
+              <a href="{% url 'core:news_events' %}?category=News"
+                class="ml-1 px-3 py-1 rounded-full bg-navy-900 hover:bg-[#F5B81D] text-white hover:text-navy-900 text-[11px] font-bold transition-colors shrink-0">
+                <span class="lang-only-en">View More →</span><span class="lang-only-ta font-ta-body">மேலும் →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="vstack-stage" data-vstack-stage>
+            {% for item in latest_news_items %}
+            <div class="vstack-card" data-vstack-card="{{ forloop.counter0 }}">
+              <div class="relative h-60 bg-[#EEF5FF] shrink-0 overflow-hidden">
+                <img
+                  src="{% cycle '/static/img/news-project-1.webp' '/static/img/news-radio.webp' '/static/img/focus-01.webp' '/static/img/campus-main.webp' '/static/img/news-project-2.webp' '/static/img/focus-02.webp' %}"
+                  alt="{{ item.title }}" class="w-full h-full object-cover">
+                <span
+                  class="absolute top-3 left-3 px-2.5 py-0.5 rounded-md bg-white/95 text-navy-900 border border-[#D4E3F8] font-mono text-[10px] font-bold shadow-sm">{{ item.tag }}</span>
+                <span
+                  class="absolute top-3 right-3 px-2.5 py-0.5 rounded-md bg-navy-900 text-[#FFD44D] font-mono text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  PDF
+                </span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-end gap-2.5">
+                <div
+                  class="rounded-xl bg-[#F4F8FF] border border-[#DCE6F5] px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div
+                      class="w-7 h-8 rounded bg-white border border-[#D4E3F8] flex flex-col items-center justify-center shrink-0">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A4B8C" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                      <span class="text-[7px] font-mono font-extrabold text-[#D97706]">PDF</span>
+                    </div>
+                    <span class="text-[11px] font-mono font-semibold text-navy-900/80 truncate">Official Circular
+                      PDF</span>
+                  </div>
+                  <span class="text-[10px] font-mono text-[#D97706] font-bold shrink-0">Ready</span>
+                </div>
+                <div class="mt-auto">
+                  <p class="text-[11px] font-mono text-ink-muted">{{ item.date }}</p>
+                  <a href="{{ item.pdf }}" target="_blank" rel="noopener"
+                    class="mt-0.5 block font-display font-bold text-[15px] text-navy-900 hover:text-[#D97706] leading-snug line-clamp-2 transition-colors">{{ item.title }}</a>
+                </div>
+                <a href="{{ item.pdf }}" target="_blank" rel="noopener"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-[#F5B81D] text-white hover:text-navy-900 text-xs font-extrabold transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>Open Circular PDF ↗</span>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Column 2: Events Portrait Stack (Blue) -->
+        <div class="flex flex-col" data-vstack="events">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-1 border-b border-[#DCE6F5]">
+            <h3 class="font-display font-extrabold text-lg text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-navy-900 text-[#FFD44D] flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="4" rx="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+              </span>
+              <span>
+                <span class="lang-only-en">Events</span>
+                <span class="lang-only-ta font-ta-display">நிகழ்வுகள்</span>
+              </span>
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-mono font-bold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] mr-1" data-vstack-counter>1 / {{ latest_events_items|length }}</span>
+              <button type="button" data-vstack-prev aria-label="Previous event card"
+                class="w-7 h-7 rounded-lg bg-white border border-[#D4E3F8] hover:border-navy-900 text-navy-900 text-xs font-bold flex items-center justify-center cursor-pointer transition-colors">▲</button>
+              <button type="button" data-vstack-next aria-label="Next event card"
+                class="w-7 h-7 rounded-lg bg-white border border-[#D4E3F8] hover:border-navy-900 text-navy-900 text-xs font-bold flex items-center justify-center cursor-pointer transition-colors">▼</button>
+              <a href="{% url 'core:events' %}"
+                class="ml-1 px-3 py-1 rounded-full bg-navy-900 hover:bg-[#F5B81D] text-white hover:text-navy-900 text-[11px] font-bold transition-colors shrink-0">
+                <span class="lang-only-en">View All →</span><span class="lang-only-ta font-ta-body">அனைத்தும் →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="vstack-stage" data-vstack-stage>
+            {% for item in latest_events_items %}
+            <div class="vstack-card" data-vstack-card="{{ forloop.counter0 }}">
+              <div class="relative h-60 bg-[#EEF5FF] shrink-0 overflow-hidden">
+                <img
+                  src="{% cycle '/static/img/hero-campus.webp' '/static/img/focus-03.webp' '/static/img/hero-aerial.webp' '/static/img/campus-photos-2.webp' '/static/img/hero-3.webp' '/static/img/placement-banner.webp' %}"
+                  alt="{{ item.title }}" class="w-full h-full object-cover">
+                <span
+                  class="absolute top-3 left-3 px-2.5 py-0.5 rounded-md bg-white/95 text-navy-900 border border-[#D4E3F8] font-mono text-[10px] font-bold max-w-[62%] truncate shadow-sm"
+                  title="{{ item.tag }}">{{ item.tag }}</span>
+                <span
+                  class="absolute top-3 right-3 px-2.5 py-0.5 rounded-md bg-navy-900 text-[#FFD44D] font-mono text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  PDF
+                </span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-end gap-2.5">
+                <div
+                  class="rounded-xl bg-[#F4F8FF] border border-[#DCE6F5] px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div
+                      class="w-7 h-8 rounded bg-white border border-[#D4E3F8] flex flex-col items-center justify-center shrink-0">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A4B8C" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                      <span class="text-[7px] font-mono font-extrabold text-[#D97706]">PDF</span>
+                    </div>
+                    <span class="text-[11px] font-mono font-semibold text-navy-900/80 truncate">Event Brochure /
+                      Report</span>
+                  </div>
+                  <span class="text-[10px] font-mono text-[#D97706] font-bold shrink-0">Ready</span>
+                </div>
+                <div class="mt-auto">
+                  <p class="text-[11px] font-mono text-ink-muted">{{ item.date }}</p>
+                  <a href="{{ item.pdf }}" target="_blank" rel="noopener"
+                    class="mt-0.5 block font-display font-bold text-[15px] text-navy-900 hover:text-[#D97706] leading-snug line-clamp-2 transition-colors">{{ item.title }}</a>
+                </div>
+                <a href="{{ item.pdf }}" target="_blank" rel="noopener"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-[#F5B81D] text-white hover:text-navy-900 text-xs font-extrabold transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>Open Event PDF ↗</span>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Column 3: COE Portrait Stack (Yellow Accent) -->
+        <div class="flex flex-col" data-vstack="coe">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-1 border-b-2 border-[#F5B81D]">
+            <h3 class="font-display font-extrabold text-lg text-navy-900 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-[#F5B81D] text-navy-900 flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+              </span>
+              <span>COE</span>
+            </h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-mono font-bold text-navy-900/75 mr-1" data-vstack-counter>1 / {{ latest_coe_items|length }}</span>
+              <button type="button" data-vstack-prev aria-label="Previous COE notice"
+                class="w-7 h-7 rounded-lg bg-white border border-[#E8D59B] hover:border-navy-900 text-navy-900 text-xs font-bold flex items-center justify-center cursor-pointer transition-colors">▲</button>
+              <button type="button" data-vstack-next aria-label="Next COE notice"
+                class="w-7 h-7 rounded-lg bg-white border border-[#E8D59B] hover:border-navy-900 text-navy-900 text-xs font-bold flex items-center justify-center cursor-pointer transition-colors">▼</button>
+              <a href="{% url 'core:examinations' %}"
+                class="ml-1 px-3 py-1 rounded-full bg-[#F5B81D] hover:bg-navy-900 text-navy-900 hover:text-white text-[11px] font-extrabold transition-colors shrink-0">
+                <span class="lang-only-en">View More →</span><span class="lang-only-ta font-ta-body">மேலும் →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="vstack-stage" data-vstack-stage>
+            {% for item in latest_coe_items %}
+            <div class="vstack-card" style="border-color: #EBD89E;" data-vstack-card="{{ forloop.counter0 }}">
+              <div class="p-4 bg-[#FFFBF0] border-b border-[#F2E2B6] flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                  <div class="w-14 py-2 rounded-xl bg-white border border-[#E8D59B] text-center shadow-xs">
+                    <div class="font-display font-extrabold text-xl leading-none text-navy-900">{{ item.date|slice:":2" }}</div>
+                    <div class="text-[10px] font-mono text-ink-muted mt-0.5">{{ item.date|slice:"3:" }}</div>
+                  </div>
+                  <div>
+                    <span
+                      class="inline-block px-2 py-0.5 rounded-md bg-white text-navy-900 border border-[#E8D59B] font-mono text-[10px] font-bold">{{ item.tag }}</span>
+                    <p class="text-[11px] font-mono text-ink-muted mt-1">Exam Cell Circular</p>
+                  </div>
+                </div>
+                <span
+                  class="px-2.5 py-1 rounded-md bg-[#F5B81D] text-navy-900 font-mono text-[10px] font-extrabold flex items-center gap-1 shrink-0">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  PDF
+                </span>
+              </div>
+
+              <!-- Portrait A4 PDF Sheet Preview -->
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="flex-1 rounded-xl bg-[#FFFDF7] border border-[#F2E2B6] p-3.5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between border-b border-[#F4ECD4] pb-2 mb-2.5">
+                      <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-navy-900/70">JKKMCT •
+                        Office of COE</span>
+                      <span class="text-[10px] font-mono text-[#D97706] font-bold">PDF Document</span>
+                    </div>
+                    <a href="{{ item.pdf }}" target="_blank" rel="noopener"
+                      class="block font-display font-bold text-base text-navy-900 hover:text-[#D97706] leading-snug line-clamp-3 transition-colors">{{ item.title }}</a>
+                  </div>
+                  <div class="space-y-1.5 pt-2">
+                    <div class="h-1.5 w-full rounded bg-[#F5E9C8]"></div>
+                    <div class="h-1.5 w-5/6 rounded bg-[#F5E9C8]"></div>
+                    <div class="h-1.5 w-2/3 rounded bg-[#F8F0D8]"></div>
+                  </div>
+                </div>
+
+                <a href="{{ item.pdf }}" target="_blank" rel="noopener"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5B81D] hover:bg-navy-900 text-navy-900 hover:text-white text-xs font-extrabold transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>Open Official Timetable / PDF ↗</span>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+</section>
+<script>
+  (() => {
+    document.querySelectorAll('[data-vstack]').forEach((deck, deckIdx) => {
+      const cards = Array.from(deck.querySelectorAll('[data-vstack-card]'));
+      const stage = deck.querySelector('[data-vstack-stage]');
+      const counter = deck.querySelector('[data-vstack-counter]');
+      const prevBtn = deck.querySelector('[data-vstack-prev]');
+      const nextBtn = deck.querySelector('[data-vstack-next]');
+      const total = cards.length;
+      if (!total || !stage) return;
+
+      let active = 0;
+      let paused = false;
+
+      const render = () => {
+        cards.forEach((card, idx) => {
+          let rel = (idx - active + total) % total;
+          if (rel === total - 1 && total > 3) {
+            card.setAttribute('data-pos', '-1');
+          } else if (rel === 0 || rel === 1 || rel === 2) {
+            card.setAttribute('data-pos', String(rel));
+          } else {
+            card.setAttribute('data-pos', 'hidden');
+          }
+        });
+        if (counter) counter.textContent = `${active + 1} / ${total}`;
+      };
+
+      const go = (nextIdx) => {
+        active = (nextIdx + total) % total;
+        render();
+      };
+
+      prevBtn?.addEventListener('click', () => go(active - 1));
+      nextBtn?.addEventListener('click', () => go(active + 1));
+
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          if (idx !== active) go(idx);
+        });
+      });
+
+      let startY = null;
+      let startX = null;
+      let dragging = false;
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('a, button')) return;
+        startY = e.clientY;
+        startX = e.clientX;
+        dragging = true;
+        paused = true;
+      });
+
+      stage.addEventListener('pointerup', (e) => {
+        paused = false;
+        if (!dragging || startY === null) return;
+        const dy = e.clientY - startY;
+        const dx = e.clientX - startX;
+        dragging = false;
+        startY = null;
+        startX = null;
+        if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx)) {
+          go(dy < 0 ? active + 1 : active - 1);
+        }
+      });
+
+      stage.addEventListener('pointercancel', () => {
+        dragging = false;
+        paused = false;
+        startY = null;
+        startX = null;
+      });
+
+      deck.addEventListener('mouseenter', () => { paused = true; });
+      deck.addEventListener('mouseleave', () => { paused = false; });
+
+      setTimeout(() => {
+        setInterval(() => {
+          if (!paused && !document.hidden) {
+            go(active + 1);
+          }
+        }, 4200);
+      }, deckIdx * 1300);
+
+      render();
+    });
+  })();
+</script>
+{% endif %}
+
+<!-- ==================== 05. RESEARCH & INNOVATION ==================== -->
+{% if not sections_by_key.research or sections_by_key.research.is_visible %}
+<section id="section-research" data-section-order="{{ sections_by_key.research.order|default:6 }}"
+  class="relative overflow-hidden scroll-mt-24 bg-white text-ink py-16 border-b border-[var(--rule-light)]">
+  <img src="{% static 'img/web-bg/bg-mint-geometric.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white pointer-events-none"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="section-eyebrow">
+          <span class="lang-only-en">{{ sections_by_key.research.eyebrow_en|default:"Research & Innovation" }}</span>
+          <span class="lang-only-ta font-ta-body">{{ sections_by_key.research.eyebrow_ta|default:"ஆராய்ச்சி & புத்தாக்கம்" }}</span>
+        </p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-1">{% if sections_by_key.research.title_en %}{{ sections_by_key.research.title_en }}{% else %}RESEARCH &amp;
+          INNOVATION{% endif %}</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-right">
+        <div class="pro-card px-4 py-2.5 border-l-4 border-l-gold">
+          <div class="font-display font-bold text-2xl text-navy-900">22</div>
+          <div class="text-[11px] text-ink-muted font-semibold">Publications</div>
+        </div>
+        <div class="pro-card px-4 py-2.5 border-l-4 border-l-gold">
+          <div class="font-display font-bold text-2xl text-navy-900">4</div>
+          <div class="text-[11px] text-ink-muted font-semibold">Patents Filed</div>
+        </div>
+        <div class="pro-card px-4 py-2.5 border-l-4 border-l-gold">
+          <div class="font-display font-bold text-2xl text-navy-900">₹3,00,000</div>
+          <div class="text-[11px] text-ink-muted font-semibold">Funding (2023–24)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <a href="{% url 'core:research_projects' %}"
+        class="group pro-card overflow-hidden hover:border-gold transition-colors">
+        <figure class="aspect-[3/2] overflow-hidden"><img src="{% static 'img/news-project-1.webp' %}"
+            alt="Innovation at JKKMCT" loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></figure>
+        <div class="p-6">
+          <h3 class="font-display font-bold text-xl text-navy-900">Innovation</h3>
+          <p class="mt-2 text-xs text-ink-muted leading-relaxed">AICTE IDEA Lab prototypes, student innovation
+            challenges, and applied engineering builds.</p>
+        </div>
+      </a>
+      <a href="{% url 'core:research_faculty' %}"
+        class="group pro-card overflow-hidden hover:border-gold transition-colors">
+        <figure class="aspect-[3/2] overflow-hidden"><img src="{% static 'img/news-project-2.webp' %}"
+            alt="Academic Research at JKKMCT" loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></figure>
+        <div class="p-6">
+          <h3 class="font-display font-bold text-xl text-navy-900">Academic Research</h3>
+          <p class="mt-2 text-xs text-ink-muted leading-relaxed">Faculty conference papers, national &amp;
+            international journal publications, and R&amp;D Cell.</p>
+        </div>
+      </a>
+      <a href="{% url 'core:research_policy' %}"
+        class="group pro-card overflow-hidden hover:border-gold transition-colors">
+        <figure class="aspect-[3/2] overflow-hidden"><img src="{% static 'img/news-radio.webp' %}"
+            alt="Research Hub at JKKMCT" loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></figure>
+        <div class="p-6">
+          <h3 class="font-display font-bold text-xl text-navy-900">Research Hub</h3>
+          <p class="mt-2 text-xs text-ink-muted leading-relaxed">Research policies, patent filings, and funded project
+            grants since 2009.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== 06. WHY CHOOSE US ==================== -->
+{% if not sections_by_key.why_choose_us or sections_by_key.why_choose_us.is_visible %}
+<section id="section-why_choose_us" data-section-order="{{ sections_by_key.why_choose_us.order|default:7 }}"
+  class="relative overflow-hidden scroll-mt-24 py-16 border-b border-[var(--rule-light)] bg-white">
+  <img src="{% static 'img/web-bg/bg-lavender-waves.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white pointer-events-none"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="section-eyebrow">
+          <span class="lang-only-en">{{ sections_by_key.why_choose_us.eyebrow_en|default:"Why Choose Us" }}</span>
+          <span class="lang-only-ta font-ta-body">{{ sections_by_key.why_choose_us.eyebrow_ta|default:"ஏன் JKKMCT?" }}</span>
+        </p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-1">
+          <span class="lang-only-en">{{ sections_by_key.why_choose_us.title_en|default:"Awards, Rankings & Campus Strengths" }}</span>
+          <span class="lang-only-ta font-ta-display">{{ sections_by_key.why_choose_us.title_ta|default:"விருதுகள், தரவரிசை மற்றும் சிறப்புகள்" }}</span>
+        </h2>
+        <div class="section-rule"></div>
+      </div>
+      <a href="{% url 'core:ranking_accreditation' %}" class="gold-rule-link text-sm">
+        <span class="lang-only-en">View More →</span>
+        <span class="lang-only-ta font-ta-body">மேலும் காண்க →</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 pro-card p-6 sm:p-8">
+        <ul class="divide-y divide-[var(--rule-light)] text-sm">
+          {% for yr, en_label, ta_label in awards_ledger %}
+          <li class="py-3.5 flex items-center justify-between gap-4 hover:bg-mist/40 transition-colors rounded px-2">
+            <span class="font-semibold text-ink"><span class="lang-only-en">{{ en_label }}</span><span
+                class="lang-only-ta font-ta-body">{{ ta_label }}</span></span>
+            <span
+              class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-navy-900 text-[var(--gold-light)] shrink-0">{{ yr }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-5 pro-card overflow-hidden flex flex-col group">
+        <div class="overflow-hidden">
+          <img src="{% static 'img/fac-library.webp' %}" alt="JKKMCT Central Library" loading="lazy"
+            class="w-full aspect-[3/2] object-cover group-hover:scale-105 transition-transform duration-700">
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-gold/20 text-navy-900 font-mono text-[11px] font-bold">25,000+
+              VOLUMES • {{ cms_settings.campus_acres|upper|default:"23.58 ACRES" }}</span>
+            <h3 class="mt-2 font-display font-bold text-2xl text-navy-900">
+              <span class="lang-only-en">Central Library, Hostels &amp; Transport</span>
+              <span class="lang-only-ta font-ta-display">மைய நூலகம், விடுதிகள் &amp; பேருந்து வசதி</span>
+            </h3>
+            <p class="mt-2 text-sm text-ink-muted leading-relaxed">OPAC digital catalog with 25,000 volumes, 12,500
+              titles, and 264 journals, separate boys &amp; girls hostels, green energy systems, and bus routes across
+              Erode district.</p>
+          </div>
+          <div class="pt-3 border-t border-[var(--rule-light)] flex flex-wrap gap-4 text-xs font-bold">
+            <a href="{% url 'core:library' %}" class="gold-rule-link">Library →</a>
+            <a href="{% url 'core:bus_routes' %}" class="gold-rule-link">Bus Routes →</a>
+            <a href="{% url 'core:life_at_jkkmct' %}" class="gold-rule-link">Campus Life →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== 07. IN FOCUS (ANIMATED CAREER READINESS SHOWCASE) ==================== -->
+{% if not sections_by_key.in_focus or sections_by_key.in_focus.is_visible %}
+<section id="section-in_focus" data-section-order="{{ sections_by_key.in_focus.order|default:8 }}"
+  class="relative scroll-mt-24 bg-white py-14 sm:py-16 border-b border-[var(--rule-light)] overflow-hidden">
+  <img src="{% static 'img/web-bg/bg-teal-polygons.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white pointer-events-none"></div>
+  <style>
+    @keyframes focusProgress {
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes focusSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes focusTrackPulse {
+      0% {
+        left: 0%;
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 1;
+      }
+
+      100% {
+        left: calc(100% - 12px);
+        opacity: 0.4;
+      }
+    }
+
+    .focus-anim-enter {
+      animation: focusSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .focus-progress-fill {
+      animation: focusProgress 4.5s linear infinite;
+    }
+
+    .focus-paused .focus-progress-fill {
+      animation-play-state: paused;
+    }
+
+    .focus-track-dot {
+      animation: focusTrackPulse 3.6s ease-in-out infinite;
+    }
+  </style>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="focus-showcase">
+    <!-- Header Row -->
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div class="border-l-4 border-[#F5B81D] pl-4">
+        <p class="section-eyebrow">{{ sections_by_key.in_focus.eyebrow_en|default:"In Focus" }}</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-1">
+          <span class="lang-only-en">{{ sections_by_key.in_focus.title_en|default:"In Focus — Career Readiness" }}</span>
+          <span class="lang-only-ta font-ta-display">{{ sections_by_key.in_focus.title_ta|default:"சிறப்புப் பயிற்சி பிரிவுகள்" }}</span>
+        </h2>
+      </div>
+
+      <!-- Interactive Stage Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-focus-tab="0"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-navy-900 text-white border-navy-900 shadow-sm">01
+          • Placement</button>
+        <button type="button" data-focus-tab="1"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-white text-navy-900 border-[#D4E3F8] hover:border-navy-900">02
+          • Aptitude</button>
+        <button type="button" data-focus-tab="2"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-white text-navy-900 border-[#D4E3F8] hover:border-navy-900">03
+          • Group Discussion</button>
+      </div>
+    </div>
+
+    <!-- Main Animated Spotlight Card -->
+    <div
+      class="bg-white rounded-3xl border border-[#DCE6F5] shadow-md overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Visual Stage -->
+      <div class="lg:col-span-7 relative min-h-[270px] sm:min-h-[340px] bg-[#EEF5FF] overflow-hidden">
+        <img id="focus-hero-img" src="{% static 'img/focus-03.webp' %}" alt="Placement Process at JKKMCT"
+          class="w-full h-full object-cover transition-transform duration-700 hover:scale-105">
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-navy-900/75 via-navy-900/15 to-transparent pointer-events-none">
+        </div>
+        <div class="absolute top-4 left-4 flex items-center gap-2">
+          <span id="focus-stage-num"
+            class="px-3 py-1 rounded-full bg-[#F5B81D] text-navy-900 font-mono text-[11px] font-extrabold shadow-sm">STAGE
+            01 / 03</span>
+          <span id="focus-stage-tag"
+            class="px-3 py-1 rounded-full bg-white/95 text-navy-900 font-mono text-[11px] font-bold shadow-sm">CAMPUS
+            DRIVES</span>
+        </div>
+        <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 text-white">
+          <div>
+            <p class="text-[11px] font-mono uppercase tracking-wider text-[#FFD44D]">Training &amp; Placement Cell</p>
+            <h3 id="focus-overlay-title" class="font-display font-extrabold text-xl sm:text-2xl leading-tight">
+              Placement Process</h3>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="focus-prev-btn" aria-label="Previous training stage"
+              class="w-8 h-8 rounded-full bg-white/90 hover:bg-[#F5B81D] text-navy-900 font-bold flex items-center justify-center cursor-pointer transition-colors">‹</button>
+            <button type="button" id="focus-next-btn" aria-label="Next training stage"
+              class="w-8 h-8 rounded-full bg-white/90 hover:bg-[#F5B81D] text-navy-900 font-bold flex items-center justify-center cursor-pointer transition-colors">›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content & Animated Checklist -->
+      <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div id="focus-detail-panel" class="focus-anim-enter space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="focus-pill-badge"
+              class="px-2.5 py-1 rounded-md bg-[#EEF5FF] border border-[#D4E3F8] text-navy-900 font-mono text-[10px] font-extrabold uppercase tracking-wider">Campus
+              Drives</span>
+            <span class="text-[11px] font-mono text-ink-muted">Auto-cycling</span>
+          </div>
+          <h3 id="focus-title" class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 leading-tight">
+            Placement Process</h3>
+          <p id="focus-desc" class="text-sm text-ink-muted leading-relaxed">Structured campus recruitment drives
+            connecting final-year students with industry recruiters.</p>
+          <ul id="focus-points" class="space-y-2 pt-1">
+            <li class="flex items-center gap-2.5 text-xs font-semibold text-navy-900"><span
+                class="w-5 h-5 rounded-full bg-[#F5B81D]/25 text-navy-900 flex items-center justify-center text-[11px] font-bold">✓</span>Pre-placement
+              talks &amp; recruiter onboarding</li>
+            <li class="flex items-center gap-2.5 text-xs font-semibold text-navy-900"><span
+                class="w-5 h-5 rounded-full bg-[#F5B81D]/25 text-navy-900 flex items-center justify-center text-[11px] font-bold">✓</span>Technical
+              &amp; HR mock interview panels</li>
+            <li class="flex items-center gap-2.5 text-xs font-semibold text-navy-900"><span
+                class="w-5 h-5 rounded-full bg-[#F5B81D]/25 text-navy-900 flex items-center justify-center text-[11px] font-bold">✓</span>Final-year
+              core &amp; IT drive coordination</li>
+          </ul>
+        </div>
+
+        <div class="pt-4 border-t border-[#EDF2FA] flex flex-wrap items-center justify-between gap-3">
+          <a href="{% url 'core:placement_records' %}"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-[#F5B81D] text-white hover:text-navy-900 text-xs font-extrabold transition-colors">
+            <span>View Placement Records</span><span>→</span>
+          </a>
+          <div class="w-28 h-1.5 rounded-full bg-[#E6EFFA] overflow-hidden">
+            <div id="focus-progress-bar" class="h-full bg-[#F5B81D] focus-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Animated Interactive Stage Cards Below -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+      <button type="button" data-focus-card="0"
+        class="text-left bg-white rounded-2xl border-2 border-navy-900 shadow-md p-4 flex items-center gap-4 transition-all duration-300 -translate-y-1 cursor-pointer">
+        <img src="{% static 'img/focus-03.webp' %}" alt="Placement Process"
+          class="w-20 h-16 rounded-xl object-cover border border-[#DCE6F5] shrink-0">
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] font-mono font-extrabold text-[#D97706] uppercase">01 • Campus Drives</span>
+          <h4 class="font-display font-bold text-base text-navy-900 truncate">Placement Process</h4>
+          <p class="text-[11px] text-ink-muted line-clamp-1 mt-0.5">Structured recruiter drives &amp; offers</p>
+        </div>
+      </button>
+
+      <button type="button" data-focus-card="1"
+        class="text-left bg-white rounded-2xl border border-[#DCE6F5] hover:border-navy-900/40 shadow-xs p-4 flex items-center gap-4 transition-all duration-300 cursor-pointer">
+        <img src="{% static 'img/focus-01.webp' %}" alt="Aptitude Session"
+          class="w-20 h-16 rounded-xl object-cover border border-[#DCE6F5] shrink-0">
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] font-mono font-extrabold text-navy-900/70 uppercase">02 • Skill Building</span>
+          <h4 class="font-display font-bold text-base text-navy-900 truncate">Aptitude Session</h4>
+          <p class="text-[11px] text-ink-muted line-clamp-1 mt-0.5">Quantitative &amp; logical problem-solving</p>
+        </div>
+      </button>
+
+      <button type="button" data-focus-card="2"
+        class="text-left bg-white rounded-2xl border border-[#DCE6F5] hover:border-navy-900/40 shadow-xs p-4 flex items-center gap-4 transition-all duration-300 cursor-pointer">
+        <img src="{% static 'img/focus-02.webp' %}" alt="Group Discussion"
+          class="w-20 h-16 rounded-xl object-cover border border-[#DCE6F5] shrink-0">
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] font-mono font-extrabold text-navy-900/70 uppercase">03 • Communication</span>
+          <h4 class="font-display font-bold text-base text-navy-900 truncate">Group Discussion</h4>
+          <p class="text-[11px] text-ink-muted line-clamp-1 mt-0.5">Fluency, leadership &amp; HR readiness</p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Animated Semester-to-Offer Journey Track -->
+    <div class="mt-6 bg-white rounded-2xl border border-[#DCE6F5] px-5 py-4">
+      <div class="relative h-1.5 bg-[#E6EFFA] rounded-full mb-3 overflow-hidden">
+        <div class="focus-track-dot absolute top-0 bottom-0 w-3 rounded-full bg-[#F5B81D]"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] font-mono font-bold text-navy-900">
+        <div><span class="text-[#D97706]">SEM I–IV</span> • Foundation &amp; Soft Skills</div>
+        <div><span class="text-[#D97706]">SEM V–VI</span> • Aptitude &amp; Coding Labs</div>
+        <div><span class="text-[#D97706]">SEM VII</span> • GD &amp; Mock Interviews</div>
+        <div><span class="text-[#D97706]">SEM VIII</span> • Campus Drives &amp; Offers</div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  (() => {
+    const stages = [
+      {
+        num: 'STAGE 01 / 03',
+        tag: 'CAMPUS DRIVES',
+        title: 'Placement Process',
+        desc: 'Structured campus recruitment drives connecting final-year students with industry recruiters.',
+        img: "{% static 'img/focus-03.webp' %}",
+        points: [
+          'Pre-placement talks & recruiter onboarding',
+          'Technical & HR mock interview panels',
+          'Final-year core & IT drive coordination'
+        ]
+      },
+      {
+        num: 'STAGE 02 / 03',
+        tag: 'SKILL BUILDING',
+        title: 'Aptitude Session',
+        desc: 'Quantitative, analytical reasoning, and technical problem-solving training across semesters.',
+        img: "{% static 'img/focus-01.webp' %}",
+        points: [
+          'Timed quantitative & logical reasoning drills',
+          'Company-specific coding & MCQ assessments',
+          'Weekly score tracking & personalized mentoring'
+        ]
+      },
+      {
+        num: 'STAGE 03 / 03',
+        tag: 'COMMUNICATION',
+        title: 'Group Discussion',
+        desc: 'Communication fluency, leadership, and interview readiness mentoring.',
+        img: "{% static 'img/focus-02.webp' %}",
+        points: [
+          'Structured GD rounds on current industry topics',
+          'Body language, clarity & leadership feedback',
+          'Confidence building for panel interviews'
+        ]
+      }
+    ];
+
+    const root = document.getElementById('focus-showcase');
+    if (!root) return;
+    const heroImg = document.getElementById('focus-hero-img');
+    const stageNum = document.getElementById('focus-stage-num');
+    const stageTag = document.getElementById('focus-stage-tag');
+    const overlayTitle = document.getElementById('focus-overlay-title');
+    const pillBadge = document.getElementById('focus-pill-badge');
+    const titleEl = document.getElementById('focus-title');
+    const descEl = document.getElementById('focus-desc');
+    const pointsEl = document.getElementById('focus-points');
+    const detailPanel = document.getElementById('focus-detail-panel');
+    const progressBar = document.getElementById('focus-progress-bar');
+    const tabs = Array.from(root.querySelectorAll('[data-focus-tab]'));
+    const cards = Array.from(root.querySelectorAll('[data-focus-card]'));
+
+    let active = 0;
+    let paused = false;
+
+    const restartProgress = () => {
+      if (!progressBar) return;
+      progressBar.classList.remove('focus-progress-fill');
+      void progressBar.offsetWidth;
+      progressBar.classList.add('focus-progress-fill');
+    };
+
+    const setStage = (idx) => {
+      active = (idx + stages.length) % stages.length;
+      const s = stages[active];
+      if (heroImg) { heroImg.src = s.img; heroImg.alt = s.title + ' at JKKMCT'; }
+      if (stageNum) stageNum.textContent = s.num;
+      if (stageTag) stageTag.textContent = s.tag;
+      if (overlayTitle) overlayTitle.textContent = s.title;
+      if (pillBadge) pillBadge.textContent = s.tag;
+      if (titleEl) titleEl.textContent = s.title;
+      if (descEl) descEl.textContent = s.desc;
+      if (pointsEl) {
+        pointsEl.innerHTML = s.points.map((pt) =>
+          `<li class="flex items-center gap-2.5 text-xs font-semibold text-navy-900"><span class="w-5 h-5 rounded-full bg-[#F5B81D]/25 text-navy-900 flex items-center justify-center text-[11px] font-bold">✓</span>${pt}</li>`
+        ).join('');
+      }
+      if (detailPanel) {
+        detailPanel.classList.remove('focus-anim-enter');
+        void detailPanel.offsetWidth;
+        detailPanel.classList.add('focus-anim-enter');
+      }
+
+      tabs.forEach((t, i) => {
+        const on = i === active;
+        t.className = on
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-navy-900 text-white border-navy-900 shadow-sm'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-white text-navy-900 border-[#D4E3F8] hover:border-navy-900';
+      });
+
+      cards.forEach((c, i) => {
+        const on = i === active;
+        c.className = on
+          ? 'text-left bg-white rounded-2xl border-2 border-navy-900 shadow-md p-4 flex items-center gap-4 transition-all duration-300 -translate-y-1 cursor-pointer'
+          : 'text-left bg-white rounded-2xl border border-[#DCE6F5] hover:border-navy-900/40 shadow-xs p-4 flex items-center gap-4 transition-all duration-300 cursor-pointer';
+      });
+
+      restartProgress();
+    };
+
+    tabs.forEach((t, i) => t.addEventListener('click', () => setStage(i)));
+    cards.forEach((c, i) => c.addEventListener('click', () => setStage(i)));
+    document.getElementById('focus-prev-btn')?.addEventListener('click', () => setStage(active - 1));
+    document.getElementById('focus-next-btn')?.addEventListener('click', () => setStage(active + 1));
+
+    root.addEventListener('mouseenter', () => {
+      paused = true;
+      root.classList.add('focus-paused');
+    });
+    root.addEventListener('mouseleave', () => {
+      paused = false;
+      root.classList.remove('focus-paused');
+    });
+
+    setInterval(() => {
+      if (!paused && !document.hidden) {
+        setStage(active + 1);
+      }
+    }, 4500);
+  })();
+</script>
+{% endif %}
+
+<!-- ==================== 08. PLACEMENTS & PARTNERS ==================== -->
+{% if not sections_by_key.placements or sections_by_key.placements.is_visible %}
+<section id="section-placements" data-section-order="{{ sections_by_key.placements.order|default:9 }}"
+  class="scroll-mt-24 py-16 border-b border-[var(--rule-light)] bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <!-- Royal Blue Placement Showcase (Original JKKMCT Layout + 1st-See Pop Zoom-In) -->
+    <style>
+      .placement-pop-box {
+        opacity: 0;
+        transform: scale(0.91) translateY(26px);
+        transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.52s ease;
+        will-change: transform, opacity;
+      }
+
+      .placement-pop-box.is-visible {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+
+      .placement-stat-pop {
+        opacity: 0;
+        transform: scale(0.88) translateY(14px);
+        transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(1) {
+        transition-delay: 0.12s;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(2) {
+        transition-delay: 0.22s;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(3) {
+        transition-delay: 0.32s;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(4) {
+        transition-delay: 0.42s;
+      }
+
+      .placement-bar-fill {
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .placement-pop-box.is-visible .placement-bar-fill {
+        transform: scaleY(1);
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(1) .placement-bar-fill {
+        transition-delay: 0.18s;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(2) .placement-bar-fill {
+        transition-delay: 0.28s;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(3) .placement-bar-fill {
+        transition-delay: 0.38s;
+      }
+
+      .placement-pop-box.is-visible .placement-stat-pop:nth-child(4) .placement-bar-fill {
+        transition-delay: 0.48s;
+      }
+    </style>
+    <div id="placement-showcase-card"
+      class="placement-pop-box relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#1A4B8C] via-[#1C438B] to-[#15356E] text-white shadow-xl border border-[#2B5CA3]">
+      <!-- Subtle geometric accent -->
+      <div
+        class="hidden lg:block absolute -top-12 -right-12 w-64 h-64 rounded-3xl border border-white/10 rotate-12 pointer-events-none">
+      </div>
+      <div
+        class="hidden lg:block absolute -bottom-16 -left-12 w-56 h-56 rounded-3xl border border-[#F5B81D]/15 -rotate-12 pointer-events-none">
+      </div>
+
+      <div class="relative z-10 p-6 sm:p-9 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Left: Framed Placement Photo -->
+        <div class="lg:col-span-5">
+          <div class="relative">
+            <div
+              class="absolute -top-2.5 -left-2.5 w-20 h-20 rounded-tl-2xl border-t-4 border-l-4 border-[#F5B81D] pointer-events-none">
+            </div>
+            <div class="rounded-2xl overflow-hidden border-2 border-white/25 shadow-lg bg-white">
+              <img src="{% static 'img/placement-banner.webp' %}" alt="JKKMCT Placement Achievers" loading="lazy"
+                class="w-full h-[260px] sm:h-[310px] object-cover">
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2 text-[11px] font-mono text-white/85">
+              <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">T&amp;P Cell • JKKMCT</span>
+              <span class="text-[#FFD44D] font-bold">160+ Offers Highlighted</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Heading + 2x2 Bold Stats Grid -->
+        <div class="lg:col-span-7 space-y-6">
+          <div>
+            <p class="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#FFD44D]">{{ sections_by_key.placements.eyebrow_en|default:"Placements" }}</p>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1">
+              <span class="lang-only-en">{{ sections_by_key.placements.title_en|default:"Placement Highlights" }}</span>
+              <span class="lang-only-ta font-ta-display">{{ sections_by_key.placements.title_ta|default:"வேலைவாய்ப்பு சாதனைகள்" }}</span>
+            </h2>
+            <p class="mt-2 text-sm text-white/85 max-w-xl leading-relaxed">Achieve career success with structured
+              campus recruitment drives across leading core engineering, IT, and management companies.</p>
+          </div>
+
+          <!-- Animated Vertical Bar Chart (4 CTC Tiers) -->
+          <div class="relative rounded-2xl bg-white/5 border border-white/15 p-4 sm:p-5">
+            <!-- Dashed Horizontal Gridlines -->
+            <div class="relative h-44 sm:h-48 flex flex-col justify-between pointer-events-none">
+              <div class="border-t border-dashed border-white/20 w-full"></div>
+              <div class="border-t border-dashed border-white/20 w-full"></div>
+              <div class="border-t border-dashed border-white/20 w-full"></div>
+              <div class="border-b border-white/30 w-full"></div>
+
+              <!-- 4 Ascending Bars Overlaid on Grid (Bottom-to-Top Increase on Every Scroll Visit) -->
+              <div class="absolute inset-0 grid grid-cols-4 gap-3 sm:gap-5 items-end pt-3 pointer-events-auto">
+                <div class="placement-stat-pop flex flex-col items-center justify-end h-full">
+                  <span class="font-display font-extrabold text-sm sm:text-base text-white mb-1.5 whitespace-nowrap">₹
+                    <span data-count-to="4" data-decimals="0">0</span> LPA</span>
+                  <div data-bar-target="34" style="height: 0%;"
+                    class="w-full max-w-[54px] rounded-t-xl bg-white/90 shadow-sm hover:brightness-110 transition-colors">
+                  </div>
+                </div>
+
+                <div class="placement-stat-pop flex flex-col items-center justify-end h-full">
+                  <span class="font-display font-extrabold text-sm sm:text-base text-white mb-1.5 whitespace-nowrap">₹
+                    <span data-count-to="7" data-decimals="0">0</span> LPA</span>
+                  <div data-bar-target="50" style="height: 0%;"
+                    class="w-full max-w-[54px] rounded-t-xl bg-[#38BDF8] shadow-sm hover:brightness-110 transition-colors">
+                  </div>
+                </div>
+
+                <div class="placement-stat-pop flex flex-col items-center justify-end h-full">
+                  <span class="font-display font-extrabold text-sm sm:text-base text-white mb-1.5 whitespace-nowrap">₹
+                    <span data-count-to="8.5" data-decimals="1">0</span> LPA</span>
+                  <div data-bar-target="64" style="height: 0%;"
+                    class="w-full max-w-[54px] rounded-t-xl bg-[#14B8A6] shadow-sm hover:brightness-110 transition-colors">
+                  </div>
+                </div>
+
+                <div class="placement-stat-pop flex flex-col items-center justify-end h-full">
+                  <span
+                    class="font-display font-extrabold text-sm sm:text-base text-[#FFD44D] mb-1.5 whitespace-nowrap">₹
+                    <span data-count-to="10" data-decimals="0">0</span> LPA</span>
+                  <div data-bar-target="82" style="height: 0%;"
+                    class="w-full max-w-[54px] rounded-t-xl bg-[#F5B81D] shadow-md hover:brightness-110 transition-colors">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Labels Below Baseline -->
+            <div class="grid grid-cols-4 gap-3 sm:gap-5 pt-2.5 text-center">
+              <div>
+                <p class="text-[11px] sm:text-xs font-extrabold text-white"><span data-count-to="106"
+                    data-decimals="0">0</span> Students</p>
+                <p class="text-[10px] font-mono text-white/75">Volume CTC</p>
+              </div>
+              <div>
+                <p class="text-[11px] sm:text-xs font-extrabold text-[#7DD3FC]"><span data-count-to="46"
+                    data-decimals="0">0</span> Students</p>
+                <p class="text-[10px] font-mono text-white/75">Core CTC</p>
+              </div>
+              <div>
+                <p class="text-[11px] sm:text-xs font-extrabold text-[#5EEAD4]"><span data-count-to="5"
+                    data-decimals="0">0</span> Students</p>
+                <p class="text-[10px] font-mono text-white/75">High CTC</p>
+              </div>
+              <div>
+                <p class="text-[11px] sm:text-xs font-extrabold text-[#FFD44D]"><span data-count-to="3"
+                    data-decimals="0">0</span> Students</p>
+                <p class="text-[10px] font-mono text-white/75">Tier 1 CTC</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-white/85">
+              Officer: <strong class="text-[#FFD44D]">{{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }}</strong> ({{ cms_settings.placement_officer_phone|default:"9566951629" }}) • Helpline: <strong>{{ cms_settings.admission_helpline|default:"7010262520" }}</strong>
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a href="{% url 'core:placement_records' %}"
+                class="px-5 py-2.5 rounded-full bg-[#F5B81D] hover:bg-[#FFD44D] text-navy-900 text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors">Explore
+                Placements →</a>
+              <a href="{% url 'core:placement_mous' %}"
+                class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-bold transition-colors">MoUs
+                →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Recruiters Strip at Bottom of Blue Band -->
+      <div class="relative z-10 bg-navy-900/45 border-t border-white/10 px-6 sm:px-9 py-4">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 items-center">
+          {% for logo in partner_logos|slice:":6" %}
+          <div class="h-12 rounded-xl bg-white/95 px-3 py-1.5 flex items-center justify-center shadow-xs">
+            <img src="{% if 'http' in logo or logo|slice:':1' == '/' %}{{ logo }}{% else %}{% static logo %}{% endif %}"
+              alt="Recruiting Partner {{ forloop.counter }}" loading="lazy" class="max-h-8 w-auto object-contain">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const card = document.getElementById('placement-showcase-card');
+        if (!card) return;
+        const bars = Array.from(card.querySelectorAll('[data-bar-target]'));
+        const counters = Array.from(card.querySelectorAll('[data-count-to]'));
+        let rafId = null;
+
+        const resetGraph = () => {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          card.classList.remove('is-visible');
+          bars.forEach((bar) => { bar.style.height = '0%'; });
+          counters.forEach((el) => { el.textContent = '0'; });
+        };
+
+        const runIncreaseEffect = () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          card.classList.add('is-visible');
+          const start = performance.now();
+          const perBarDuration = 650;
+          const stagger = 170;
+          const totalDuration = perBarDuration + stagger * 3;
+
+          const tick = (now) => {
+            const elapsed = now - start;
+
+            bars.forEach((bar, idx) => {
+              const targetH = parseFloat(bar.getAttribute('data-bar-target') || '0');
+              const localElapsed = Math.max(0, elapsed - idx * stagger);
+              const p = Math.min(1, localElapsed / perBarDuration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              bar.style.height = (targetH * eased).toFixed(2) + '%';
+            });
+
+            counters.forEach((el, idx) => {
+              const colIdx = idx % 4;
+              const target = parseFloat(el.getAttribute('data-count-to') || '0');
+              const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+              const localElapsed = Math.max(0, elapsed - colIdx * stagger);
+              const p = Math.min(1, localElapsed / perBarDuration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              const val = target * eased;
+              if (p >= 1) {
+                el.textContent = decimals > 0 ? target.toFixed(decimals) : String(target);
+              } else {
+                el.textContent = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toString();
+              }
+            });
+
+            if (elapsed < totalDuration) {
+              rafId = requestAnimationFrame(tick);
+            } else {
+              rafId = null;
+            }
+          };
+
+          rafId = requestAnimationFrame(tick);
+        };
+
+        if (!('IntersectionObserver' in window)) {
+          runIncreaseEffect();
+          return;
+        }
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              runIncreaseEffect();
+            } else {
+              resetGraph();
+            }
+          });
+        }, { threshold: 0.18 });
+        io.observe(card);
+      })();
+    </script>
+
+    <!-- Partners Grid (All Recruiting Partners) -->
+    <div>
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="section-eyebrow">Partners</p>
+          <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">
+            <span class="lang-only-en">Our Recruiting &amp; Industry Partners</span>
+            <span class="lang-only-ta font-ta-display">வேலைவாய்ப்பு மற்றும் தொழில் கூட்டாளர் நிறுவனங்கள்</span>
+          </h2>
+          <div class="section-rule"></div>
+        </div>
+        <a href="{% url 'core:placement_recruiters' %}" class="gold-rule-link text-xs">All Recruiters →</a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
+        {% for logo in partner_logos %}
+        <div
+          class="p-3 rounded-xl border border-[var(--border)] bg-white shadow-sm flex items-center justify-center h-20 hover:border-gold transition-colors">
+          <img src="{% if 'http' in logo or logo|slice:':1' == '/' %}{{ logo }}{% else %}{% static logo %}{% endif %}"
+            alt="JKKMCT Recruiting Partner {{ forloop.counter }}" loading="lazy" class="max-h-12 w-auto object-contain">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== 09. WHAT MEDIA SAYS ==================== -->
+{% if not sections_by_key.media or sections_by_key.media.is_visible %}
+<section id="section-media" data-section-order="{{ sections_by_key.media.order|default:11 }}"
+  class="scroll-mt-24 bg-[#F4F6F8] py-16 border-b border-[var(--rule-light)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-8">
+      <p class="section-eyebrow">{{ sections_by_key.media.eyebrow_en|default:"What Media Says" }}</p>
+      <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-1">
+        <span class="lang-only-en">{{ sections_by_key.media.title_en|default:"What Media Says" }}</span>
+        <span class="lang-only-ta font-ta-display">{{ sections_by_key.media.title_ta|default:"ஊடகக் காணொளிகள்" }}</span>
+      </h2>
+      <div class="section-rule"></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {% for mv in media_videos %}
+      <a href="https://www.youtube.com/watch?v={{ mv.youtube_id }}" target="_blank" rel="noopener"
+        class="pro-card overflow-hidden group">
+        <div class="relative aspect-video bg-navy-900 overflow-hidden">
+          <img src="{% static mv.thumb %}" alt="{{ mv.title }}" loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <span
+            class="absolute bottom-3 right-3 px-3 py-1 rounded bg-navy-900/90 text-[var(--gold-light)] font-mono text-[11px] font-bold">Watch
+            Video →</span>
+        </div>
+        <div class="p-5">
+          <h3
+            class="font-display font-bold text-base text-navy-900 group-hover:text-gold transition-colors leading-snug">
+            {{ mv.title }}</h3>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== 10. TESTIMONIALS ==================== -->
+{% if not sections_by_key.testimonials or sections_by_key.testimonials.is_visible %}
+<section id="section-testimonials" data-section-order="{{ sections_by_key.testimonials.order|default:12 }}"
+  class="relative overflow-hidden scroll-mt-24 py-16 border-b border-[var(--rule-light)] bg-[#1F2A44]">
+  <img src="{% static 'img/web-bg/bg-charcoal-silver.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-8">
+      <p class="section-eyebrow !text-[#F59E0B] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{{ sections_by_key.testimonials.eyebrow_en|default:"Testimonials" }}</p>
+      <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] mt-1">
+        <span class="lang-only-en">{{ sections_by_key.testimonials.title_en|default:"Alumni Voices & Testimonials" }}</span>
+        <span class="lang-only-ta font-ta-display">{{ sections_by_key.testimonials.title_ta|default:"முன்னாள் மாணவர் கருத்துகள்" }}</span>
+      </h2>
+      <div class="section-rule"></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {% for t in testimonials %}
+      <blockquote class="pro-card p-6 flex items-start gap-5">
+        {% if t.photo_url %}
+        <img src="{{ t.photo_url }}" alt="{{ t.name }}" loading="lazy"
+          class="w-16 h-16 rounded-xl object-cover object-top border-2 border-gold/40 shrink-0">
+        {% elif t.image %}
+        <img src="{% static t.image %}" alt="{{ t.name }}" loading="lazy"
+          class="w-16 h-16 rounded-xl object-cover object-top border-2 border-gold/40 shrink-0">
+        {% else %}
+        <span
+          class="w-16 h-16 rounded-xl bg-navy-900 text-[var(--gold-light)] font-display font-bold text-xl flex items-center justify-center shrink-0">{{ t.initials }}</span>
+        {% endif %}
+        <div>
+          <p class="text-sm text-ink leading-relaxed">“{{ t.quote }}”</p>
+          <footer class="mt-4 text-xs font-bold text-navy-900">
+            <span>{{ t.name }}</span>
+          </footer>
+        </div>
+      </blockquote>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== 11. FREQUENTLY ASKED QUESTIONS ==================== -->
+{% if not sections_by_key.faq or sections_by_key.faq.is_visible %}
+<section id="section-faq" data-section-order="{{ sections_by_key.faq.order|default:13 }}"
+  class="scroll-mt-24 bg-[#F4F6F8] py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="pro-card p-6 sm:p-8">
+      <p class="section-eyebrow">{{ sections_by_key.faq.eyebrow_en|default:"Admissions & Campus Help" }}</p>
+      <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 mt-1">
+        <span class="lang-only-en">{{ sections_by_key.faq.title_en|default:"Frequently Asked Questions" }}</span>
+        <span class="lang-only-ta font-ta-display">{{ sections_by_key.faq.title_ta|default:"அடிக்கடி கேட்கப்படும் கேள்விகள்" }}</span>
+      </h2>
+      <div class="section-rule mb-6"></div>
+      <div class="divide-y divide-[var(--rule-light)]">
+        {% for f in faqs %}
+        <details class="py-4 group">
+          <summary
+            class="cursor-pointer font-display font-semibold text-base text-navy-900 flex items-center justify-between gap-4">
+            <span>
+              <span class="lang-only-en">{{ f.q_en }}</span>
+              <span class="lang-only-ta font-ta-display">{{ f.q_ta }}</span>
+            </span>
+            <span class="text-gold font-bold transition-transform group-open:rotate-45 shrink-0">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-ink-muted leading-relaxed pl-3 border-l-2 border-gold">
+            <span class="lang-only-en">{{ f.a_en }}</span>
+            <span class="lang-only-ta font-ta-body">{{ f.a_ta }}</span>
+          </p>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== ADMISSIONS CTA BANNER ==================== -->
+{% if not sections_by_key.cta or sections_by_key.cta.is_visible %}
+<section data-section-order="{{ sections_by_key.cta.order|default:14 }}"
+  class="relative overflow-hidden bg-navy-900 text-white py-14 border-t-2 border-gold/40">
+  <img src="{% static 'img/web-bg/bg-dark-navy-frames.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-6">
+    <div class="space-y-1">
+      <span
+        class="px-3 py-1 rounded-full bg-gold/20 text-[var(--gold-light)] font-mono text-xs font-bold border border-gold/40 uppercase">{{ sections_by_key.cta.eyebrow_en|default:"Academic Year 2026–2027" }}</span>
+      <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-2 text-white">
+        <span class="lang-only-en">{{ sections_by_key.cta.title_en|default:"Admissions Open — Join JKKMCT (Autonomous)" }}</span>
+        <span class="lang-only-ta font-ta-display">{{ sections_by_key.cta.title_ta|default:"மாணவர் சேர்க்கை — JKKMCT (தன்னாட்சி)" }}</span>
+      </h2>
+      <p class="text-sm text-paper/85">Admission Contact: {{ cms_settings.admission_landline|default:"04285-260755" }}
+        • Mobile / WhatsApp: {{ cms_settings.admission_helpline|default:"7010262520" }}</p>
+    </div>
+    <div class="flex flex-wrap gap-4">
+      <a href="{{ sections_by_key.cta.cta_url|default:'/admission/' }}" class="btn-gold text-sm font-bold px-6 py-3">
+        <span class="lang-only-en">{{ sections_by_key.cta.cta_label|default:"Apply Now" }}</span>
+        <span class="lang-only-ta font-ta-body">விண்ணப்பிக்க</span>
+      </a>
+      <a href="tel:{{ cms_settings.admission_helpline|default:'7010262520' }}"
+        class="btn-outline-light text-sm font-semibold px-5 py-3">{{ cms_settings.admission_helpline|default:"7010262520" }}</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+<script>document.querySelectorAll("[data-section-order]").forEach(function (s) { s.style.order = s.dataset.sectionOrder; });</script>
+<script>
+  (function () {
+    const aboutSec = document.getElementById('section-about');
+    if (!aboutSec) return;
+    const imgEl = aboutSec.querySelector('.about-slide-img');
+    const txtEl = aboutSec.querySelector('.about-slide-text');
+    if (!imgEl || !txtEl) return;
+
+    const reveal = () => {
+      imgEl.classList.remove('opacity-0', 'translate-x-12');
+      txtEl.classList.remove('opacity-0', '-translate-x-12');
+    };
+    const hide = () => {
+      imgEl.classList.add('opacity-0', 'translate-x-12');
+      txtEl.classList.add('opacity-0', '-translate-x-12');
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      reveal();
+      return;
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          reveal();
+        } else {
+          hide();
+        }
+      });
+    }, { threshold: 0.2 });
+    io.observe(aboutSec);
+  })();
+</script>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script type="module" src="{% static 'js/hero-3d.js' %}"></script>
+{% endblock %}

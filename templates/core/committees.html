@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Committees & Governing Council — JKKMCT{% endblock %}
+{% block content %}
+{% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en="Committees" page_ta="குழுக்கள்" title_en="Governing Council & Institutional Committees" title_ta="நிர்வாகக் குழு மற்றும் கல்லூரிக் குழுக்கள்" subtitle_en="Statutory governance bodies ensuring academic quality, student welfare, and transparency" subtitle_ta="கல்வித் தரம் மற்றும் மாணவர் நலனை உறுதி செய்யும் நிர்வாகக் குழுக்கள்" %}
+
+<section class="about-page py-14 sm:py-20">
+  <div class="about-shell space-y-7 sm:space-y-9">
+
+    <figure data-tilt-3d class="reveal-once overflow-hidden rounded-[28px] border border-[var(--rule-light)] shadow-[var(--shadow-card)]">
+      <img src="{% static 'img/fac-classroom.webp' %}" alt="JKKMCT Governance and Academic Hall" loading="lazy" class="aspect-[21/7] w-full object-cover">
+    </figure>
+
+    <div class="reveal-once overflow-hidden rounded-[28px] border border-[var(--rule-light)] bg-white shadow-[var(--shadow-card)]">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule-light)] bg-[#F8FAFF] p-6 sm:px-8">
+        <div>
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#6D4E00]">Executive Leadership</p>
+          <h2 class="mt-1 font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">
+            <span class="lang-only-en">Governing Council</span>
+            <span class="lang-only-ta font-ta-display">நிர்வாகக் குழு</span>
+          </h2>
+        </div>
+        <span class="rounded-full bg-navy-900 px-3 py-1 font-mono text-xs font-bold text-[var(--gold-light)]">Autonomous Board</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4">
+        {% for g in governing_council %}
+        <div data-tilt-3d class="rounded-2xl border border-[var(--rule-light)] bg-[#F8FAFF] p-4 transition-colors hover:border-gold">
+          <span class="rounded-full bg-navy-900 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--gold-light)]">{{ g.position }}</span>
+          <h3 class="mt-3 font-display text-base font-extrabold text-navy-900">{{ g.name }}</h3>
+          <p class="mt-1 text-xs leading-snug text-ink-muted">{{ g.designation }}</p>
+          <p class="mt-2 font-mono text-xs text-ink">{{ g.qualification }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="reveal-once flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rule-light)] pb-5">
+        <div>
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#6D4E00]">Statutory Compliance</p>
+          <h2 class="mt-1 font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">
+            <span class="lang-only-en">Statutory &amp; Academic Committees</span>
+            <span class="lang-only-ta font-ta-display">சட்டப்பூர்வ மற்றும் கல்விக் குழுக்கள்</span>
+          </h2>
+          <p class="mt-1 text-sm text-ink-muted">Constituted in accordance with AICTE, Anna University, and UGC statutory regulations.</p>
+        </div>
+      </div>
+
+      <div class="committees-toolbar reveal-once rounded-[24px] border border-[var(--rule-light)] bg-white p-4 sm:p-5">
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-6">
+            <label for="committee-search" class="sr-only">
+              <span class="lang-only-en">Search committees</span>
+              <span class="lang-only-ta font-ta-body">குழுக்களைத் தேடுங்கள்</span>
+            </label>
+            <div class="relative">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <input id="committee-search" type="search" autocomplete="off" data-committee-search data-placeholder-en="Search by committee, objective, or member…" data-placeholder-ta="குழு, இலக்கு அல்லது உறுப்பினரைத் தேடுங்கள்…" placeholder="Search by committee, objective, or member…" class="w-full rounded-xl border border-[var(--rule-light)] bg-[#F8FAFF] py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted/70">
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Committee filters">
+              <button type="button" data-committee-filter="all" aria-pressed="true" class="committee-filter-btn rounded-full bg-navy-900 px-3.5 py-1.5 text-xs font-bold text-white transition-colors">
+                <span class="lang-only-en">All</span>
+                <span class="lang-only-ta font-ta-body">அனைத்தும்</span>
+              </button>
+              <button type="button" data-committee-filter="members" aria-pressed="false" class="committee-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3.5 py-1.5 text-xs font-bold text-navy-900 transition-colors hover:border-gold">
+                <span class="lang-only-en">With members</span>
+                <span class="lang-only-ta font-ta-body">உறுப்பினர்களுடன்</span>
+              </button>
+              <button type="button" data-committee-filter="charter" aria-pressed="false" class="committee-filter-btn rounded-full border border-[var(--rule-light)] bg-white px-3.5 py-1.5 text-xs font-bold text-navy-900 transition-colors hover:border-gold">
+                <span class="lang-only-en">Charter &amp; scope</span>
+                <span class="lang-only-ta font-ta-body">சாசனம் &amp; வரம்பு</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs font-semibold text-ink-muted lg:col-span-2 lg:text-right" aria-live="polite">
+            <span id="committee-count">{{ committees|length }}</span>
+            <span class="lang-only-en">committees</span>
+            <span class="lang-only-ta font-ta-body">குழுக்கள்</span>
+          </p>
+        </div>
+      </div>
+
+      <div data-committee-list class="space-y-4">
+        {% for c in committees %}
+        <details data-committee-card data-has-members="{% if c.members %}1{% else %}0{% endif %}" class="committee-card group rounded-[24px] border border-[var(--rule-light)] bg-white p-6 transition-colors hover:border-gold/60" {% if forloop.first %}open{% endif %}>
+          <summary class="flex cursor-pointer items-center justify-between gap-4 font-display text-xl font-extrabold text-navy-900">
+            <span class="flex min-w-0 items-center gap-3">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+              <span class="min-w-0">{{ c.name }}</span>
+            </span>
+            <span class="shrink-0 rounded-lg bg-mist px-2.5 py-1 font-mono text-xs text-ink-muted transition-colors group-open:bg-navy-900 group-open:text-[var(--gold-light)]">
+              {% if c.members %}{{ c.members|length }} Members{% else %}Charter &amp; Scope{% endif %}
+            </span>
+          </summary>
+
+          <div class="mt-5 space-y-5 border-t border-[var(--rule-light)] pt-4">
+            {% if c.intro %}
+            <div class="whitespace-pre-line rounded-2xl border-l-2 border-gold bg-[#F8FAFF] p-4 text-sm leading-relaxed text-ink">
+              {{ c.intro }}
+            </div>
+            {% endif %}
+
+            {% if c.objectives %}
+            <div class="space-y-2">
+              <h4 class="font-display text-sm font-extrabold uppercase tracking-wider text-navy-900">Key Objectives &amp; Responsibilities:</h4>
+              <div class="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                {% for obj in c.objectives %}
+                <div class="flex items-start gap-2.5 rounded-xl border border-[var(--rule-light)] bg-mist/50 p-3 text-xs leading-relaxed text-ink">
+                  <span class="mt-0.5 shrink-0 font-bold text-gold">✓</span>
+                  <span>{{ obj }}</span>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            {% if c.members %}
+            <div class="overflow-x-auto rounded-2xl border border-[var(--rule-light)]">
+              <table class="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr class="bg-navy-900 font-display text-xs uppercase tracking-wider text-white">
+                    <th class="w-12 px-4 py-3 text-center">#</th>
+                    <th class="px-4 py-3">Member Name</th>
+                    <th class="px-4 py-3">Designation &amp; Address / Department</th>
+                    <th class="px-4 py-3 text-right">Position in Committee</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--rule-light)]">
+                  {% for m in c.members %}
+                  <tr class="transition-colors hover:bg-mist/60">
+                    <td class="px-4 py-3 text-center font-mono text-xs text-ink-muted">{{ m.sno }}</td>
+                    <td class="px-4 py-3 font-semibold text-navy-900">{{ m.name }}</td>
+                    <td class="px-4 py-3 text-xs text-ink">{{ m.designation|default:"—" }}</td>
+                    <td class="px-4 py-3 text-right">
+                      <span class="inline-block rounded px-2.5 py-0.5 text-xs font-semibold {% if 'chair' in m.position.lower or 'convener' in m.position.lower %}bg-gold font-bold text-navy-900{% else %}border border-[var(--rule-light)] bg-mist text-navy-900{% endif %}">
+                        {{ m.position }}
+                      </span>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% endif %}
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+
+      <div data-committee-empty class="hidden rounded-[24px] border border-dashed border-[#C8D9F0] bg-white px-6 py-12 text-center">
+        <p class="font-display text-lg font-extrabold text-navy-900">
+          <span class="lang-only-en">No committees match this search.</span>
+          <span class="lang-only-ta font-ta-display">இந்தத் தேடலுக்கு குழுக்கள் இல்லை.</span>
+        </p>
+        <p class="mt-1 text-sm text-ink-muted">
+          <span class="lang-only-en">Try a different name, objective, or member.</span>
+          <span class="lang-only-ta font-ta-body">வேறு பெயர், இலக்கு அல்லது உறுப்பினரைத் தேடுங்கள்.</span>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

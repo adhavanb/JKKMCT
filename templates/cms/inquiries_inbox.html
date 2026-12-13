@@ -1,0 +1,98 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Inquiries Inbox — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+      <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+    </div>
+    <a href="?export=csv" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold w-max">Export {{ form_type|title }} CSV</a>
+  </div>
+
+  <!-- 5 Unified Form Inbox Tabs -->
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    {% for val, lbl in type_choices %}
+    <a href="{% url 'cms:inquiries_type' form_type=val %}" class="px-3.5 py-2 rounded-lg {% if form_type == val %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">
+      {{ lbl }}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Submissions List -->
+    <div class="lg:col-span-7 bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+      <form method="get" class="flex flex-wrap gap-2 text-xs">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search name, email, phone..." class="flex-1 min-w-[160px] px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <select name="status" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          <option value="">All Statuses</option>
+          {% for val, lbl in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Filter</button>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+            <th class="py-2 pr-3">Sender</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Status</th><th class="py-2">Date</th>
+          </tr></thead>
+          <tbody class="divide-y divide-[#E2E6EC]">
+            {% for s in submissions_page %}
+            <tr class="{% if not s.is_read %}bg-[#C9A227]/10{% endif %}">
+              <td class="py-2.5 pr-3">
+                <a href="?open={{ s.id }}" class="font-bold text-[#1B2A4A] hover:underline">{{ s.name }}</a>
+                <p class="text-[11px] text-[#5A6472]">{{ s.email|default:s.phone }}</p>
+              </td>
+              <td class="py-2.5 pr-3">{{ s.subject|default:s.get_form_type_display }}</td>
+              <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded bg-[#F4F6F8] font-bold">{{ s.get_status_display }}</span></td>
+              <td class="py-2.5 text-[11px] text-[#5A6472] whitespace-nowrap">{{ s.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="py-6 text-center text-[#5A6472]">No submissions found in this inbox yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Submission Inspector & Direct Email Reply -->
+    <div class="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+      {% if opened %}
+      <div class="space-y-4 text-xs">
+        <div class="border-b border-[#E2E6EC] pb-3">
+          <p class="font-mono text-[10px] uppercase text-[#6D4E00] font-bold">Submission #{{ opened.id }} • {{ opened.get_form_type_display }}</p>
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A]">{{ opened.name }}</h2>
+          <p class="text-[#5A6472]">{{ opened.email }} • {{ opened.phone }}</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] space-y-1">
+          <p class="font-bold text-[#1B2A4A]">Submitted Details</p>
+          {% for k, v in opened.payload_json.items %}
+          <p><span class="font-semibold">{{ k }}:</span> {{ v }}</p>
+          {% endfor %}
+        </div>
+
+        <form method="post" class="space-y-2 border-t border-[#E2E6EC] pt-3">
+          {% csrf_token %}<input type="hidden" name="action" value="update_status"><input type="hidden" name="sub_id" value="{{ opened.id }}">
+          <label class="block font-bold text-[#1B2A4A]">Status &amp; Internal Notes</label>
+          <select name="status" class="w-full px-3 py-2 rounded border border-[#D4DAE3]">
+            {% for val, lbl in status_choices %}<option value="{{ val }}" {% if opened.status == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+          </select>
+          <textarea name="internal_notes" rows="2" placeholder="Staff follow-up notes..." class="w-full px-3 py-2 rounded border border-[#D4DAE3]">{{ opened.internal_notes }}</textarea>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Save Status</button>
+        </form>
+
+        <form method="post" class="space-y-2 border-t border-[#E2E6EC] pt-3">
+          {% csrf_token %}<input type="hidden" name="action" value="send_reply"><input type="hidden" name="sub_id" value="{{ opened.id }}">
+          <label class="block font-bold text-[#1B2A4A]">Send Official Email Reply</label>
+          <textarea name="reply_message" rows="3" required placeholder="Write official reply to {{ opened.email }}..." class="w-full px-3 py-2 rounded border border-[#D4DAE3]"></textarea>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold">Send Reply Email</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="text-xs text-[#5A6472] py-12 text-center">Select any submission on the left to inspect full details, update status, or send an official reply email.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

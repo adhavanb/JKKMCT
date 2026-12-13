@@ -1,0 +1,152 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Gallery & Media Library — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  {% if can_edit_content %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">Upload New Media Asset (Auto-WebP + Required Alt Text)</h2>
+    <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="upload">
+      <div class="md:col-span-3 p-4 rounded-xl border-2 border-dashed border-[#1B2A4A]/40 bg-[#F4F6F8]">
+        <label class="block font-bold text-[#1B2A4A] mb-1">Select Image / MP4 File</label>
+        <input type="file" name="file" required accept="image/*,.mp4,.webm" class="block w-full text-xs">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Asset Title</label>
+        <input type="text" name="title" placeholder="Campus Seminar Hall 2026" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Alt Text (Required for WCAG)</label>
+        <input type="text" name="alt_text" required placeholder="Descriptive alt text for screen readers" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Folder</label>
+        <select name="folder" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          {% for val, lbl in folders %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block font-bold text-[#1B2A4A] mb-1">Caption (Optional)</label>
+        <input type="text" name="caption" placeholder="Short photo credit or event caption" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Focal Point</label>
+        <select name="focal_point" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          <option value="center">Center</option><option value="top">Top (Faces)</option><option value="bottom">Bottom</option>
+        </select>
+      </div>
+      <div class="md:col-span-3">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Upload &amp; Optimise WebP</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <form method="get" class="flex flex-wrap gap-2 text-xs">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search media title or alt text..." class="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <select name="folder" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">All Folders</option>
+        {% for val, lbl in folders %}<option value="{{ val }}" {% if folder_filter == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+      </select>
+      <a href="?view=grid&folder={{ folder_filter }}&q={{ q|urlencode }}" class="px-3 py-2 rounded-lg border {% if view_mode != 'list' %}bg-[#1B2A4A] text-white{% endif %}">Grid</a>
+      <a href="?view=list&folder={{ folder_filter }}&q={{ q|urlencode }}" class="px-3 py-2 rounded-lg border {% if view_mode == 'list' %}bg-[#1B2A4A] text-white{% endif %}">List</a>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Filter</button>
+    </form>
+
+    {% if view_mode == 'list' %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-3">Preview</th><th class="py-2 pr-3">Title &amp; Alt Text</th><th class="py-2 pr-3">Folder</th><th class="py-2">Action</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for m in media_page %}
+          <tr>
+            <td class="py-2 pr-3"><img src="{{ m.url }}" alt="{{ m.alt_text }}" class="w-16 h-12 object-cover rounded bg-[#1B2A4A]"></td>
+            <td class="py-2 pr-3"><p class="font-bold text-[#1B2A4A]">{{ m.title }}</p><p class="text-[#5A6472]">Alt: {{ m.alt_text }}</p></td>
+            <td class="py-2 pr-3">{{ m.get_folder_display }}</td>
+            <td class="py-2">
+              {% if can_edit_content %}
+              <form method="post" onsubmit="return confirm('Attempt to delete this media asset? (Will block if currently used anywhere)');">
+                {% csrf_token %}<input type="hidden" name="action" value="delete_asset"><input type="hidden" name="asset_id" value="{{ m.id }}">
+                <button type="submit" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Delete</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+      {% for m in media_page %}
+      <div class="rounded-xl border border-[#E2E6EC] bg-[#F4F6F8] p-3 flex flex-col justify-between gap-2">
+        <div>
+          <img src="{{ m.url }}" alt="{{ m.alt_text }}" class="w-full aspect-[4/3] object-cover rounded-lg bg-[#1B2A4A]">
+          <p class="mt-2 font-bold text-[#1B2A4A] truncate">{{ m.title }}</p>
+          <p class="text-[11px] text-[#5A6472] truncate">Alt: {{ m.alt_text }}</p>
+          <p class="text-[10px] font-mono text-[#6D4E00] uppercase">{{ m.folder }}{% if m.width %} • {{ m.width }}x{{ m.height }}{% endif %}</p>
+        </div>
+        {% if can_edit_content %}
+        <div class="flex items-center justify-between pt-2 border-t border-[#E2E6EC]">
+          <span class="text-[10px] text-[#5A6472]">#{{ m.id }}</span>
+          <form method="post" onsubmit="return confirm('Delete {{ m.title }}?');">
+            {% csrf_token %}<input type="hidden" name="action" value="delete_asset"><input type="hidden" name="asset_id" value="{{ m.id }}">
+            <button type="submit" class="text-red-700 font-bold">Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if media_page.paginator.num_pages > 1 %}
+    <div class="flex items-center justify-between text-xs pt-2">
+      <span>Page {{ media_page.number }} of {{ media_page.paginator.num_pages }}</span>
+      <div class="flex gap-2">
+        {% if media_page.has_previous %}<a href="?page={{ media_page.previous_page_number }}&folder={{ folder_filter }}&q={{ q|urlencode }}&view={{ view_mode }}" class="px-3 py-1 rounded border">Previous</a>{% endif %}
+        {% if media_page.has_next %}<a href="?page={{ media_page.next_page_number }}&folder={{ folder_filter }}&q={{ q|urlencode }}&view={{ view_mode }}" class="px-3 py-1 rounded border">Next</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  (() => {
+    const fileInput = document.querySelector('form[enctype="multipart/form-data"] input[type="file"]');
+    if (!fileInput || typeof HTMLCanvasElement === 'undefined') return;
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (!f || !/^image\/(jpeg|png)$/i.test(f.type)) return;
+      const img = new Image();
+      const url = URL.createObjectURL(f);
+      img.onload = () => {
+        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          URL.revokeObjectURL(url);
+          if (!blob) return;
+          const dt = new DataTransfer();
+          const stem = f.name.replace(/\.[^.]+$/, '');
+          dt.items.add(new File([blob], stem + '.webp', { type: 'image/webp' }));
+          fileInput.files = dt.files;
+        }, 'image/webp', 0.86);
+      };
+      img.src = url;
+    });
+  })();
+</script>
+{% endblock %}

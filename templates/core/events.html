@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Events &amp; Activities — J.K.K. Munirajah College of Technology (Autonomous){% endblock %}
+{% block meta_description %}Explore verified academic, cultural, sports, technical, workshop, conference, and placement events at J.K.K. Munirajah College of Technology (Autonomous), plus the full dated news and Special Days archive.{% endblock %}
+
+{% block content %}
+<div id="events-page-root" class="bg-white text-[#1A1A1A] pb-16 md:pb-0">
+
+  <!-- ==================== SECTION 1: BREADCRUMB HEADER ==================== -->
+  <nav aria-label="Breadcrumb" class="bg-[#F4F6F8] border-b border-[var(--rule-light)] py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6472]">
+      <ol class="flex items-center gap-2">
+        <li><a href="{% url 'core:home' %}" class="hover:text-[#1B2A4A] font-semibold">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[#1B2A4A] font-bold" aria-current="page">Events &amp; Activities</li>
+      </ol>
+      <a href="{% url 'core:news_events' %}" class="text-[#1B2A4A] font-semibold hover:underline">
+        View Full Archive ({{ archive_total }} records) →
+      </a>
+    </div>
+  </nav>
+
+  <!-- ==================== SECTION 2: ASYMMETRIC MOSAIC COLLAGE HERO ==================== -->
+  <section class="bg-white py-10 sm:py-14 lg:py-16 border-b border-[var(--rule-light)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 items-stretch">
+
+        <!-- Left Collage Column (3 tiles) -->
+        <div class="md:col-span-3 grid grid-cols-3 md:grid-cols-1 gap-4 sm:gap-5" data-gsap-stagger>
+          {% for tile in collage_tiles|slice:":3" %}
+          <a href="{% url 'core:event_detail' slug=tile.slug %}" data-tilt-3d data-gsap-card
+             class="group relative block overflow-hidden rounded-[24px] border-2 border-transparent hover:border-[#F59E0B] bg-[#E8F0FE] aspect-[4/3] md:aspect-[4/3] shadow-sm transition-colors">
+            {% if tile.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ tile.photo_todo }} -->{% endif %}
+            <img src="{% static tile.image %}" alt="{{ tile.alt }}" loading="eager" width="600" height="450"
+                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+            <div class="absolute inset-x-0 bottom-0 bg-[#1B2A4A]/85 px-3.5 py-2.5 text-white">
+              <p class="font-mono text-[10px] text-[#E8BC45] uppercase tracking-wider">{{ tile.date }}</p>
+              <p class="text-xs font-bold leading-snug line-clamp-1">{{ tile.title }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+
+        <!-- Center Collage Column: Centred Playfair Title + Gold Arrow + Featured Center Tile -->
+        <div class="md:col-span-6 flex flex-col justify-between gap-5">
+          <!-- Centred Editorial Title Block -->
+          <div class="flex flex-col items-center justify-center text-center px-4 py-6 sm:py-8 rounded-[24px] bg-[#F4F6F8]/70 border border-[var(--rule-light)]">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#6D4E00]">
+              JKKMCT Campus Calendar
+            </span>
+            <h1 class="font-playfair-events font-bold text-4xl sm:text-5xl lg:text-[3.35rem] leading-[1.1] text-[#1B2A4A] mt-2">
+              Events &amp; Activities
+            </h1>
+            <div class="w-14 h-[3px] bg-[#C9A227] rounded-full mt-4"></div>
+            <p class="mt-3 text-sm text-[#5A6472] max-w-md">
+              Academic convocations, technical summits, workshops, cultural showcases, and campus sports across J.K.K. Munirajah College of Technology.
+            </p>
+            <a href="#events-filter-bar"
+               class="mt-5 inline-flex items-center gap-3 group text-sm font-bold text-[#1B2A4A] hover:text-[#6D4E00] transition-colors">
+              <span class="w-12 h-12 rounded-full bg-[#C9A227] text-[#1B2A4A] flex items-center justify-center shadow-sm group-hover:bg-[#1B2A4A] group-hover:text-white transition-colors" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+                </svg>
+              </span>
+              <span>Explore Events &amp; Activities</span>
+            </a>
+          </div>
+
+          <!-- Large Center Hero Tile + 2 Bottom Mosaic Tiles -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 flex-1">
+            {% for tile in collage_tiles|slice:"3:4" %}
+            <a href="{% url 'core:event_detail' slug=tile.slug %}"
+               class="sm:col-span-7 group relative block overflow-hidden rounded-[24px] border-2 border-transparent hover:border-[#C9A227] bg-[#1B2A4A] aspect-[4/3] sm:aspect-auto sm:min-h-[260px] shadow-sm transition-colors">
+              {% if tile.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ tile.photo_todo }} -->{% endif %}
+              <img src="{% static tile.image %}" alt="{{ tile.alt }}" loading="eager" width="800" height="600"
+                   class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]">
+              <div class="absolute inset-x-0 bottom-0 bg-[#1B2A4A]/90 px-4 py-3 text-white">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#E8BC45]">{{ tile.category }} • {{ tile.date }}</span>
+                <p class="text-sm font-bold leading-snug mt-0.5 line-clamp-2">{{ tile.title }}</p>
+              </div>
+            </a>
+            {% endfor %}
+            {% for tile in collage_tiles|slice:"7:8" %}
+            <a href="{% url 'core:event_detail' slug=tile.slug %}"
+               class="sm:col-span-5 group relative block overflow-hidden rounded-[24px] border-2 border-transparent hover:border-[#C9A227] bg-[#F4F6F8] aspect-[4/3] sm:aspect-auto sm:min-h-[260px] shadow-sm transition-colors">
+              {% if tile.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ tile.photo_todo }} -->{% endif %}
+              <img src="{% static tile.image %}" alt="{{ tile.alt }}" loading="eager" width="600" height="450"
+                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+              <div class="absolute inset-x-0 bottom-0 bg-[#1B2A4A]/85 px-3.5 py-2.5 text-white">
+                <p class="font-mono text-[10px] text-[#E8BC45] uppercase tracking-wider">{{ tile.date }}</p>
+                <p class="text-xs font-bold leading-snug line-clamp-2">{{ tile.title }}</p>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Right Collage Column (3 tiles) -->
+        <div class="md:col-span-3 grid grid-cols-3 md:grid-cols-1 gap-4 sm:gap-5">
+          {% for tile in collage_tiles|slice:"4:7" %}
+          <a href="{% url 'core:event_detail' slug=tile.slug %}"
+             class="group relative block overflow-hidden rounded-[24px] border-2 border-transparent hover:border-[#C9A227] bg-[#F4F6F8] aspect-[4/3] shadow-sm transition-colors">
+            {% if tile.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ tile.photo_todo }} -->{% endif %}
+            <img src="{% static tile.image %}" alt="{{ tile.alt }}" loading="eager" width="600" height="450"
+                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+            <div class="absolute inset-x-0 bottom-0 bg-[#1B2A4A]/85 px-3.5 py-2.5 text-white">
+              <p class="font-mono text-[10px] text-[#E8BC45] uppercase tracking-wider">{{ tile.date }}</p>
+              <p class="text-xs font-bold leading-snug line-clamp-1">{{ tile.title }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: FILTER BAR ==================== -->
+  <section id="events-filter-bar" class="bg-[#F4F6F8] py-10 border-b border-[var(--rule-light)] scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="section-eyebrow">Filter Events</p>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1B2A4A] mt-1">
+            Browse by Category, Year &amp; Keyword
+          </h2>
+          <div class="section-rule"></div>
+        </div>
+        <p id="events-filter-count" class="text-xs font-mono text-[#5A6472]">
+          Showing {{ events|length }} of {{ events|length }} dated events
+        </p>
+      </div>
+
+      <!-- Chips (single-select <button> elements) -->
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter events by category">
+        {% for cat in categories %}
+        <button type="button"
+                data-filter-cat="{{ cat }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                class="event-cat-chip px-3.5 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer {% if forloop.first %}bg-[#1B2A4A] text-white border-[#1B2A4A]{% else %}bg-white text-[#1B2A4A] border-[var(--border)] hover:border-[#C9A227]{% endif %}">
+          {{ cat }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <!-- Year Dropdown + Search Input -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-8">
+          <label for="events-search-input" class="sr-only">Search events by title or department</label>
+          <input id="events-search-input" type="search" placeholder="Search event titles or departments (e.g., Civil, IIC, MATLAB, Graduation)..."
+                 class="w-full px-4 py-2.5 rounded-xl border border-[var(--border)] bg-white text-sm text-[#1A1A1A]">
+        </div>
+        <div class="sm:col-span-3">
+          <label for="events-year-select" class="sr-only">Filter by year</label>
+          <select id="events-year-select" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-white text-sm text-[#1A1A1A] font-semibold">
+            <option value="all">All Years (2024–2026)</option>
+            {% for yr in years %}
+            <option value="{{ yr }}">Year {{ yr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="sm:col-span-1 flex">
+          <button type="button" id="events-reset-btn" class="w-full px-3 py-2.5 rounded-xl border border-[#1B2A4A] text-[#1B2A4A] bg-white hover:bg-[#1B2A4A] hover:text-white text-xs font-bold transition-colors cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: FEATURED EVENT ==================== -->
+  <section class="bg-white py-12 border-b border-[var(--rule-light)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div>
+        <p class="section-eyebrow">{% if has_upcoming %}Next Upcoming Event{% else %}Featured Latest Event{% endif %}</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1B2A4A] mt-1">
+          Campus Spotlight
+        </h2>
+        <div class="section-rule"></div>
+      </div>
+
+      <article class="rounded-2xl overflow-hidden border border-[var(--border)] bg-white shadow-[var(--shadow-card)] grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-6 relative overflow-hidden bg-[#1B2A4A] min-h-[260px]">
+          {% if featured_event.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ featured_event.photo_todo }} -->{% endif %}
+          <img src="{% static featured_event.image %}" alt="{{ featured_event.alt }}" loading="lazy" width="900" height="600"
+               class="w-full h-full object-cover object-top">
+          <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#1B2A4A] text-[#E8BC45] font-mono text-xs font-bold border border-[#C9A227]">
+            {{ featured_event.date }}
+          </span>
+        </div>
+        <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex flex-wrap gap-2 text-xs font-mono">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#1B2A4A] text-white font-bold">{{ featured_event.category }}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F4F6F8] text-[#1B2A4A] font-semibold">Organised by: {{ featured_event.organised_by }}</span>
+            </div>
+            <h3 class="mt-3 font-display font-extrabold text-2xl sm:text-3xl text-[#1B2A4A] leading-tight">
+              {{ featured_event.title }}
+            </h3>
+            <p class="mt-3 text-sm sm:text-base text-[#5A6472] leading-relaxed line-clamp-2">
+              {{ featured_event.description }}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 pt-3 border-t border-[var(--rule-light)]">
+            <a href="{% url 'core:event_detail' slug=featured_event.slug %}" class="btn-gold text-xs py-2.5 px-5">
+              View Details →
+            </a>
+            {% if featured_event.pdf_url %}
+            <a href="{{ featured_event.pdf_url }}" target="_blank" rel="noopener" class="gold-rule-link text-xs">
+              Event Circular (PDF) ↗
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: EVENTS GRID ==================== -->
+  <section class="bg-white py-12 border-b border-[var(--rule-light)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="section-eyebrow">Verified Events</p>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1B2A4A] mt-1">
+            Dated Events &amp; Campus Activities
+          </h2>
+          <div class="section-rule"></div>
+        </div>
+        <a href="{% url 'core:news_events' %}" class="gold-rule-link text-xs font-bold">
+          View Full Archive ({{ archive_total }} rows) →
+        </a>
+      </div>
+
+      <div id="events-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for ev in events %}
+        <article class="event-card group rounded-2xl border border-[var(--border)] hover:border-[#C9A227] bg-white shadow-[var(--shadow-card)] overflow-hidden flex flex-col justify-between transition-colors"
+                 data-cat="{{ ev.category }}"
+                 data-year="{{ ev.year }}"
+                 data-search="{{ ev.title|lower }} {{ ev.organised_by|lower }} {{ ev.category|lower }}">
+          <div>
+            <a href="{% url 'core:event_detail' slug=ev.slug %}" class="block relative aspect-[3/2] overflow-hidden bg-[#1B2A4A]">
+              {% if ev.is_placeholder_photo %}<!-- TODO: replace with real JKKMCT event photo - {{ ev.photo_todo }} -->{% endif %}
+              <img src="{% static ev.image %}" alt="{{ ev.alt }}" loading="lazy" width="600" height="400"
+                   class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]">
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#1B2A4A] text-white text-center leading-tight border border-[#C9A227]/70">
+                <span class="block font-display font-extrabold text-sm text-[#E8BC45]">{{ ev.day }}</span>
+                <span class="block font-mono text-[10px] uppercase tracking-wider">{{ ev.month }}</span>
+              </div>
+              <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white text-[#1B2A4A] font-mono text-[10px] font-bold">
+                {{ ev.category }}
+              </span>
+            </a>
+
+            <div class="p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5A6472]">
+                <span>{{ ev.date }}</span>
+                <span class="px-2 py-0.5 rounded bg-[#F4F6F8] text-[#1B2A4A] font-semibold">{{ ev.organised_by }}</span>
+              </div>
+              <h3 class="mt-2 font-display font-bold text-lg text-[#1B2A4A] leading-snug">
+                <a href="{% url 'core:event_detail' slug=ev.slug %}" class="hover:underline">
+                  {{ ev.title }}
+                </a>
+              </h3>
+              <p class="mt-2 text-xs text-[#5A6472] leading-relaxed line-clamp-1">
+                {{ ev.summary }}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-[var(--rule-light)]">
+            <a href="{% url 'core:event_detail' slug=ev.slug %}" class="gold-rule-link text-xs">
+              View Details →
+            </a>
+            {% if ev.pdf_url %}
+            <a href="{{ ev.pdf_url }}" target="_blank" rel="noopener" class="text-[11px] font-mono font-semibold text-[#5A6472] hover:text-[#1B2A4A]">
+              Circular PDF ↗
+            </a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div id="events-empty-state" class="hidden rounded-2xl bg-[#F4F6F8] border border-[var(--border)] p-8 text-center space-y-3">
+        <p class="font-display font-bold text-lg text-[#1B2A4A]">No matching events found for the active filter.</p>
+        <p class="text-xs text-[#5A6472]">Try clearing your keyword or selecting All Categories / All Years.</p>
+        <button type="button" id="events-empty-reset" class="btn-outline-navy text-xs py-2 px-4">Reset All Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: SPECIAL DAYS ARCHIVE NOTE ==================== -->
+  <section class="bg-[#F4F6F8] py-8 border-b border-[var(--rule-light)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-2xl bg-white border border-[var(--border)] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="section-eyebrow">Archive Separation</p>
+          <h2 class="font-display font-bold text-lg text-[#1B2A4A]">
+            Special Days &amp; Full News Archive ({{ archive_total }} Total Records, Jul 2024 – Jun 2026)
+          </h2>
+          <p class="text-xs sm:text-sm text-[#5A6472] max-w-3xl">
+            The {{ special_days_count }} commemorative Special Days notices (such as World Ocean Day and World Environment Day) are kept in their own filtered archive so they never crowd the main campus events grid.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a href="{% url 'core:news_events' %}?special=1" class="btn-outline-navy text-xs py-2.5 px-4">
+            Browse the Special Days Archive →
+          </a>
+          <a href="{% url 'core:news_events' %}" class="btn-gold text-xs py-2.5 px-4">
+            View Full Archive →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 7: UPCOMING / RECENT 5 DATES STRIP ==================== -->
+  <section class="bg-white py-12 border-b border-[var(--rule-light)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div>
+        <p class="section-eyebrow">Quick Schedule</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#1B2A4A] mt-1">
+          {% if has_upcoming %}Next Upcoming Campus Dates{% else %}Five Most Recent Dated Events{% endif %}
+        </h2>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="rounded-2xl border border-[var(--border)] divide-y divide-[var(--rule-light)] bg-white overflow-hidden">
+        {% for item in upcoming_strip %}
+        <a href="{% url 'core:event_detail' slug=item.slug %}" class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#F4F6F8] transition-colors">
+          <div class="flex items-center gap-4">
+            <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-[#1B2A4A] text-[#E8BC45] shrink-0">
+              {{ item.date }}
+            </span>
+            <span class="font-display font-bold text-sm sm:text-base text-[#1B2A4A]">{{ item.title }}</span>
+          </div>
+          <span class="text-xs font-mono text-[#5A6472] shrink-0">{{ item.organised_by }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 8: ADMISSIONS CTA BAND ==================== -->
+  <section class="bg-[#1B2A4A] text-white py-14 border-t-2 border-[#C9A227]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-6">
+      <div class="space-y-2">
+        <p class="section-eyebrow-dark">Academic Year 2026–2027</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">
+          Admissions Open — Apply Now
+        </h2>
+        <p class="text-sm text-white/90">
+          J.K.K. Munirajah College of Technology (Autonomous), T.N. Palayam, Gobichettipalayam, Erode 638506
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="{% url 'core:admission' %}" class="btn-gold text-sm py-3 px-6 font-bold">
+          Apply Now →
+        </a>
+        <a href="tel:{{ cms_settings.admission_helpline|default:'7010262520' }}" class="btn-outline-light text-sm py-3 px-5 font-semibold">
+          Call {{ cms_settings.admission_helpline|default:"7010262520" }}
+        </a>
+        <a href="https://wa.me/91{{ cms_settings.whatsapp_number|default:'9789339900' }}" target="_blank" rel="noopener" class="px-5 py-3 rounded-lg bg-[#25D366] text-[#0A192F] font-bold text-sm hover:opacity-95 transition-opacity">
+          WhatsApp {{ cms_settings.whatsapp_number|default:"9789339900" }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const chips = document.querySelectorAll('.event-cat-chip');
+  const cards = document.querySelectorAll('.event-card');
+  const searchInput = document.getElementById('events-search-input');
+  const yearSelect = document.getElementById('events-year-select');
+  const countEl = document.getElementById('events-filter-count');
+  const emptyEl = document.getElementById('events-empty-state');
+  const resetBtn = document.getElementById('events-reset-btn');
+  const emptyResetBtn = document.getElementById('events-empty-reset');
+
+  let activeCat = 'All';
+
+  const applyFilters = () => {
+    const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const yr = yearSelect ? yearSelect.value : 'all';
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const cat = card.getAttribute('data-cat') || '';
+      const cyr = card.getAttribute('data-year') || '';
+      const text = card.getAttribute('data-search') || '';
+      const okCat = activeCat === 'All' || cat === activeCat;
+      const okYear = yr === 'all' || cyr === yr;
+      const okSearch = !q || text.includes(q);
+      const show = okCat && okYear && okSearch;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    if (countEl) {
+      countEl.textContent = `Showing ${visible} of ${cards.length} dated events`;
+    }
+    if (emptyEl) {
+      emptyEl.classList.toggle('hidden', visible > 0);
+    }
+  };
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeCat = chip.getAttribute('data-filter-cat') || 'All';
+      chips.forEach((c) => {
+        const isOn = c === chip;
+        c.setAttribute('aria-pressed', String(isOn));
+        c.classList.toggle('bg-[#1B2A4A]', isOn);
+        c.classList.toggle('text-white', isOn);
+        c.classList.toggle('border-[#1B2A4A]', isOn);
+        c.classList.toggle('bg-white', !isOn);
+        c.classList.toggle('text-[#1B2A4A]', !isOn);
+        c.classList.toggle('border-[var(--border)]', !isOn);
+      });
+      applyFilters();
+    });
+  });
+
+  if (searchInput) searchInput.addEventListener('input', applyFilters);
+  if (yearSelect) yearSelect.addEventListener('change', applyFilters);
+
+  const resetAll = () => {
+    activeCat = 'All';
+    if (searchInput) searchInput.value = '';
+    if (yearSelect) yearSelect.value = 'all';
+    const firstChip = document.querySelector('.event-cat-chip[data-filter-cat="All"]');
+    if (firstChip) firstChip.click();
+    else applyFilters();
+  };
+
+  if (resetBtn) resetBtn.addEventListener('click', resetAll);
+  if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+})();
+</script>
+{% endblock %}

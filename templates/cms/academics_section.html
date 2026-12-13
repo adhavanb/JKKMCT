@@ -1,0 +1,208 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Academics & Faculty — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+      <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+    </div>
+    <a href="{% if tab == 'programmes' %}{% url 'core:programmes' %}{% elif tab == 'calendar' or tab == 'timetable' %}{% url 'core:examinations' %}{% elif selected_dept %}/academics/departments/{{ selected_dept.slug }}/{% else %}{% url 'core:departments' %}{% endif %}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[#1B2A4A] text-xs font-bold text-[#1B2A4A] bg-white">View Live ↗</a>
+  </div>
+
+  <!-- Section Tabs -->
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    <a href="{% url 'cms:academics_tab' 'departments' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'departments' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Departments (12)</a>
+    <a href="{% url 'cms:academics_tab' 'programmes' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'programmes' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Programmes (15)</a>
+    <a href="{% url 'cms:academics_tab' 'syllabus' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'syllabus' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Syllabus &amp; Regulations</a>
+    <a href="{% url 'cms:academics_tab' 'faculty' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'faculty' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Faculty Directory ({{ faculty_total }})</a>
+    <a href="{% url 'cms:academics_tab' 'calendar' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'calendar' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Academic Calendar &amp; Exams</a>
+    <a href="{% url 'cms:academics_tab' 'timetable' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'timetable' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC] text-[#1B2A4A]{% endif %}">Timetable</a>
+  </nav>
+
+  {% if tab == 'departments' %}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-4 bg-white rounded-xl border border-[#E2E6EC] p-4 space-y-1.5 text-xs">
+      {% if can_edit_content %}
+      <details class="rounded-lg border border-[#E2E6EC] bg-[#F4F6F8] p-2.5 mb-2">
+        <summary class="font-bold text-[#1B2A4A] cursor-pointer">+ Add New Department</summary>
+        <form method="post" class="space-y-2 mt-2">
+          {% csrf_token %}<input type="hidden" name="action" value="save_department">
+          <input type="text" name="name_en" placeholder="Department Name (EN)" required class="w-full px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <input type="text" name="short_code" placeholder="Short Code (e.g. CSE)" required class="w-full px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <button type="submit" class="w-full px-3 py-1.5 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">Create Department</button>
+        </form>
+      </details>
+      {% endif %}
+      {% for d in departments %}
+      <a href="?dept={{ d.id }}" class="block px-3 py-2 rounded-lg border {% if selected_dept and selected_dept.id == d.id %}bg-[#1B2A4A] text-white border-[#1B2A4A] font-bold{% else %}bg-[#F4F6F8] border-[#E2E6EC] text-[#1B2A4A]{% endif %}">
+        {{ d.short_code }} — {{ d.name_en }}
+      </a>
+      {% endfor %}
+    </div>
+    <div class="lg:col-span-8 bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+      {% if selected_dept %}
+      <form method="post" class="space-y-4 text-xs">
+        {% csrf_token %}<input type="hidden" name="action" value="save_department"><input type="hidden" name="dept_id" value="{{ selected_dept.id }}">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block font-bold text-[#1B2A4A] mb-1">Department Name (EN)</label><input type="text" name="name_en" value="{{ selected_dept.name_en }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+          <div><label class="block font-bold text-[#1B2A4A] mb-1">Department Name (TA)</label><input type="text" name="name_ta" value="{{ selected_dept.name_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+          <div><label class="block font-bold text-[#1B2A4A] mb-1">Short Code</label><input type="text" name="short_code" value="{{ selected_dept.short_code }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]"></div>
+          <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Overview (EN)</label><textarea name="overview_en" rows="4" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ selected_dept.overview_en }}</textarea></div>
+          <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Overview (TA)</label><textarea name="overview_ta" rows="3" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ selected_dept.overview_ta }}</textarea></div>
+          <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">PEO / PSO</label><textarea name="peo_pso" rows="3" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ selected_dept.peo_pso }}</textarea></div>
+          <div class="sm:col-span-2"><label class="block font-bold text-[#1B2A4A] mb-1">Department Publications &amp; Labs Note</label><textarea name="publications_text" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ selected_dept.publications_text }}</textarea></div>
+        </div>
+        {% if can_edit_content %}<button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Save Department</button>{% endif %}
+      </form>
+      {% if can_edit_content %}
+      <form method="post" onsubmit="return confirm('Delete this department?')" class="mt-3 pt-3 border-t border-[#E2E6EC]">
+        {% csrf_token %}<input type="hidden" name="action" value="delete_department"><input type="hidden" name="dept_id" value="{{ selected_dept.id }}">
+        <button type="submit" class="px-4 py-2 rounded-lg border border-red-300 text-red-700 font-bold text-xs hover:bg-red-50">Delete Department</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% elif tab == 'programmes' %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-display font-bold text-lg text-[#1B2A4A]">All Programmes ({{ programmes|length }})</h2>
+      {% if can_edit_content %}
+      <details class="text-xs">
+        <summary class="px-3.5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer list-none">+ Add Programme</summary>
+        <form method="post" class="mt-2 p-3 rounded-lg border border-[#E2E6EC] bg-[#F4F6F8] flex flex-wrap gap-2 items-center">
+          {% csrf_token %}<input type="hidden" name="action" value="save_programme"><input type="hidden" name="is_active" value="on">
+          <input type="text" name="name" placeholder="Programme Name (e.g. B.E - Robotics)" required class="px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <select name="degree_level" class="px-2.5 py-1.5 rounded border border-[#D4DAE3]"><option value="UG">UG</option><option value="PG">PG</option></select>
+          <input type="number" name="intake_seats" value="60" min="1" class="w-20 px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <input type="text" name="regulation" placeholder="R-2024" class="w-24 px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <button type="submit" class="px-3.5 py-1.5 rounded bg-[#1B2A4A] text-white font-bold">Add</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-3">Programme</th><th class="py-2 pr-3">Level</th><th class="py-2 pr-3">Intake</th><th class="py-2 pr-3">Confirmed?</th><th class="py-2 pr-3">Regulation</th><th class="py-2">Action</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for p in programmes %}
+          <tr>
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="save_programme"><input type="hidden" name="prog_id" value="{{ p.id }}"><input type="hidden" name="department_id" value="{{ p.department_id|default:'' }}">
+              <td class="py-2.5 pr-2"><input type="text" name="name" value="{{ p.name }}" class="w-full min-w-[200px] px-2 py-1 rounded border border-[#D4DAE3] font-bold"></td>
+              <td class="py-2.5 pr-2"><select name="degree_level" class="px-2 py-1 rounded border border-[#D4DAE3]"><option value="UG" {% if p.degree_level == 'UG' %}selected{% endif %}>UG</option><option value="PG" {% if p.degree_level == 'PG' %}selected{% endif %}>PG</option></select></td>
+              <td class="py-2.5 pr-2"><input type="number" name="intake_seats" value="{{ p.intake_seats }}" class="w-16 px-2 py-1 rounded border border-[#D4DAE3]"></td>
+              <td class="py-2.5 pr-2"><label class="flex items-center gap-1"><input type="checkbox" name="intake_confirmed" {% if p.intake_confirmed %}checked{% endif %}> <span>{% if not p.intake_confirmed %}TBC ({{ p.intake_alt_claim }}){% else %}Yes{% endif %}</span></label></td>
+              <td class="py-2.5 pr-2"><input type="text" name="regulation" value="{{ p.regulation }}" class="w-28 px-2 py-1 rounded border border-[#D4DAE3]"></td>
+              <td class="py-2.5"><input type="hidden" name="is_active" value="on">{% if can_edit_content %}<div class="flex items-center gap-1.5"><button type="submit" class="px-3 py-1 rounded bg-[#1B2A4A] text-white font-bold">Save</button><button type="submit" name="action" value="delete_programme" onclick="return confirm('Delete this programme?')" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Del</button></div>{% endif %}</td>
+            </form>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% elif tab == 'faculty' %}
+  <div class="space-y-4">
+    {% if can_edit_content %}
+    <details class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm text-xs">
+      <summary class="font-display font-bold text-base text-[#1B2A4A] cursor-pointer">+ Add New Faculty Member</summary>
+      <form method="post" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        {% csrf_token %}<input type="hidden" name="action" value="save_faculty">
+        <select name="department_id" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          {% for d in departments %}<option value="{{ d.id }}">{{ d.short_code }} — {{ d.name_en }}</option>{% endfor %}
+        </select>
+        <input type="text" name="name" required placeholder="Dr. / Prof. Full Name" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <input type="text" name="designation" placeholder="Professor / Assistant Professor" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <input type="text" name="qualification" placeholder="M.E., Ph.D." class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <input type="text" name="experience" placeholder="12 Years" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <input type="email" name="email" placeholder="faculty@jkkmct.edu.in" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <label class="flex items-center gap-2 font-bold"><input type="checkbox" name="is_hod"> Head of Department (HOD)</label>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold sm:col-span-2 w-max">Add Faculty</button>
+      </form>
+    </details>
+    {% endif %}
+
+    <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+      <form method="get" class="flex flex-wrap gap-2 text-xs">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search faculty name, qualification..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <select name="dept_filter" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          <option value="">All 12 Departments</option>
+          {% for d in departments %}<option value="{{ d.id }}" {% if dept_filter == d.id %}selected{% endif %}>{{ d.short_code }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Filter</button>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+            <th class="py-2 pr-3">Name</th><th class="py-2 pr-3">Department</th><th class="py-2 pr-3">Designation</th><th class="py-2 pr-3">Qualification</th><th class="py-2">Action</th>
+          </tr></thead>
+          <tbody class="divide-y divide-[#E2E6EC]">
+            {% for f in faculty_page %}
+            <tr>
+              <td class="py-2.5 pr-3 font-bold text-[#1B2A4A]">{{ f.name }} {% if f.is_hod %}<span class="px-1.5 py-0.5 rounded bg-[#C9A227]/20 text-[10px]">HOD</span>{% endif %}</td>
+              <td class="py-2.5 pr-3">{{ f.department.short_code|default:"-" }}</td>
+              <td class="py-2.5 pr-3">{{ f.designation }}</td>
+              <td class="py-2.5 pr-3">{{ f.qualification }}</td>
+              <td class="py-2.5">
+                {% if can_edit_content %}
+                <form method="post" onsubmit="return confirm('Delete faculty record for {{ f.name }}?');" class="inline">
+                  {% csrf_token %}<input type="hidden" name="action" value="delete_faculty"><input type="hidden" name="faculty_id" value="{{ f.id }}">
+                  <button type="submit" class="px-2 py-1 rounded border border-red-300 text-red-700 font-bold">Remove</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if faculty_page.paginator.num_pages > 1 %}
+      <div class="flex items-center justify-between text-xs pt-2">
+        <span>Page {{ faculty_page.number }} of {{ faculty_page.paginator.num_pages }}</span>
+        <div class="flex gap-2">
+          {% if faculty_page.has_previous %}<a href="?page={{ faculty_page.previous_page_number }}&q={{ q|urlencode }}&dept_filter={{ dept_filter }}" class="px-3 py-1 rounded border">Previous</a>{% endif %}
+          {% if faculty_page.has_next %}<a href="?page={{ faculty_page.next_page_number }}&q={{ q|urlencode }}&dept_filter={{ dept_filter }}" class="px-3 py-1 rounded border">Next</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% elif tab == 'syllabus' %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Syllabus &amp; Regulations per Department</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      {% for d in departments %}
+      <form method="post" class="p-4 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] space-y-2">
+        {% csrf_token %}<input type="hidden" name="action" value="save_syllabus"><input type="hidden" name="dept_id" value="{{ d.id }}">
+        <p class="font-bold text-[#1B2A4A]">{{ d.short_code }} — {{ d.name_en }}</p>
+        <textarea name="regulations_lines" rows="3" placeholder="R-2024 Autonomous | Active | https://..." class="w-full px-3 py-2 rounded border border-[#D4DAE3] bg-white font-mono text-[11px]">{% for r in d.syllabus_regulations_json %}{{ r.regulation|default:r }} | {{ r.status|default:"Active" }} | {{ r.pdf_url|default:"" }}
+{% endfor %}</textarea>
+        {% if can_edit_content %}<button type="submit" class="px-3 py-1.5 rounded bg-[#1B2A4A] text-white font-bold">Save Syllabus</button>{% endif %}
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% else %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4 text-xs">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Academic Calendar, Examination Circulars &amp; Timetable</h2>
+    <p class="text-[#5A6472]">Manage Academic Calendar and COE Examination PDFs directly in the <a href="{% url 'cms:documents' %}" class="font-bold text-[#1B2A4A] underline">PDF &amp; Document Vault</a>.</p>
+    <ul class="space-y-2">
+      {% for doc in calendar_docs %}
+      <li class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex items-center justify-between">
+        <div><span class="font-bold text-[#1B2A4A]">{{ doc.title }}</span> <span class="text-[#5A6472]">({{ doc.category }} • {{ doc.academic_year }})</span></div>
+        <a href="{{ doc.href }}" target="_blank" rel="noopener" class="px-3 py-1 rounded bg-[#1B2A4A] text-white font-bold">Open PDF</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

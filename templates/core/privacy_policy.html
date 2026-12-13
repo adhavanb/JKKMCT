@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy &amp; DPDP Compliance — JKKMCT{% endblock %}
+{% block meta_description %}Privacy Policy, Cookie Notice, and Digital Personal Data Protection Act (DPDP 2023) compliance statement for J.K.K. Munirajah College of Technology (Autonomous).{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Governance" section_ta="நிர்வாகம்" page_en="Privacy Policy" page_ta="தனியுரிமைக் கொள்கை" title_en="Privacy Policy &amp; DPDP Act 2023 Compliance" title_ta="தனியுரிமைக் கொள்கை &amp; தரவுப் பாதுகாப்பு" subtitle_en="How J.K.K. Munirajah College of Technology collects, uses, and protects your enquiry data" subtitle_ta="உங்கள் விண்ணப்பம் மற்றும் தொடர்புத் தரவுகளைப் பாதுகாக்கும் முறை" %}
+
+<section class="py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div class="pro-card p-6 sm:p-10 space-y-6 max-w-4xl">
+      <div>
+        <span class="section-eyebrow">Data Protection</span>
+        <h2 class="mt-2 font-display font-bold text-2xl text-navy-900">Purpose of Collection</h2>
+        <div class="section-rule"></div>
+        {% if cms_privacy and cms_privacy.body_en %}
+        <p class="mt-4 text-sm text-ink leading-relaxed whitespace-pre-line">{{ cms_privacy.body_en }}</p>
+        {% else %}
+        <p class="mt-4 text-sm text-ink leading-relaxed">
+          Information submitted through our Online Admission Enquiry Form, Contact Form, Grievance Redressal Form, and Alumni Registration Form is collected solely for academic admission counselling, student grievance resolution, alumni engagement, and official communication by J.K.K. Munirajah College of Technology (Autonomous), T.N. Palayam, Gobichettipalayam, Erode — 638506.
+        </p>
+        {% endif %}
+      </div>
+
+      <div>
+        <h3 class="font-display font-bold text-lg text-navy-900">Cookies &amp; Local Preferences</h3>
+        <p class="mt-2 text-sm text-ink leading-relaxed">
+          This website uses essential first-party cookies and browser storage only to remember your language preference (English / தமிழ்), dismissible notice state, and session intro status. No third-party advertising trackers are used.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="font-display font-bold text-lg text-navy-900">Your Rights Under DPDP Act, 2023</h3>
+        <p class="mt-2 text-sm text-ink leading-relaxed">
+          In accordance with India's Digital Personal Data Protection Act, 2023, applicants and students may request access, correction, or erasure of personal contact records by writing to <a href="mailto:principal@jkkmct.edu.in" class="gold-rule-link">principal@jkkmct.edu.in</a> or contacting the college office at 04285-260754.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

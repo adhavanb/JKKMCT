@@ -1,0 +1,15 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Access Restricted (403) — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white rounded-2xl border border-[#E2E6EC] p-8 text-center space-y-4 shadow-sm">
+  <p class="font-mono text-xs uppercase tracking-widest text-[#C9A227] font-bold">HTTP 403 • Role Access Control</p>
+  <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">Permission Required</h1>
+  <p class="text-sm text-[#5A6472]">
+    Your current role (<strong>{{ user_role|default:"viewer"|upper }}</strong>) does not have permission to view or modify this screen.
+    Contact a JKKMCT Super Admin if you require elevated access.
+  </p>
+  <div class="pt-2">
+    <a href="{% url 'cms:dashboard' %}" class="inline-block px-5 py-2.5 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold">Return to Dashboard Overview</a>
+  </div>
+</div>
+{% endblock %}

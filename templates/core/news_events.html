@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}News, Circulars &amp; Events Archive ({{ total_events }} Records) | JKKMCT{% endblock %}
+{% block meta_description %}Browse the complete dated archive of JKKMCT campus events, COE examination timetables, special day celebrations, workshops, and circulars with clickable PDF downloads.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Archive" section_ta="செய்தித் தொகுப்பு" page_en="News & Events" page_ta="செய்திகள் & நிகழ்வுகள்" title_en="News, Circulars & Campus Events Archive" title_ta="செய்திகள், சுற்றறிக்கைகள் மற்றும் நிகழ்வுகள்" subtitle_en="Browse dated campus events, club activities, COE schedules, and announcements with downloadable PDF circulars" subtitle_ta="துறை மற்றும் வகை வாரியாக கல்லூரி நிகழ்வுகளைத் தேடுங்கள்" %}
+
+<section class="py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <form method="get" class="pro-card p-4 flex flex-wrap items-center gap-3">
+      <input type="search" name="q" value="{{ query }}" aria-label="Search events or department" placeholder="Search events, title, or department..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+      <select name="category" aria-label="Filter by category" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      {% if special_only %}<input type="hidden" name="special" value="1">{% endif %}
+      <button type="submit" class="btn-gold text-xs py-2 px-5">Filter</button>
+      {% if query or selected_category or special_only %}
+      <a href="{% url 'core:news_events' %}" class="btn-outline-navy text-xs py-2 px-4">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <a href="{% url 'core:news_events' %}" class="px-3 py-1.5 rounded-full {% if not special_only and not selected_category %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white border border-[var(--border)] text-navy-900{% endif %}">Full Archive ({{ total_archive_count }})</a>
+        <a href="{% url 'core:news_events' %}?special=1" class="px-3 py-1.5 rounded-full {% if special_only %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white border border-[var(--border)] text-navy-900{% endif %}">Special Days ({{ special_days_count }})</a>
+      </div>
+      <a href="{% url 'core:events' %}" class="gold-rule-link text-xs">← Curated Events &amp; Activities Showcase</a>
+    </div>
+
+    <p class="text-xs font-mono text-slate-muted">Showing {{ events|length }} archived announcements &amp; events (clickable PDF circulars where published).</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for ev in events %}
+      <article class="pro-card overflow-hidden flex flex-col justify-between hover:border-gold transition-colors">
+        <div>
+          {% if forloop.counter <= 6 and not query and not selected_category %}
+          <figure class="aspect-[16/9] bg-navy-900 overflow-hidden">
+            {% if forloop.counter == 1 %}
+            <img src="{% static 'img/news-project-1.webp' %}" alt="{{ ev.title }}" loading="lazy" class="w-full h-full object-cover">
+            {% elif forloop.counter == 2 %}
+            <img src="{% static 'img/news-project-2.webp' %}" alt="{{ ev.title }}" loading="lazy" class="w-full h-full object-cover">
+            {% elif forloop.counter == 3 %}
+            <img src="{% static 'img/news-radio.webp' %}" alt="{{ ev.title }}" loading="lazy" class="w-full h-full object-cover">
+            {% elif forloop.counter == 4 %}
+            <img src="{% static 'img/focus-01.webp' %}" alt="{{ ev.title }}" loading="lazy" class="w-full h-full object-cover">
+            {% elif forloop.counter == 5 %}
+            <img src="{% static 'img/focus-02.webp' %}" alt="{{ ev.title }}" loading="lazy" class="w-full h-full object-cover">
+            {% else %}
+            <img src="{% static 'img/focus-03.webp' %}" alt="{{ ev.title }}" loading="lazy" class="w-full h-full object-cover">
+            {% endif %}
+          </figure>
+          {% endif %}
+          <div class="p-4">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-muted">
+              <span>{{ ev.date|default:"Archived" }}</span>
+              <span class="px-2 py-0.5 rounded-full bg-mist text-navy-900 font-semibold">{{ ev.category }}</span>
+            </div>
+            <h2 class="mt-2 font-display font-bold text-sm text-navy-900 leading-snug">
+              {% if ev.pdf %}
+              <a href="{{ ev.pdf }}" target="_blank" rel="noopener" class="hover:underline">{{ ev.title }}</a>
+              {% else %}
+              {{ ev.title }}
+              {% endif %}
+            </h2>
+            {% if ev.department %}<p class="mt-1.5 text-xs text-slate-muted">{{ ev.department }}</p>{% endif %}
+          </div>
+        </div>
+        {% if ev.pdf %}
+        <div class="px-4 pb-4">
+          <a href="{{ ev.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs">Open Event Circular (PDF) ↗</a>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

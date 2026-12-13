@@ -1,0 +1,81 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}SEO & Technical Console — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <!-- Technical Utilities -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+    <form method="post" class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm flex flex-col justify-between gap-3">
+      {% csrf_token %}<input type="hidden" name="action" value="run_link_check">
+      <div><h2 class="font-display font-bold text-base text-[#1B2A4A]">Broken-Link &amp; Vault Check</h2><p class="text-[#5A6472] mt-1">Verify every published Document Vault PDF, Media asset, and Navigation menu URL.</p></div>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold cursor-pointer">Run Link Audit</button>
+    </form>
+    <form method="post" class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm flex flex-col justify-between gap-3">
+      {% csrf_token %}<input type="hidden" name="action" value="check_sitemap">
+      <div><h2 class="font-display font-bold text-base text-[#1B2A4A]">Sitemap &amp; Robots Check</h2><p class="text-[#5A6472] mt-1">Inspect indexed routes in sitemap.xml and verify /admin/ noindex rules.</p></div>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold cursor-pointer">Inspect Sitemap</button>
+    </form>
+    <form method="post" class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm flex flex-col justify-between gap-3">
+      {% csrf_token %}<input type="hidden" name="action" value="reindex_search">
+      <div><h2 class="font-display font-bold text-base text-[#1B2A4A]">Master Search Re-index</h2><p class="text-[#5A6472] mt-1">Rebuild public Ctrl+K search index after adding departments, faculty or events.</p></div>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Re-index Site Search</button>
+    </form>
+  </section>
+
+  {% if broken_report %}
+  <section class="bg-white rounded-xl border border-[#C9A227] p-5 shadow-sm text-xs space-y-2">
+    <h2 class="font-display font-bold text-base text-[#1B2A4A]">Link Audit Summary</h2>
+    <p>Checked {{ broken_report.checked_docs }} documents, {{ broken_report.checked_media }} media files, {{ broken_report.checked_menus }} menu links.</p>
+    {% if broken_report.issues %}
+      <ul class="list-disc pl-5 text-red-700 font-semibold">{% for i in broken_report.issues %}<li>{{ i }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="font-bold text-green-700">Zero broken links or missing files detected.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if sitemap_status %}
+  <section class="bg-white rounded-xl border border-[#C9A227] p-5 shadow-sm text-xs space-y-1">
+    <h2 class="font-display font-bold text-base text-[#1B2A4A]">Sitemap &amp; Robots Status</h2>
+    <p>Departments: {{ sitemap_status.departments }} • Events: {{ sitemap_status.events }} • Custom Pages: {{ sitemap_status.custom_pages }}</p>
+    <p class="font-mono text-[#5A6472]">{{ sitemap_status.robots_rule }}</p>
+  </section>
+  {% endif %}
+
+  <!-- Per-Page Meta & OG Editor -->
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4 text-xs">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Per-Page Meta Title, Description &amp; OG Image</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-3 border-b border-[#E2E6EC] pb-4">
+      {% csrf_token %}<input type="hidden" name="action" value="save_seo">
+      <input type="text" name="path" required placeholder="/ or /admission/ or /events/" class="px-3 py-2 rounded-lg border border-[#D4DAE3] font-mono">
+      <input type="text" name="meta_title" required placeholder="SEO Meta Title (50-65 chars)" class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-2">
+      <input type="text" name="meta_description" placeholder="Meta Description (120-160 chars)" class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-2">
+      <select name="og_image_id" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">-- Optional OG Image --</option>
+        {% for m in media_options %}<option value="{{ m.id }}">{{ m.title }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="px-5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold w-max">Save Page SEO</button>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-3">Path</th><th class="py-2 pr-3">Meta Title</th><th class="py-2 pr-3">Meta Description</th><th class="py-2">Action</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for seo in seo_items %}
+          <tr>
+            <td class="py-2 pr-3 font-mono font-bold text-[#1B2A4A]">{{ seo.path }}</td><td class="py-2 pr-3 font-semibold">{{ seo.meta_title }}</td><td class="py-2 pr-3 text-[#5A6472]">{{ seo.meta_description }}</td>
+            <td class="py-2">{% if can_edit_content %}<form method="post" onsubmit="return confirm('Delete SEO entry for {{ seo.path }}?');">{% csrf_token %}<input type="hidden" name="action" value="delete_seo"><input type="hidden" name="seo_id" value="{{ seo.id }}"><button type="submit" class="px-2 py-1 rounded border border-red-300 text-red-700 font-bold">Del</button></form>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

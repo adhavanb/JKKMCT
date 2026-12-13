@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Programmes Offered (15 UG &amp; PG Courses) &amp; AICTE Approvals | JKKMCT{% endblock %}
+{% block meta_description %}Explore all 9 Undergraduate (B.E./B.Tech.) and 6 Postgraduate (MBA, MCA, M.E.) programmes at J.K.K. Munirajah College of Technology (Autonomous), approved by AICTE and affiliated to Anna University.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Academics" section_ta="கல்வி" page_en="Programmes Offered" page_ta="பாடப்பிரிவுகள்" title_en="Programmes Offered (9 UG + 6 PG)" title_ta="வழங்கப்படும் பாடப்பிரிவுகள் (9 இளங்கலை + 6 முதுகலை)" subtitle_en="Approved by AICTE, New Delhi and affiliated to Anna University, Chennai • Counselling Code: 2758 [To be confirmed]" subtitle_ta="AICTE மற்றும் அண்ணா பல்கலைக்கழக அங்கீகாரம் பெற்ற பாடப்பிரிவுகள்" %}
+
+<section class="py-10 sm:py-14 bg-[#FFFFFF]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <!-- Asymmetric Bento Visual Strip + Ambient 3D -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch" data-gsap-stagger>
+      <figure data-tilt-3d data-gsap-card class="md:col-span-5 aspect-[16/10] rounded-2xl overflow-hidden border border-[#C7D7F5] shadow-xs">
+        <img src="{% static 'img/dept-4.webp' %}" alt="Computer Science and Engineering" loading="lazy" class="w-full h-full object-cover">
+      </figure>
+      <figure data-tilt-3d data-gsap-card class="md:col-span-4 aspect-[16/10] md:aspect-auto rounded-2xl overflow-hidden border border-[#C7D7F5] shadow-xs">
+        <img src="{% static 'img/dept-5.webp' %}" alt="Electronics and Communication Engineering" loading="lazy" class="w-full h-full object-cover">
+      </figure>
+      <div data-tilt-3d data-gsap-card class="md:col-span-3 rounded-2xl bg-[#1F2A44] text-white border border-[#C7D7F5] p-5 flex flex-col justify-between relative overflow-hidden">
+        <canvas id="ambient-3d-canvas" aria-hidden="true" class="absolute -right-4 -bottom-4 w-28 h-28 pointer-events-none opacity-80"></canvas>
+        <span class="px-2.5 py-1 rounded-full bg-[#F59E0B] text-[#111111] font-mono text-[10px] font-extrabold w-fit">15 PROGRAMMES</span>
+        <div class="relative z-10">
+          <p class="font-display font-extrabold text-2xl">9 UG + 6 PG</p>
+          <p class="text-xs text-[#E8F0FE]/80 mt-1">Autonomous • Anna University</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Degree Filter Pills + Instant Search -->
+    <div class="bg-[#E8F0FE]/70 rounded-2xl border border-[#C7D7F5] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="prog-filters">
+        <button type="button" data-prog-filter="ALL" class="px-3.5 py-1.5 rounded-full bg-[#1F2A44] text-white text-xs font-bold cursor-pointer">All (15)</button>
+        <button type="button" data-prog-filter="UG" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] border border-[#C7D7F5] hover:bg-[#1F2A44] hover:text-white text-xs font-bold cursor-pointer">B.E / B.Tech (9)</button>
+        <button type="button" data-prog-filter="ME" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] border border-[#C7D7F5] hover:bg-[#1F2A44] hover:text-white text-xs font-bold cursor-pointer">M.E (4)</button>
+        <button type="button" data-prog-filter="MBA" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] border border-[#C7D7F5] hover:bg-[#1F2A44] hover:text-white text-xs font-bold cursor-pointer">MBA</button>
+        <button type="button" data-prog-filter="MCA" class="px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] border border-[#C7D7F5] hover:bg-[#1F2A44] hover:text-white text-xs font-bold cursor-pointer">MCA</button>
+      </div>
+      <input type="search" id="prog-search-input" placeholder="Search programmes..." aria-label="Search programmes" class="w-full sm:w-60 px-3.5 py-2 rounded-xl bg-white border border-[#C7D7F5] text-xs font-semibold text-[#1F2A44] placeholder-[#1F2A44]/55 focus:outline-none focus:border-[#1F2A44]">
+    </div>
+
+    <!-- Undergraduate Programmes (9) -->
+    <div>
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#F59E0B]">B.E. / B.Tech Degrees</p>
+      <h2 class="font-display font-extrabold text-2xl text-[#1F2A44] mt-1">
+        <span class="lang-only-en">Undergraduate Programmes (9)</span>
+        <span class="lang-only-ta font-ta-display">இளங்கலைப் பாடப்பிரிவுகள் (9)</span>
+      </h2>
+      <p class="text-xs text-[#1F2A44]/70 mt-1 mb-5">Note: Sanctioned intake for B.E. CSE, B.Tech. AI &amp; DS, and B.Tech. IT (60 vs 90 seats) is flagged for college confirmation.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" data-gsap-stagger id="prog-ug-grid">
+        {% for c in ug_courses %}
+        <article data-tilt-3d data-gsap-card data-prog-cat="UG" data-prog-search="{{ c.name|lower }}" class="group rounded-2xl bg-[#FFFFFF] border border-[#C7D7F5] hover:border-[#F59E0B] p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#1F2A44] text-[#F59E0B] font-bold">UG • {{ c.intake }} Seats</span>
+              {% if c.started_year %}<span class="text-[#1F2A44]/70">Est. {{ c.started_year }}</span>{% endif %}
+            </div>
+            <h3 class="mt-3 font-display font-bold text-lg text-[#1F2A44]">{{ c.name }}</h3>
+            <p class="mt-2 text-xs text-[#1F2A44]/75">{{ c.eligibility }}</p>
+          </div>
+          <a href="{% url 'core:admission' %}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F2A44] group-hover:text-[#F59E0B] transition-colors self-start">
+            <span class="lang-only-en">Apply Now</span><span class="lang-only-ta font-ta-body">விண்ணப்பிக்க</span>
+            <span class="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Postgraduate Programmes (6) -->
+    <div>
+      <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#F59E0B]">M.E. / MBA / MCA Degrees</p>
+      <h2 class="font-display font-extrabold text-2xl text-[#1F2A44] mt-1 mb-5">
+        <span class="lang-only-en">Postgraduate Programmes (6)</span>
+        <span class="lang-only-ta font-ta-display">முதுகலைப் பாடப்பிரிவுகள் (6)</span>
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" data-gsap-stagger id="prog-pg-grid">
+        {% for c in pg_courses %}
+        <article data-tilt-3d data-gsap-card data-prog-cat="{% if 'MBA' in c.name %}MBA{% elif 'MCA' in c.name %}MCA{% else %}ME{% endif %}" data-prog-search="{{ c.name|lower }}" class="group rounded-2xl bg-[#E8F0FE]/55 border border-[#C7D7F5] hover:border-[#F59E0B] p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F59E0B] text-[#111111] font-extrabold">PG • {{ c.intake }} Seats</span>
+              {% if c.started_year %}<span class="text-[#1F2A44]/70">Est. {{ c.started_year }}</span>{% endif %}
+            </div>
+            <h3 class="mt-3 font-display font-bold text-lg text-[#1F2A44]">{{ c.name }}</h3>
+            <p class="mt-2 text-xs text-[#1F2A44]/75">{{ c.eligibility }}</p>
+          </div>
+          <a href="{% url 'core:admission' %}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F2A44] group-hover:text-[#F59E0B] transition-colors self-start">
+            <span class="lang-only-en">Apply Now</span><span class="lang-only-ta font-ta-body">விண்ணப்பிக்க</span>
+            <span class="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script type="module" src="{% static 'js/ambient-3d.js' %}"></script>
+<script>
+(() => {
+  const btns = Array.from(document.querySelectorAll('[data-prog-filter]'));
+  const input = document.getElementById('prog-search-input');
+  const cards = Array.from(document.querySelectorAll('[data-prog-cat]'));
+  let activeCat = 'ALL';
+
+  const applyFilter = () => {
+    const q = (input?.value || '').trim().toLowerCase();
+    cards.forEach((c) => {
+      const cat = c.getAttribute('data-prog-cat') || '';
+      const hay = c.getAttribute('data-prog-search') || '';
+      const matchCat = activeCat === 'ALL' || cat === activeCat;
+      const matchQ = q === '' || hay.includes(q);
+      c.classList.toggle('hidden', !(matchCat && matchQ));
+    });
+  };
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.getAttribute('data-prog-filter') || 'ALL';
+      btns.forEach((b) => {
+        const on = b === btn;
+        b.className = on
+          ? 'px-3.5 py-1.5 rounded-full bg-[#1F2A44] text-white text-xs font-bold cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-full bg-white text-[#1F2A44] border border-[#C7D7F5] hover:bg-[#1F2A44] hover:text-white text-xs font-bold cursor-pointer';
+      });
+      applyFilter();
+    });
+  });
+
+  input?.addEventListener('input', applyFilter);
+})();
+</script>
+{% endblock %}

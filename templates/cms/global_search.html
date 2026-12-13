@@ -1,0 +1,52 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Global Search — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-5">
+  <div>
+    <h1 class="font-display font-bold text-xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  {% if not q %}
+  <p class="text-sm text-[#5A6472]">Use the top search bar to query across Departments, Faculty, News Archive, Events, Documents, Pages, and Media Library.</p>
+  {% else %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+    <div>
+      <h2 class="font-bold text-[#1B2A4A] uppercase tracking-wider mb-2">Departments ({{ results.departments|length }})</h2>
+      <ul class="space-y-1.5">
+        {% for d in results.departments %}
+        <li class="p-2.5 rounded bg-[#F4F6F8] border border-[#E2E6EC]"><a href="{% url 'cms:academics' %}?dept={{ d.id }}" class="font-bold text-[#1B2A4A] hover:underline">{{ d.name_en }}</a></li>
+        {% empty %}<li class="text-[#5A6472]">No matching departments.</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-bold text-[#1B2A4A] uppercase tracking-wider mb-2">Faculty ({{ results.faculty|length }})</h2>
+      <ul class="space-y-1.5">
+        {% for f in results.faculty %}
+        <li class="p-2.5 rounded bg-[#F4F6F8] border border-[#E2E6EC]"><a href="{% url 'cms:academics_tab' 'faculty' %}?q={{ f.name|urlencode }}" class="font-bold text-[#1B2A4A] hover:underline">{{ f.name }}</a> — {{ f.designation }}</li>
+        {% empty %}<li class="text-[#5A6472]">No matching faculty.</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-bold text-[#1B2A4A] uppercase tracking-wider mb-2">News &amp; Circulars ({{ results.news|length }})</h2>
+      <ul class="space-y-1.5">
+        {% for n in results.news %}
+        <li class="p-2.5 rounded bg-[#F4F6F8] border border-[#E2E6EC]"><a href="{% url 'cms:news_events' %}?edit_news={{ n.id }}" class="font-bold text-[#1B2A4A] hover:underline">{{ n.title }}</a> <span class="text-[#5A6472]">({{ n.published_date }})</span></li>
+        {% empty %}<li class="text-[#5A6472]">No matching news items.</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-bold text-[#1B2A4A] uppercase tracking-wider mb-2">Events &amp; Documents ({{ results.events|length }} / {{ results.documents|length }})</h2>
+      <ul class="space-y-1.5">
+        {% for e in results.events %}
+        <li class="p-2.5 rounded bg-[#F4F6F8] border border-[#E2E6EC]"><a href="{% url 'cms:news_events_tab' 'events' %}?edit_event={{ e.id }}" class="font-bold text-[#1B2A4A] hover:underline">{{ e.title }}</a> ({{ e.date_display }})</li>
+        {% endfor %}
+        {% for d in results.documents %}
+        <li class="p-2.5 rounded bg-[#F4F6F8] border border-[#E2E6EC]"><a href="{% url 'cms:documents' %}?q={{ d.title|urlencode }}" class="font-bold text-[#1B2A4A] hover:underline">{{ d.title }}</a> ({{ d.category }})</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

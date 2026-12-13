@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static rich_text %}
+{% block title %}{% if active_lang == 'ta' and page.title_ta %}{{ page.title_ta }}{% else %}{{ page.title_en }}{% endif %} | JKKMCT{% endblock %}
+{% block meta_description %}{{ page.subtitle_en|default:page.title_en }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Information" section_ta="தகவல்" page_en=page.title_en page_ta=page.title_ta|default:page.title_en title_en=page.title_en title_ta=page.title_ta|default:page.title_en subtitle_en=page.subtitle_en subtitle_ta=page.subtitle_ta|default:page.subtitle_en %}
+
+<section class="py-12">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    {% if page.status != 'published' %}
+    <div class="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
+      CMS Preview Mode — Current Status: {{ page.get_status_display }}
+    </div>
+    {% endif %}
+
+    {% if page.banner_image %}
+    <figure class="rounded-2xl overflow-hidden border border-[var(--border)]">
+      <img src="{{ page.banner_image.url }}" alt="{{ page.banner_image.alt_text }}" class="w-full max-h-[420px] object-cover">
+    </figure>
+    {% endif %}
+
+    {% if page.body_en or page.body_ta %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      {% if page.body_en %}
+      <div class="lang-only-en text-ink leading-relaxed whitespace-pre-line">{{ page.body_en|rich_html }}</div>
+      {% endif %}
+      {% if page.body_ta %}
+      <div class="lang-only-ta font-ta-body text-ink leading-relaxed whitespace-pre-line">{{ page.body_ta|rich_html }}</div>
+      {% elif page.body_en %}
+      <div class="lang-only-ta font-ta-body text-ink leading-relaxed whitespace-pre-line">{{ page.body_en|rich_html }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% for block in page.sections_json %}
+    <div class="pro-card p-6 sm:p-8 space-y-3">
+      {% if block.title %}
+      <h2 class="font-display font-bold text-xl text-navy-900">{{ block.title }}</h2>
+      <div class="section-rule"></div>
+      {% endif %}
+      {% if block.body %}
+      <div class="text-sm text-ink leading-relaxed whitespace-pre-line">{{ block.body|rich_html }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

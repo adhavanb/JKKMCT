@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static rich_text %}
+{% block title %}{{ page_meta.title }}{% endblock %}
+{% block meta_description %}{{ page_meta.desc }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Placement" section_ta="வேலைவாய்ப்பு" page_en=page_meta.h1 page_ta="வேலைவாய்ப்பு" title_en=page_meta.h1 title_ta="பயிற்சி மற்றும் வேலைவாய்ப்புப் பிரிவு" subtitle_en=page_meta.subtitle subtitle_ta="வேலைவாய்ப்பு மற்றும் பயிற்சிப் பிரிவு • நேரடித் தொடர்பு" %}
+
+<!-- Sub-navigation across separate Placement pages -->
+<div class="bg-mist border-b border-[var(--rule-light)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap gap-3 text-xs font-semibold">
+    <a href="{% url 'core:placement_training' %}" class="px-3 py-1.5 rounded-full {% if section == 'training' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}"><span class="lang-only-en">Training Methodologies</span><span class="lang-only-ta font-ta-body">பயிற்சி முறைகள்</span></a>
+    <a href="{% url 'core:placement_mous' %}" class="px-3 py-1.5 rounded-full {% if section == 'mous' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}"><span class="lang-only-en">MoUs ({{ mou_rows|length }})</span><span class="lang-only-ta font-ta-body">ஒப்பந்தங்கள் ({{ mou_rows|length }})</span></a>
+    <a href="{% url 'core:placement_recruiters' %}" class="px-3 py-1.5 rounded-full {% if section == 'recruiters' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}"><span class="lang-only-en">Our Recruiters ({{ partner_logos|length }})</span><span class="lang-only-ta font-ta-body">நிறுவனங்கள்</span></a>
+    <a href="{% url 'core:placement_records' %}" class="px-3 py-1.5 rounded-full {% if section == 'records' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}"><span class="lang-only-en">Placement Records</span><span class="lang-only-ta font-ta-body">வேலைவாய்ப்பு பதிவுகள்</span></a>
+  </div>
+</div>
+
+<section class="relative overflow-hidden py-12">
+  <img src="{% static 'img/web-bg/bg-teal-polygons.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <figure class="aspect-[3/2] rounded-2xl overflow-hidden border border-[var(--border)]">
+        <img src="{% static 'img/placement-banner.webp' %}" alt="JKKMCT Placement Highlights" loading="lazy" class="w-full h-full object-cover">
+      </figure>
+      <figure class="aspect-[3/2] rounded-2xl overflow-hidden border border-[var(--border)]">
+        <img src="{% static 'img/focus-03.webp' %}" alt="Placement Process at JKKMCT" loading="lazy" class="w-full h-full object-cover">
+      </figure>
+      <figure class="aspect-[3/2] rounded-2xl overflow-hidden border border-[var(--border)]">
+        <img src="{% static 'img/slider-recruiters.webp' %}" alt="JKKMCT Industry Recruiters" loading="lazy" class="w-full h-full object-cover">
+      </figure>
+    </div>
+
+    {% if section == 'mous' %}
+    <div class="pro-card p-6 overflow-x-auto">
+      <p class="section-eyebrow">Corporate &amp; Academic Collaborations</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Industry &amp; Academic MoUs</h2>
+      <div class="section-rule mb-5"></div>
+      <table class="w-full text-left text-sm border-collapse">
+        <thead>
+          <tr class="border-b-2 border-navy-900 text-navy-900 font-display">
+            <th class="py-2 pr-4">#</th>
+            <th class="py-2 pr-4">Partner Organization</th>
+            <th class="py-2 pr-4">Department</th>
+            <th class="py-2 pr-4">Year</th>
+            <th class="py-2">Activities</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--rule-light)]">
+          {% for m in mou_rows %}
+          <tr>
+            <td class="py-3 pr-4 font-mono text-xs">{{ m.sno }}</td>
+            <td class="py-3 pr-4 font-semibold text-ink">{{ m.partner }}</td>
+            <td class="py-3 pr-4 text-xs">{{ m.department }}</td>
+            <td class="py-3 pr-4 font-mono text-xs">{{ m.year }}</td>
+            <td class="py-3 text-xs text-ink-muted">{{ m.activity }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% elif section == 'records' %}
+    <div class="pro-card p-6 sm:p-8 space-y-5">
+      <div>
+        <p class="section-eyebrow">Official Annual Reports</p>
+        <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Placement Records (2021–22 to 2024–25)</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="divide-y divide-[var(--rule-light)]">
+        {% for rec in placement_record_pdfs %}
+        <div class="py-3.5 flex items-center justify-between gap-4">
+          <span class="font-semibold text-ink">{{ rec.title }}</span>
+          {% if rec.pdf %}
+          <a href="{{ rec.pdf }}" target="_blank" rel="noopener" class="btn-gold text-xs py-1.5 px-4 shrink-0">Download PDF ↗</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p class="text-xs text-slate-muted pt-3 border-t border-[var(--rule-light)]">For placement verification or recruiter drives, contact Placement Officer {{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }} at {{ cms_settings.placement_officer_phone|default:"9566951629" }} or {{ cms_settings.placement_email|default:"placementcell@jkkmct.edu.in" }}.</p>
+    </div>
+
+    {% elif section == 'recruiters' %}
+    <div class="pro-card p-6 sm:p-8 space-y-6">
+      <div>
+        <p class="section-eyebrow">Industry Partners</p>
+        <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Our Recruiting Partners ({{ partner_logos|length }} Companies)</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
+        {% for logo in partner_logos %}
+        <div class="p-4 rounded-xl border border-[var(--border)] bg-white flex items-center justify-center aspect-[3/2]">
+          <img src="{% static logo %}" alt="JKKMCT Industry Partner {{ forloop.counter }}" loading="lazy" class="max-h-14 w-auto object-contain">
+        </div>
+        {% endfor %}
+      </div>
+      <p class="text-xs text-slate-muted">Placement Officer: {{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }} • Mobile: {{ cms_settings.placement_officer_phone|default:"9566951629" }} • Email: {{ cms_settings.placement_email|default:"placementcell@jkkmct.edu.in" }}</p>
+    </div>
+
+    {% else %}
+    <div class="space-y-6">
+      <!-- Placement Officer Contact + Training Module Metrics -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-[#EEF5FF] text-ink border border-[#C8D9F0] border-l-4 border-l-gold rounded-2xl p-6 space-y-3">
+          <p class="section-eyebrow">Placement Cell Leadership</p>
+          <h2 class="font-display font-bold text-xl text-navy-900">{{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }}</h2>
+          <p class="text-xs font-mono text-[#6D4E00] font-bold">Training &amp; Placement Officer</p>
+          <div class="text-sm space-y-1 pt-2 border-t border-[#C8D9F0]">
+            <p>Mobile: <a href="tel:{{ cms_settings.placement_officer_phone|default:'9566951629' }}" class="underline font-semibold text-navy-900">{{ cms_settings.placement_officer_phone|default:"9566951629" }}</a></p>
+            <p>Email: <a href="mailto:{{ cms_settings.placement_email|default:'placementcell@jkkmct.edu.in' }}" class="underline font-semibold text-navy-900">{{ cms_settings.placement_email|default:"placementcell@jkkmct.edu.in" }}</a></p>
+          </div>
+        </div>
+        <div class="lg:col-span-7 pro-card p-6">
+          <p class="section-eyebrow">Structured Training Hours &amp; Modules</p>
+          <h3 class="font-display font-bold text-xl text-navy-900 mt-1">Pre-Placement Training Tracks</h3>
+          <div class="section-rule mb-4"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-mist"><div class="font-display font-extrabold text-2xl text-navy-900">11</div><div class="text-[11px] font-semibold text-slate-muted mt-1">Soft Skills</div></div>
+            <div class="p-3 rounded-xl bg-mist"><div class="font-display font-extrabold text-2xl text-navy-900">10</div><div class="text-[11px] font-semibold text-slate-muted mt-1">Quantitative Aptitude</div></div>
+            <div class="p-3 rounded-xl bg-mist"><div class="font-display font-extrabold text-2xl text-navy-900">14</div><div class="text-[11px] font-semibold text-slate-muted mt-1">Verbal Reasoning</div></div>
+            <div class="p-3 rounded-xl bg-mist"><div class="font-display font-extrabold text-2xl text-navy-900">6</div><div class="text-[11px] font-semibold text-slate-muted mt-1">Logical Reasoning</div></div>
+            <div class="p-3 rounded-xl bg-mist"><div class="font-display font-extrabold text-2xl text-navy-900">9</div><div class="text-[11px] font-semibold text-slate-muted mt-1">Technical Training</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pro-card p-6 sm:p-8 space-y-4">
+        <p class="section-eyebrow">Training Methodology</p>
+        <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Placement Cell &amp; Training Methodologies</h2>
+        <div class="section-rule"></div>
+        <div class="text-sm sm:text-base text-ink whitespace-pre-line leading-relaxed">{{ placement_training.training|rich_html }}</div>
+      </div>
+
+      {% if placement_training.softskill %}
+      <div class="pro-card p-6 sm:p-8 space-y-4">
+        <h3 class="font-display font-bold text-xl text-navy-900">Soft Skills &amp; Personal Development Curriculum</h3>
+        <div class="structured-text text-sm text-ink leading-relaxed">{{ placement_training.softskill|rich_html }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,681 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ dept.name_en }} — Faculty, Syllabus, BOS &amp; Achievements | JKKMCT{% endblock %}
+{% block meta_description %}Explore {{ dept.name_en }} at J.K.K. Munirajah College of Technology: {{ dept.faculty|length }} faculty members, Vision &amp; Mission, PEO/PSO, BOS Meeting Minutes, E-Brochure, and curriculum.{% endblock %}
+{% block content %}
+
+<!-- 1. Ultra-Clean Typography-Only Hero (NO images, NO 3D boxes) -->
+<header class="bg-[#FFFFFF] text-[#1F2A44] border-b border-[#C7D7F5] py-8 md:py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#475569] mb-4">
+      <a href="{% url 'core:home' %}" class="hover:text-[#1F2A44] transition-colors">
+        <span class="lang-only-en">Home</span>
+        <span class="lang-only-ta font-ta-body">முகப்பு</span>
+      </a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'core:departments' %}" class="hover:text-[#1F2A44] transition-colors">
+        <span class="lang-only-en">Departments</span>
+        <span class="lang-only-ta font-ta-body">துறைகள்</span>
+      </a>
+      <span aria-hidden="true">/</span>
+      <span class="text-[#1F2A44] font-semibold">{{ dept.short }}</span>
+    </nav>
+
+    <div class="flex items-center gap-3 mb-3">
+      <span class="inline-block w-8 h-1 rounded-full bg-[#F59E0B]"></span>
+      <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#B45309]">
+        <span class="lang-only-en">Academic Department • {{ dept.short }}</span>
+        <span class="lang-only-ta font-ta-body">கல்வித் துறை • {{ dept.short }}</span>
+      </span>
+    </div>
+
+    <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[#1F2A44] leading-tight">
+      <span class="lang-only-en">{{ dept.name_en }}</span>
+      <span class="lang-only-ta font-ta-display">{{ dept.name_ta }}</span>
+    </h1>
+    <p class="mt-3 text-sm sm:text-base text-[#475569] max-w-3xl leading-relaxed">
+      <span class="lang-only-en">Overview, Programmes &amp; Intake, Vision &amp; Mission, PEO/PSO, BOS Minutes, Syllabus, and Faculty Directory</span>
+      <span class="lang-only-ta font-ta-body">துறை அறிமுகம், பாடப்பிரிவுகள், தொலைநோக்கு, PEO/PSO, பாடத்திட்டம் மற்றும் பேராசிரியர் பட்டியல்</span>
+    </p>
+
+    <!-- Department Quick-Switcher Pills -->
+    <div class="mt-5 flex flex-wrap items-center gap-1.5">
+      {% for d in all_departments %}
+      <a href="{% url 'core:department_detail' slug=d.slug %}"
+         class="px-3 py-1 rounded-full text-xs font-mono transition-colors {% if d.slug == dept.slug %}bg-[#1F2A44] text-[#F59E0B] font-bold shadow-xs{% else %}bg-[#E8F0FE] text-[#1F2A44] hover:bg-[#F59E0B] hover:text-[#1F2A44]{% endif %}">
+        {{ d.short }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- Compact Key-Fact Badges -->
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-[#F8FAFC] rounded-xl border border-[#DCE6F5] px-4 py-3 border-l-4 border-l-[#1F2A44]">
+        <p class="text-[10px] font-mono uppercase text-[#64748B]">Department</p>
+        <p class="font-display font-extrabold text-base text-[#1F2A44] mt-0.5">{{ dept.short }}</p>
+      </div>
+      <div class="bg-[#F8FAFC] rounded-xl border border-[#DCE6F5] px-4 py-3 border-l-4 border-l-[#F59E0B]">
+        <p class="text-[10px] font-mono uppercase text-[#64748B]">Faculty Strength</p>
+        <p class="font-display font-extrabold text-base text-[#1F2A44] mt-0.5">{{ dept.faculty|length }} Members</p>
+      </div>
+      <div class="bg-[#F8FAFC] rounded-xl border border-[#DCE6F5] px-4 py-3 border-l-4 border-l-[#1F2A44]">
+        <p class="text-[10px] font-mono uppercase text-[#64748B]">Head of Dept.</p>
+        <p class="font-display font-bold text-sm text-[#1F2A44] mt-0.5 truncate">{% if dept.hod %}{{ dept.hod.name }}{% else %}JKKMCT Faculty{% endif %}</p>
+      </div>
+      <div class="bg-[#F8FAFC] rounded-xl border border-[#DCE6F5] px-4 py-3 border-l-4 border-l-[#F59E0B]">
+        <p class="text-[10px] font-mono uppercase text-[#64748B]">Curriculum</p>
+        <p class="font-display font-bold text-sm text-[#1F2A44] mt-0.5">Autonomous • AICTE</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 2. Sticky Frosted-Glass Section Jump-Bar -->
+<div class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#C7D7F5] shadow-2xs">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#1F2A44]">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <a href="#overview" class="px-3 py-1 rounded-full bg-[#E8F0FE] hover:bg-[#1F2A44] hover:text-white transition-colors"><span class="lang-only-en">Overview</span><span class="lang-only-ta font-ta-body">அறிமுகம்</span></a>
+      <a href="#vision-mission" class="px-3 py-1 rounded-full hover:bg-[#E8F0FE] transition-colors"><span class="lang-only-en">Vision &amp; Mission</span><span class="lang-only-ta font-ta-body">தொலைநோக்கு</span></a>
+      {% if dept.peo_pso %}<a href="#peo-pso" class="px-3 py-1 rounded-full hover:bg-[#E8F0FE] transition-colors">PEOs &amp; PSOs</a>{% endif %}
+      {% if dept.syllabus_regulations or dept.syllabus_pdfs %}<a href="#syllabus" class="px-3 py-1 rounded-full hover:bg-[#E8F0FE] transition-colors"><span class="lang-only-en">Syllabus &amp; BOS</span><span class="lang-only-ta font-ta-body">பாடத்திட்டம்</span></a>{% endif %}
+      {% if dept.stu_achievements or dept.faculty_achievements or dept.publications %}<a href="#achievements" class="px-3 py-1 rounded-full hover:bg-[#E8F0FE] transition-colors">Achievements</a>{% endif %}
+      {% if dept.slug == 'cse-cyber-security' or dept.slug == 'computer-science-and-engineering' or career_roadmap %}<a href="#career-roadmap" class="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] hover:bg-[#F59E0B] hover:text-[#1F2A44] font-bold transition-colors">Career Roadmap</a>{% endif %}
+      <a href="#faculty" class="px-3 py-1 rounded-full hover:bg-[#E8F0FE] transition-colors"><span class="lang-only-en">Faculty ({{ dept.faculty|length }})</span><span class="lang-only-ta font-ta-body">பேராசிரியர்கள் ({{ dept.faculty|length }})</span></a>
+    </div>
+    <a href="{% url 'core:departments' %}" class="px-3 py-1 rounded-full border border-[#C7D7F5] hover:border-[#1F2A44] text-[#1F2A44] font-bold transition-colors">← <span class="lang-only-en">All Departments</span><span class="lang-only-ta font-ta-body">அனைத்து துறைகள்</span></a>
+  </div>
+</div>
+
+<!-- 3. Below-The-Fold Content -->
+<section class="py-10 sm:py-14 bg-[#F8FAFC]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+    <!-- 3A. 2-Column Overview & Sticky Resource Sidebar -->
+    <div id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start scroll-mt-20">
+      <!-- Left Column: Lab Spotlight Image + Department Overview + Intake Cards -->
+      <div class="lg:col-span-8 space-y-6">
+        <figure class="relative aspect-[16/9] rounded-2xl overflow-hidden border border-[#C7D7F5] bg-[#1F2A44] shadow-sm group">
+          <img src="{% static 'images/departments/lab-spotlight.jpg' %}"
+               alt="{{ dept.name_en }} Modern Engineering Laboratory"
+               loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500">
+          <figcaption class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#1F2A44]/85 backdrop-blur-sm text-[11px] font-mono text-[#F59E0B] border border-white/15">
+            Lab Spotlight • {{ dept.short }}
+          </figcaption>
+        </figure>
+
+        <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 sm:p-8 shadow-xs">
+          <p class="section-eyebrow">Department Profile</p>
+          <h2 class="font-display font-extrabold text-2xl text-[#1F2A44] mt-1">
+            <span class="lang-only-en">Department Overview</span>
+            <span class="lang-only-ta font-ta-display">துறை அறிமுகம்</span>
+          </h2>
+          <div class="section-rule"></div>
+          <div id="overview-raw" class="hidden">{{ dept.overview }}</div>
+          <div id="overview-structured" class="mt-4">
+            <div class="text-sm sm:text-base text-[#1E293B] whitespace-pre-line leading-relaxed">{{ dept.overview }}</div>
+          </div>
+        </div>
+
+        {% if dept.matching_courses %}
+        <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display font-extrabold text-lg text-[#1F2A44]">
+              <span class="lang-only-en">Programmes &amp; Current Year Intake</span>
+              <span class="lang-only-ta font-ta-display">பாடப்பிரிவுகள் &amp; இடங்கள்</span>
+            </h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-[11px] font-bold">AICTE Approved</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {% for mc in dept.matching_courses %}
+            <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#DCE6F5] hover:border-[#F59E0B] transition-colors">
+              <p class="font-display font-bold text-sm text-[#1F2A44]">{{ mc.name }}</p>
+              <p class="mt-1.5 font-mono text-xs text-[#475569]">
+                {{ mc.level }} • <span class="text-[#B45309] font-bold">Intake: {{ mc.intake }} Seats</span>{% if mc.started_year %} • Est. {{ mc.started_year }}{% endif %}
+              </p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right Sticky Resource Sidebar -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-16 space-y-5">
+        {% if dept.hod %}
+        <div class="bg-[#1F2A44] text-white rounded-2xl p-6 shadow-sm border border-[#2D3B5E]">
+          <p class="font-mono text-[11px] text-[#F59E0B] uppercase tracking-wider">Head of Department</p>
+          <div class="mt-3 flex items-center gap-3.5">
+            <span class="w-12 h-12 rounded-xl bg-[#2D3B5E] border border-[#F59E0B] text-[#F59E0B] font-display font-bold flex items-center justify-center shrink-0">{{ dept.hod.initials }}</span>
+            <div>
+              <p class="font-display font-bold text-base text-white">{{ dept.hod.name }}</p>
+              <p class="text-xs text-slate-300 mt-0.5">{{ dept.hod.qualification }} • {{ dept.hod.experience }}</p>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if dept.brochures %}
+        <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-5 space-y-2.5 shadow-xs">
+          <h3 class="font-display font-bold text-base text-[#1F2A44]">Department E-Brochure</h3>
+          {% for br in dept.brochures %}
+          <a href="{{ br.pdf }}" target="_blank" rel="noopener" class="btn-gold w-full justify-between text-xs py-2.5">
+            <span>{{ br.title }}</span>
+            <span>PDF ↗</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if dept.bos_minutes %}
+        <div id="bos" class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-5 space-y-2.5 shadow-xs scroll-mt-20">
+          <h3 class="font-display font-bold text-base text-[#1F2A44]">Board of Studies (BOS) Minutes</h3>
+          <ul class="space-y-1.5 text-xs">
+            {% for bos in dept.bos_minutes %}
+            <li class="flex items-center justify-between gap-2 py-1.5 border-b border-[#E2E8F0] last:border-none">
+              <span class="font-medium text-[#1E293B]">{{ bos.title }}</span>
+              <a href="{{ bos.pdf }}" target="_blank" rel="noopener" class="gold-rule-link shrink-0">PDF ↗</a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if dept.syllabus_regulations or dept.syllabus_pdfs %}
+        <div id="syllabus" class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-5 space-y-3 shadow-xs scroll-mt-20">
+          <h3 class="font-display font-bold text-base text-[#1F2A44]">
+            <span class="lang-only-en">Curriculum &amp; Syllabus</span>
+            <span class="lang-only-ta font-ta-display">பாடத்திட்ட விதிமுறைகள்</span>
+          </h3>
+          {% if dept.syllabus_regulations %}
+          <ul class="space-y-1.5 text-xs">
+            {% for reg in dept.syllabus_regulations %}
+            <li class="px-3 py-2 rounded-lg bg-[#E8F0FE] text-[#1F2A44] font-mono font-semibold">{{ reg }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if dept.syllabus_pdfs %}
+          <ul class="space-y-1.5 text-xs pt-2 border-t border-[#E2E8F0]">
+            {% for sp in dept.syllabus_pdfs %}
+            <li class="flex items-center justify-between gap-2">
+              <span class="text-[#475569] font-mono">Autonomous Syllabus ({{ sp.date }})</span>
+              <a href="{{ sp.pdf }}" target="_blank" rel="noopener" class="gold-rule-link">PDF ↗</a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    <!-- 3B. Vision & Mission + Innovation Banner -->
+    {% if dept.vision_mission_peo %}
+    <div id="vision-mission" class="scroll-mt-20 space-y-6">
+      <div class="relative rounded-2xl overflow-hidden border border-[#C7D7F5] bg-[#1F2A44] shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-5 p-6 sm:p-8 text-white">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#F59E0B] text-[#1F2A44] font-mono text-[11px] font-bold uppercase">Innovation &amp; Purpose</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-3">
+              <span class="lang-only-en">Vision &amp; Mission</span>
+              <span class="lang-only-ta font-ta-display">தொலைநோக்கு &amp; இலக்கு</span>
+            </h2>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Guiding academic excellence, research culture, and industry-ready engineering talent at JKKMCT.
+            </p>
+          </div>
+          <div class="lg:col-span-7 aspect-[16/9] lg:aspect-[21/9] overflow-hidden">
+            <img src="{% static 'images/departments/innovation-banner.jpg' %}"
+                 alt="{{ dept.name_en }} Research & Innovation Center"
+                 loading="lazy"
+                 class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+
+      <div id="vm-raw" class="hidden">
+        {% for vm in dept.vision_mission_peo %}
+        {{ vm.type }}
+        {{ vm.content }}
+        {% endfor %}
+      </div>
+      <div id="vm-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for vm in dept.vision_mission_peo %}
+          {% if 'vision' in vm.type|lower and 'mission' not in vm.type|lower %}
+          <article class="relative overflow-hidden bg-[#1F2A44] text-white rounded-2xl border border-[#2D3B5E] border-t-4 border-t-[#F59E0B] p-8 shadow-sm">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#F59E0B] text-[#1F2A44] font-mono text-xs font-bold uppercase tracking-wider">VISION</span>
+            <div class="mt-4 text-lg leading-relaxed text-white/95 whitespace-pre-line">{{ vm.content }}</div>
+          </article>
+          {% else %}
+          <article class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-8 shadow-xs">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-xs font-bold uppercase tracking-wider">MISSION</span>
+            <div class="mt-4 text-sm sm:text-base text-[#1E293B] whitespace-pre-line leading-relaxed">{{ vm.content }}</div>
+          </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 3C. Interactive PEOs / PSOs / POs Tabs -->
+    {% if dept.peo_pso %}
+    <div id="peo-pso" class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 sm:p-8 shadow-xs scroll-mt-20">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <p class="section-eyebrow">Outcome-Based Education</p>
+          <h2 class="font-display font-extrabold text-2xl text-[#1F2A44] mt-1">
+            <span class="lang-only-en">PEOs, Programme Outcomes (POs) &amp; PSOs</span>
+            <span class="lang-only-ta font-ta-display">கல்வி நோக்கங்கள் &amp; விளைவுகள் (PEO / PO / PSO)</span>
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="peo-tabs" role="tablist">
+          <button type="button" data-peo-filter="all" class="peo-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#1F2A44] text-[#F59E0B] transition-colors">All</button>
+          <button type="button" data-peo-filter="PEO" class="peo-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#E8F0FE] text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white transition-colors">PEOs</button>
+          <button type="button" data-peo-filter="PSO" class="peo-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#E8F0FE] text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white transition-colors">PSOs</button>
+          <button type="button" data-peo-filter="PO" class="peo-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#E8F0FE] text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white transition-colors">POs (12)</button>
+        </div>
+      </div>
+      <div id="peo-raw" class="hidden">{{ dept.peo_pso }}</div>
+      <div id="peo-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="peo-fallback" class="text-sm text-[#1E293B] whitespace-pre-line leading-relaxed">{{ dept.peo_pso }}</div>
+    </div>
+    {% endif %}
+
+    <!-- 3D. Achievements & Searchable Publications -->
+    {% if dept.stu_achievements or dept.faculty_achievements or dept.publications %}
+    <div id="achievements" class="space-y-6 scroll-mt-20">
+      {% if dept.stu_achievements %}
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 sm:p-8 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="section-eyebrow">Campus Excellence</p>
+            <h2 class="font-display font-extrabold text-xl text-[#1F2A44] mt-0.5">Student Achievements &amp; Events</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-xs font-bold">{{ dept.stu_achievements|length }} Records</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {% for sa in dept.stu_achievements %}
+          <div class="p-4 rounded-xl border border-[#DCE6F5] bg-[#F8FAFC] hover:border-[#F59E0B] transition-colors flex items-center justify-between gap-3">
+            <span class="text-sm font-medium text-[#1E293B]">{{ sa.title }}</span>
+            {% if sa.pdf %}<a href="{{ sa.pdf }}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full bg-[#1F2A44] text-[#F59E0B] font-mono text-[11px] font-bold shrink-0 hover:bg-[#F59E0B] hover:text-[#1F2A44] transition-colors">PDF ↗</a>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if dept.faculty_achievements or dept.publications %}
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 sm:p-8 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="section-eyebrow">Research &amp; Scholarly Output</p>
+            <h2 class="font-display font-extrabold text-xl text-[#1F2A44] mt-0.5">Faculty Achievements &amp; Publications</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="search" id="pub-search" placeholder="Search title, author, journal..."
+                   class="px-3 py-1.5 rounded-lg border border-[#C7D7F5] text-xs bg-[#F8FAFC] text-[#1F2A44] focus:outline-none focus:border-[#F59E0B]">
+            <select id="pub-year-filter" class="hidden px-3 py-1.5 rounded-lg border border-[#C7D7F5] text-xs bg-[#F8FAFC] text-[#1F2A44] focus:outline-none focus:border-[#F59E0B]">
+              <option value="all">All Years</option>
+            </select>
+          </div>
+        </div>
+        {% if dept.faculty_achievements %}
+        <ul id="fac-ach-raw" class="list-disc pl-5 text-sm text-[#1E293B] space-y-1.5">
+          {% for fa in dept.faculty_achievements %}<li>{{ fa }}</li>{% endfor %}
+        </ul>
+        <div id="fac-pub-table-wrap" class="hidden overflow-x-auto rounded-xl border border-[#DCE6F5]">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead class="bg-[#1F2A44] text-white font-display">
+              <tr>
+                <th class="py-3 px-4 font-bold">S.No</th>
+                <th class="py-3 px-4 font-bold">Title of Paper</th>
+                <th class="py-3 px-4 font-bold">Author(s)</th>
+                <th class="py-3 px-4 font-bold">Journal / Conference</th>
+                <th class="py-3 px-4 font-bold">Year</th>
+              </tr>
+            </thead>
+            <tbody id="fac-pub-tbody" class="divide-y divide-[#E2E8F0]"></tbody>
+          </table>
+        </div>
+        {% endif %}
+        {% if dept.publications %}
+        <div id="pub-list" class="text-sm text-[#1E293B] whitespace-pre-line leading-relaxed pt-2 border-t border-[#E2E8F0]">{{ dept.publications }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- 3E. Career Roadmap & Industry Connect Banner -->
+    <div id="career-roadmap" class="scroll-mt-20 space-y-6">
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] overflow-hidden shadow-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-6 p-6 sm:p-8">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] font-mono text-[11px] font-bold uppercase">Career Pathways &amp; Industry Connect</span>
+            <h2 class="font-display font-extrabold text-2xl text-[#1F2A44] mt-3">
+              R&amp;D, VLSI &amp; Embedded, Software &amp; Core Industry
+            </h2>
+            <p class="mt-2 text-sm text-[#475569] leading-relaxed">
+              Structured four-year skill progression, global certifications, and placement readiness for {{ dept.short }} graduates.
+            </p>
+          </div>
+          <div class="lg:col-span-6 aspect-[16/9] overflow-hidden bg-[#E8F0FE]">
+            <img src="{% static 'images/departments/career-pathways.jpg' %}"
+                 alt="Engineering Career Pathways"
+                 loading="lazy"
+                 class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+
+      {% if dept.slug == 'cse-cyber-security' %}
+        {% include "core/partials/cyber_career_roadmap.html" %}
+      {% elif dept.slug == 'computer-science-and-engineering' %}
+        {% include "core/partials/cse_career_roadmap.html" %}
+      {% elif career_roadmap %}
+        {% include "core/partials/dept_career_roadmap.html" %}
+      {% endif %}
+    </div>
+
+    <!-- 3F. 3D-Tilt Faculty Cards -->
+    <div id="faculty" class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 sm:p-8 shadow-xs scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="section-eyebrow">Academic Team</p>
+          <h2 class="font-display font-extrabold text-2xl text-[#1F2A44] mt-1">
+            <span class="lang-only-en">Faculty Directory ({{ dept.faculty|length }})</span>
+            <span class="lang-only-ta font-ta-display">பேராசிரியர் பட்டியல் ({{ dept.faculty|length }})</span>
+          </h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-xs font-bold">{{ dept.faculty|length }} Members</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for f in dept.faculty %}
+        <div class="tilt-card p-4 rounded-xl border border-[#DCE6F5] bg-[#F8FAFC] hover:bg-[#FFFFFF] hover:border-[#F59E0B] hover:-translate-y-1 transition-all duration-200 flex items-start gap-3.5 shadow-2xs">
+          <span class="w-11 h-11 rounded-xl bg-[#1F2A44] text-[#F59E0B] font-display font-bold text-xs flex items-center justify-center shrink-0">{{ f.initials }}</span>
+          <div class="min-w-0">
+            <p class="font-display font-bold text-sm text-[#1F2A44] truncate">{{ f.name }}</p>
+            <p class="text-xs text-[#475569] mt-0.5">{{ f.designation }}</p>
+            <p class="text-[11px] font-mono text-[#1F2A44] mt-1.5">{{ f.qualification }} • {{ f.experience }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // 0. Structure Department Overview Automatically
+  const ovRaw = document.getElementById('overview-raw');
+  const ovOut = document.getElementById('overview-structured');
+  if (ovRaw && ovOut) {
+    const lines = ovRaw.textContent.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length) {
+      let html = '';
+      let listBuf = [];
+      const flushList = () => {
+        if (!listBuf.length) return;
+        html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3">' + listBuf.map((item, idx) => `
+          <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#E8F0FE]/70 border border-[#C7D7F5]">
+            <span class="w-6 h-6 rounded-full bg-[#1F2A44] text-[#F59E0B] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">${item.num || (idx + 1)}</span>
+            <span class="text-xs sm:text-sm font-medium text-[#1F2A44] leading-snug">${item.text}</span>
+          </div>
+        `).join('') + '</div>';
+        listBuf = [];
+      };
+
+      lines.forEach(line => {
+        const intakeMatch = line.match(/^Current\s+(?:Year\s+)?Intake\s*[:\-–]?\s*(.+)$/i);
+        if (intakeMatch) {
+          flushList();
+          html += `
+            <div class="my-4 p-4 rounded-xl bg-[#FEF3C7]/60 border-l-4 border-[#F59E0B] border border-[#FDE68A] flex flex-wrap items-center justify-between gap-3">
+              <span class="font-display font-bold text-sm text-[#1F2A44]">Current Year Intake</span>
+              <span class="px-3 py-1 rounded-full bg-[#1F2A44] text-[#F59E0B] font-mono text-xs font-bold">${intakeMatch[1]}</span>
+            </div>`;
+          return;
+        }
+        const numMatch = line.match(/^(\d+)[.)]\s+(.+)$/);
+        if (numMatch) {
+          listBuf.push({ num: numMatch[1], text: numMatch[2] });
+          return;
+        }
+        flushList();
+        if (line.endsWith('?') || /^About\s+/i.test(line)) {
+          html += `<h3 class="mt-6 mb-2 text-lg font-display font-bold text-[#1F2A44]">${line}</h3>`;
+        } else {
+          html += `<p class="text-sm sm:text-base text-[#1E293B] leading-relaxed mb-3">${line}</p>`;
+        }
+      });
+      flushList();
+      ovOut.innerHTML = html;
+    }
+  }
+
+  // 0b. Split Vision & Mission into Two Separate Side-by-Side Cards
+  const vmRaw = document.getElementById('vm-raw');
+  const vmGrid = document.getElementById('vm-grid');
+  if (vmRaw && vmGrid) {
+    const lines = vmRaw.textContent.split('\n').map(l => l.trim()).filter(Boolean);
+    const visionLines = [];
+    const missionLines = [];
+    let mode = null;
+
+    lines.forEach(line => {
+      if (/^vision\s*(&|and)?\s*mission\s*[:\-–]?$/i.test(line)) return;
+      if (/^vision\s*[:\-–]?$/i.test(line)) { mode = 'vision'; return; }
+      if (/^mission\s*[:\-–]?$/i.test(line)) { mode = 'mission'; return; }
+      const vInline = line.match(/^vision\s*[:\-–]\s*(.+)$/i);
+      if (vInline) { mode = 'vision'; visionLines.push(vInline[1]); return; }
+      const mInline = line.match(/^mission\s*[:\-–]\s*(.+)$/i);
+      if (mInline) { mode = 'mission'; missionLines.push(mInline[1]); return; }
+
+      if (mode === 'vision') visionLines.push(line);
+      else if (mode === 'mission') missionLines.push(line);
+    });
+
+    if (visionLines.length || missionLines.length) {
+      let cardsHtml = '';
+      if (visionLines.length) {
+        cardsHtml += `
+          <article class="relative overflow-hidden bg-[#1F2A44] text-white rounded-2xl border border-[#2D3B5E] border-t-4 border-t-[#F59E0B] p-8 shadow-sm">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#F59E0B] text-[#1F2A44] font-mono text-xs font-bold uppercase tracking-wider">VISION</span>
+            <div class="mt-4 space-y-3 text-lg leading-relaxed text-white/95">
+              ${visionLines.map(v => `<p>${v}</p>`).join('')}
+            </div>
+          </article>`;
+      }
+      if (missionLines.length) {
+        cardsHtml += `
+          <article class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-8 shadow-xs">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-xs font-bold uppercase tracking-wider">MISSION</span>
+            <ul class="mt-4 space-y-3">
+              ${missionLines.map((m, i) => `
+                <li class="flex items-start gap-3 p-3 rounded-xl bg-[#F8FAFC] border-l-4 border-l-[#F59E0B] border border-[#DCE6F5]">
+                  <span class="px-2 py-0.5 rounded bg-[#1F2A44] text-[#F59E0B] font-mono text-[11px] font-bold shrink-0">M${i + 1}</span>
+                  <span class="text-sm sm:text-base text-[#1E293B] leading-relaxed">${m.replace(/^(?:M\d+|\d+)[.):\-–]?\s*/i, '')}</span>
+                </li>`).join('')}
+            </ul>
+          </article>`;
+      }
+      vmGrid.innerHTML = cardsHtml;
+    }
+  }
+
+  // 1. Interactive PEOs / PSOs / POs Parser & Tabs
+  const rawEl = document.getElementById('peo-raw');
+  const gridEl = document.getElementById('peo-grid');
+  const fallbackEl = document.getElementById('peo-fallback');
+  const tabs = document.querySelectorAll('.peo-tab');
+  if (rawEl && gridEl && fallbackEl && tabs.length) {
+    const lines = rawEl.textContent.split('\n').map(l => l.trim()).filter(Boolean);
+    const items = [];
+    let currentCat = null;
+    const counts = { PEO: 0, PSO: 0, PO: 0 };
+
+    lines.forEach(line => {
+      const upper = line.toUpperCase();
+      if (upper.includes('PROGRAMME EDUCATIONAL OBJECTIVE') || upper.includes('PROGRAM EDUCATIONAL OBJECTIVE') || upper.startsWith('PEO:')) {
+        currentCat = 'PEO';
+        return;
+      }
+      if (upper.includes('PROGRAMME SPECIFIC OUTCOME') || upper.includes('PROGRAM SPECIFIC OUTCOME') || upper.startsWith('PSO:')) {
+        currentCat = 'PSO';
+        return;
+      }
+      if (upper.includes('PROGRAM OUTCOME') || upper.includes('PROGRAMME OUTCOME') || upper.startsWith('PO:')) {
+        currentCat = 'PO';
+        return;
+      }
+
+      const explicit = line.match(/^(PEO\s*\d+|PSO\s*\d+|PO\s*\d+)\s*[:\-–.]?\s*(.*)$/i);
+      let code = '';
+      let cat = currentCat || 'PO';
+      let body = line;
+
+      if (explicit) {
+        code = explicit[1].toUpperCase().replace(/\s+/g, ' ');
+        cat = code.startsWith('PEO') ? 'PEO' : (code.startsWith('PSO') ? 'PSO' : 'PO');
+        body = explicit[2] || line;
+      } else if (currentCat) {
+        counts[currentCat] += 1;
+        code = `${currentCat} ${String(counts[currentCat]).padStart(2, '0')}`;
+      } else {
+        return;
+      }
+
+      let title = '';
+      let desc = body;
+      const colonIdx = body.indexOf(':');
+      if (colonIdx > 0 && colonIdx <= 60) {
+        title = body.slice(0, colonIdx).trim();
+        desc = body.slice(colonIdx + 1).trim();
+      }
+      items.push({ code, cat, title, desc });
+    });
+
+    if (items.length >= 2) {
+      fallbackEl.classList.add('hidden');
+      const renderPeos = (filter) => {
+        const filtered = filter === 'all' ? items : items.filter(i => i.cat === filter);
+        gridEl.innerHTML = filtered.map(i => `
+          <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#DCE6F5] hover:border-[#F59E0B] transition-colors">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#1F2A44] text-[#F59E0B] font-mono text-[11px] font-bold">${i.code}</span>
+            ${i.title ? `<h3 class="mt-2 font-display font-bold text-sm text-[#1F2A44]">${i.title}</h3>` : ''}
+            <p class="${i.title ? 'mt-1' : 'mt-2'} text-sm text-[#1E293B] leading-relaxed">${i.desc}</p>
+          </div>
+        `).join('');
+      };
+      renderPeos('all');
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabs.forEach(b => {
+            b.classList.remove('bg-[#1F2A44]', 'text-[#F59E0B]');
+            b.classList.add('bg-[#E8F0FE]', 'text-[#1F2A44]');
+          });
+          btn.classList.remove('bg-[#E8F0FE]', 'text-[#1F2A44]');
+          btn.classList.add('bg-[#1F2A44]', 'text-[#F59E0B]');
+          renderPeos(btn.dataset.peoFilter);
+        });
+      });
+    }
+  }
+
+  // 2. Faculty Achievements & Publications Table Parser
+  const facRaw = document.getElementById('fac-ach-raw');
+  const tableWrap = document.getElementById('fac-pub-table-wrap');
+  const tbody = document.getElementById('fac-pub-tbody');
+  const pubSearch = document.getElementById('pub-search');
+  const yearFilter = document.getElementById('pub-year-filter');
+  let parsedRows = [];
+
+  if (facRaw && tableWrap && tbody) {
+    const rawItems = Array.from(facRaw.querySelectorAll('li')).map(li => li.textContent.trim()).filter(Boolean);
+    const startIdx = rawItems.findIndex(t => /^1\.?$/.test(t));
+    if (startIdx !== -1) {
+      const entries = rawItems.slice(startIdx);
+      let current = null;
+      entries.forEach(val => {
+        if (/^\d+\.?$/.test(val)) {
+          if (current) parsedRows.push(current);
+          current = { sno: val.replace('.', ''), fields: [] };
+        } else if (current) {
+          current.fields.push(val);
+        }
+      });
+      if (current) parsedRows.push(current);
+    }
+
+    if (parsedRows.length >= 2) {
+      facRaw.classList.add('hidden');
+      tableWrap.classList.remove('hidden');
+
+      const years = new Set();
+      const normalized = parsedRows.map(r => {
+        const f = r.fields;
+        const title = f[0] || '';
+        const author = f[1] || '';
+        const last = f[f.length - 1] || '';
+        const hasYear = /^(19|20)\d{2}/.test(last);
+        const year = hasYear ? last : '';
+        if (year) years.add(year);
+        const journal = f.slice(2, hasYear ? -1 : f.length).join(' • ');
+        return { sno: r.sno, title, author, journal, year };
+      });
+
+      if (yearFilter && years.size > 0) {
+        yearFilter.classList.remove('hidden');
+        Array.from(years).sort().reverse().forEach(y => {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = y;
+          yearFilter.appendChild(opt);
+        });
+      }
+
+      const renderTable = () => {
+        const q = (pubSearch ? pubSearch.value : '').trim().toLowerCase();
+        const y = yearFilter ? yearFilter.value : 'all';
+        const filtered = normalized.filter(row => {
+          const matchY = y === 'all' || row.year === y;
+          const matchQ = !q || `${row.title} ${row.author} ${row.journal} ${row.year}`.toLowerCase().includes(q);
+          return matchY && matchQ;
+        });
+        tbody.innerHTML = filtered.length ? filtered.map(row => `
+          <tr class="even:bg-slate-50 hover:bg-[#E8F0FE]/50 transition-colors">
+            <td class="py-3 px-4 font-mono text-xs text-[#475569]"><span class="px-2 py-0.5 rounded bg-[#E8F0FE] text-[#1F2A44] font-bold">${row.sno}</span></td>
+            <td class="py-3 px-4 font-semibold text-[#1F2A44]">${row.title}</td>
+            <td class="py-3 px-4 text-[#1E293B]">${row.author}</td>
+            <td class="py-3 px-4 text-[#475569]">${row.journal}</td>
+            <td class="py-3 px-4">${row.year ? `<span class="px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-xs font-bold">${row.year}</span>` : ''}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="5" class="py-6 text-center text-[#64748B]">No matching publications found.</td></tr>';
+      };
+
+      renderTable();
+      if (pubSearch) pubSearch.addEventListener('input', renderTable);
+      if (yearFilter) yearFilter.addEventListener('change', renderTable);
+    }
+  }
+
+  // Fallback Live Publications Search for plain-text dept.publications
+  const pubList = document.getElementById('pub-list');
+  if (pubSearch && pubList && parsedRows.length < 2) {
+    const pubLines = pubList.textContent.split('\n');
+    pubSearch.addEventListener('input', () => {
+      const q = pubSearch.value.trim().toLowerCase();
+      if (!q) {
+        pubList.textContent = pubLines.join('\n');
+        return;
+      }
+      const matched = pubLines.filter(l => l.toLowerCase().includes(q));
+      pubList.textContent = matched.length ? matched.join('\n') : 'No matching publications found.';
+    });
+  }
+});
+</script>
+{% endblock %}

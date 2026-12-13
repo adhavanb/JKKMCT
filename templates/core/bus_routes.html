@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Bus Routes — JKKMCT{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Transport" section_ta="போக்குவரத்து" page_en="Bus Routes" page_ta="பேருந்து வழித்தடங்கள்" title_en="College Bus Routes & Transport" title_ta="கல்லூரிப் பேருந்து வழித்தடங்கள்" subtitle_en="Serving Erode, Gobichettipalayam, Sathyamangalam, Somanur & Tiruppur corridors" subtitle_ta="ஈரோடு, கோபிச்செட்டிபாளையம், சத்தியமங்கலம், சோமனூர் மற்றும் திருப்பூர் வழித்தடங்கள்" %}
+
+<section class="py-12">
+  <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 lg:pl-16 space-y-8">
+    <figure class="aspect-[21/7] rounded-[2px] overflow-hidden border border-[var(--rule-light)]">
+      <img src="{% static 'img/fac-evehicle.webp' %}" alt="JKKMCT Campus Transport" loading="lazy" class="w-full h-full object-cover">
+    </figure>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {% for br in bus_routes %}
+    <article class="bg-white border border-[var(--rule-light)] rounded-[2px] p-6">
+      <span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-[var(--gold-light)] font-mono text-xs font-bold">Route {{ forloop.counter }}</span>
+      <h2 class="mt-3 font-display font-bold text-xl text-navy-900">{{ br.route }}</h2>
+      <p class="mt-2 text-sm text-ink whitespace-pre-line">{{ br.details|default:"Route stops updated via college transport office." }}</p>
+    </article>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

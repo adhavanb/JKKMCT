@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_meta.title }}{% endblock %}
+{% block meta_description %}{{ page_meta.desc }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Support Corner" section_ta="உதவிப் பிரிவு" page_en=page_meta.h1 page_ta="உதவிப் பிரிவு" title_en=page_meta.h1 title_ta="மாணவர் உதவி, தர உறுதி மற்றும் சமூகம்" subtitle_en=page_meta.subtitle subtitle_ta="சட்டப்பூர்வ பிரிவுகள், NAAC, IQAC, முன்னாள் மாணவர்கள் & குறைதீர்ப்பு" %}
+
+<div class="bg-mist border-b border-[var(--rule-light)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap gap-2 text-xs font-semibold">
+    <a href="{% url 'core:support_grievance' %}" class="px-3 py-1 rounded-full {% if section == 'grievance' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Online Grievance</a>
+    <a href="{% url 'core:support_antiragging' %}" class="px-3 py-1 rounded-full {% if section == 'anti-ragging' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Anti-Ragging</a>
+    <a href="{% url 'core:support_scst' %}" class="px-3 py-1 rounded-full {% if section == 'sc-st-cell' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">SC/ST Cell</a>
+    <a href="{% url 'core:support_icc' %}" class="px-3 py-1 rounded-full {% if section == 'icc' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Internal Complaints (POSH)</a>
+    <a href="{% url 'core:support_counsellor' %}" class="px-3 py-1 rounded-full {% if section == 'counsellor' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Students Counsellor</a>
+    <a href="{% url 'core:support_welfare' %}" class="px-3 py-1 rounded-full {% if section == 'welfare-club' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Student Welfare Clubs</a>
+    <a href="{% url 'core:support_helpdesk' %}" class="px-3 py-1 rounded-full {% if section == 'helpdesk' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">HelpDesk</a>
+    <a href="{% url 'core:support_naac' %}" class="px-3 py-1 rounded-full {% if section == 'naac' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">NAAC</a>
+    <a href="{% url 'core:support_iqac' %}" class="px-3 py-1 rounded-full {% if section == 'iqac' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">IQAC</a>
+    <a href="{% url 'core:support_alumni' %}" class="px-3 py-1 rounded-full {% if section == 'alumni' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Alumni Registration</a>
+    <a href="{% url 'core:support_idealab' %}" class="px-3 py-1 rounded-full {% if section == 'idea-lab' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">AICTE IDEA Lab</a>
+    <a href="{% url 'core:support_feedback' %}" class="px-3 py-1 rounded-full {% if section == 'feedback' %}bg-navy-900 text-[var(--gold-light)]{% else %}bg-white text-navy-900{% endif %}">Feedback Reports</a>
+  </div>
+</div>
+
+<section class="relative overflow-hidden py-12">
+  <img src="{% static 'img/web-bg/bg-lavender-waves.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+    {% if section == 'grievance' %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 pro-card p-6 sm:p-8">
+        <p class="section-eyebrow">Student Redressal</p>
+        <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Grievance Redressal Committee</h2>
+        <div class="section-rule"></div>
+        <div class="structured-text mt-4 text-sm text-ink leading-relaxed">{{ about_pages.grievance_redressal.text }}</div>
+      </div>
+      <form method="post" class="lg:col-span-5 pro-card p-6 space-y-4">
+        {% csrf_token %}
+        <h3 class="font-display font-bold text-lg text-navy-900">Submit Grievance Ticket</h3>
+        {% if submitted %}
+        <p class="p-3 bg-mist border-l-4 border-gold rounded text-xs font-semibold text-navy-900">Grievance recorded for committee review. Urgent contact: 04285-260754.</p>
+        {% endif %}
+        <div>
+          <label for="grv-name" class="block text-xs font-semibold mb-1">Full Name / Register No. *</label>
+          <input id="grv-name" name="name" type="text" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+        </div>
+        <div>
+          <label for="grv-email" class="block text-xs font-semibold mb-1">Email / Mobile *</label>
+          <input id="grv-email" name="contact" type="text" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+        </div>
+        <div>
+          <label for="grv-msg" class="block text-xs font-semibold mb-1">Grievance Details *</label>
+          <textarea id="grv-msg" name="details" rows="4" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm"></textarea>
+        </div>
+        <button type="submit" class="btn-gold w-full justify-center">Submit Grievance</button>
+      </form>
+    </div>
+
+    {% elif section == 'anti-ragging' %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-[var(--gold-light)] font-mono text-xs font-bold">UGC Regulation 2009</span>
+      <h2 class="font-display font-bold text-2xl text-navy-900">Anti-Ragging Committee &amp; Squad</h2>
+      <div class="section-rule"></div>
+      <p class="text-sm text-ink">JKKMCT enforces a strict zero-tolerance policy against ragging under UGC Regulation 2009. National Anti-Ragging Helpline (24x7 Toll Free): <strong>1800-180-5522</strong> • Office: <strong>04285-260754</strong>.</p>
+      <div class="structured-text text-sm text-slate-muted border-t border-[var(--rule-light)] pt-4">{{ about_pages.anti_ragging_squad.text }}</div>
+      <p class="text-xs font-mono text-navy-900">2026–27 Updated Squad Member Roster: [To be confirmed by college]</p>
+    </div>
+
+    {% elif section == 'naac' %}
+    <div class="space-y-6">
+      <div class="pro-card p-6 sm:p-8">
+        <p class="section-eyebrow">Cycle 1 • Accredited 26 April 2022</p>
+        <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">NAAC Accreditation (Grade ‘A’ — 3.09 CGPA)</h2>
+        <div class="section-rule mb-4"></div>
+        <div class="text-sm sm:text-base text-ink whitespace-pre-line leading-relaxed">{{ about_pages.naac_overview.text }}</div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="{{ naac_links.certificate }}" target="_blank" rel="noopener" class="btn-gold text-xs py-2 px-4">NAAC Certificate (PDF) ↗</a>
+          <a href="{{ naac_links.ssr }}" target="_blank" rel="noopener" class="btn-outline-navy text-xs py-2 px-4">Self-Study Report SSR (PDF) ↗</a>
+          <a href="{{ naac_links.distinctiveness }}" target="_blank" rel="noopener" class="btn-outline-navy text-xs py-2 px-4">Institutional Distinctiveness (PDF) ↗</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% if naac_criteria %}
+        <div class="pro-card p-6 sm:p-8">
+          <h3 class="font-display font-bold text-xl text-navy-900 mb-4">NAAC Criteria 1–7 Overview</h3>
+          <div class="divide-y divide-[var(--rule-light)]">
+            {% for cr in naac_criteria %}
+            <div class="py-3 text-sm">
+              <span class="px-2 py-0.5 rounded-full bg-navy-900 text-[var(--gold-light)] font-mono text-xs font-bold">{{ cr.code }}</span>
+              <p class="mt-1.5 text-ink">{{ cr.details }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="pro-card p-6 sm:p-8 space-y-4">
+          <h3 class="font-display font-bold text-xl text-navy-900">Criteria Documentation PDFs &amp; Code of Conduct</h3>
+          <ul class="divide-y divide-[var(--rule-light)] text-sm">
+            {% for cr in naac_links.criteria_docs %}
+            <li class="py-2.5 flex items-center justify-between gap-2">
+              <span class="font-medium text-ink">{{ cr.title }}</span>
+              <a href="{{ cr.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="text-xs text-slate-muted border-t border-[var(--rule-light)] pt-3">Code of Conduct handbook &amp; criterion weight distribution: governed by UGC/NAAC Institutional Manual. <a href="{% url 'core:documents' %}" class="underline text-navy-900 font-semibold">Open Document Centre →</a></p>
+        </div>
+      </div>
+    </div>
+
+    {% elif section == 'iqac' %}
+    <div class="space-y-6">
+      <div class="pro-card p-6 sm:p-8">
+        <p class="section-eyebrow">Quality Assurance</p>
+        <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Internal Quality Assurance Cell (IQAC)</h2>
+        <div class="section-rule mb-4"></div>
+        <div class="text-sm sm:text-base text-ink whitespace-pre-line leading-relaxed">{{ about_pages.iqac_overview.text }}</div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+        <div class="pro-card p-6 space-y-3">
+          <h3 class="font-display font-bold text-lg text-navy-900">AQAR &amp; Annual Reports (Downloadable PDFs)</h3>
+          <ul class="divide-y divide-[var(--rule-light)]">
+            {% for d in iqac_links.aqar %}
+            <li class="py-2.5 flex items-center justify-between gap-2"><span>{{ d.title }}</span><a href="{{ d.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a></li>
+            {% endfor %}
+            {% for d in iqac_links.annual_report %}
+            <li class="py-2.5 flex items-center justify-between gap-2"><span>{{ d.title }}</span><a href="{{ d.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a></li>
+            {% endfor %}
+            {% for d in iqac_links.best_practices %}
+            <li class="py-2.5 flex items-center justify-between gap-2"><span>{{ d.title }}</span><a href="{{ d.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a></li>
+            {% endfor %}
+          </ul>
+          <p class="text-xs text-slate-muted pt-1">Note: AQAR reports for 2023–24 onwards are pending publication from IQAC.</p>
+        </div>
+        <div class="pro-card p-6 space-y-3">
+          <h3 class="font-display font-bold text-lg text-navy-900">IQAC Composition, Strategic Plan &amp; Calendar</h3>
+          <ul class="divide-y divide-[var(--rule-light)]">
+            {% for d in iqac_links.composition %}
+            <li class="py-2.5 flex items-center justify-between gap-2"><span>{{ d.title }}</span><a href="{{ d.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a></li>
+            {% endfor %}
+            {% for d in iqac_links.strategic_plan %}
+            <li class="py-2.5 flex items-center justify-between gap-2"><span>{{ d.title }}</span><a href="{{ d.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a></li>
+            {% endfor %}
+            {% for d in iqac_links.academic_calendar %}
+            <li class="py-2.5 flex items-center justify-between gap-2"><span>{{ d.title }}</span><a href="{{ d.pdf }}" target="_blank" rel="noopener" class="gold-rule-link text-xs shrink-0">PDF ↗</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {% elif section == 'alumni' %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7">
+        <div class="pro-card p-6 sm:p-8">
+          <p class="section-eyebrow">Alumni Community</p>
+          <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">JKKMCT Alumni Association</h2>
+          <div class="section-rule mb-4"></div>
+          <div class="structured-text text-sm sm:text-base text-ink leading-relaxed">{{ about_pages.alumni_association.text }}</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-6">
+        <form method="post" class="pro-card p-6 sm:p-8 space-y-4">
+        {% csrf_token %}
+        <div>
+          <p class="section-eyebrow">Connect with Alma Mater</p>
+          <h2 class="font-display font-bold text-2xl text-navy-900 mt-1">Alumni Registration Form</h2>
+          <div class="section-rule"></div>
+        </div>
+        {% if submitted %}
+        <p class="p-3 bg-mist border-l-4 border-gold rounded text-xs font-semibold text-navy-900">Alumni registration received! Thank you for reconnecting with JKKMCT.</p>
+        {% endif %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="alu-name" class="block text-xs font-semibold mb-1">Full Name *</label>
+            <input id="alu-name" name="name" type="text" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+          </div>
+          <div>
+            <label for="alu-batch" class="block text-xs font-semibold mb-1">Graduation Year *</label>
+            <input id="alu-batch" name="batch" type="number" min="2012" max="2026" required placeholder="e.g. 2022" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+          </div>
+          <div>
+            <label for="alu-dept" class="block text-xs font-semibold mb-1">Department / Degree *</label>
+            <input id="alu-dept" name="department" type="text" required placeholder="e.g. B.E. CSE" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+          </div>
+          <div>
+            <label for="alu-company" class="block text-xs font-semibold mb-1">Current Company / Role</label>
+            <input id="alu-company" name="organization" type="text" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+          </div>
+          <div>
+            <label for="alu-email" class="block text-xs font-semibold mb-1">Email *</label>
+            <input id="alu-email" name="email" type="email" required class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+          </div>
+          <div>
+            <label for="alu-phone" class="block text-xs font-semibold mb-1">Mobile *</label>
+            <input id="alu-phone" name="phone" type="tel" required pattern="[0-9]{10}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm">
+          </div>
+        </div>
+        <div>
+          <label for="alu-msg" class="block text-xs font-semibold mb-1">Message / Mentoring Interest</label>
+          <textarea id="alu-msg" name="message" rows="3" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-white text-sm"></textarea>
+        </div>
+        <button type="submit" class="btn-gold">Register Alumni Profile</button>
+        </form>
+        {% if testimonials %}
+        <div class="pro-card p-6 space-y-4">
+          <h3 class="font-display font-bold text-lg text-navy-900">Featured Alumni Voices</h3>
+          {% for t in testimonials %}
+          <blockquote class="p-4 rounded-xl bg-mist text-xs leading-relaxed border border-[#DCE6F5]">
+            <p class="text-ink">“{{ t.quote }}”</p>
+            <footer class="mt-2 font-bold text-navy-900">— {{ t.name }}</footer>
+          </blockquote>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% elif section == 'idea-lab' %}
+    <div class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 pro-card p-6 sm:p-8 space-y-4">
+          <p class="section-eyebrow">Innovation &amp; Prototyping</p>
+          <h2 class="font-display font-bold text-2xl text-navy-900">AICTE – IDEA Lab (JKKMCT)</h2>
+          <div class="section-rule"></div>
+          <p class="text-sm text-ink leading-relaxed">
+            The AICTE IDEA (Idea Development, Evaluation &amp; Application) Lab at J.K.K. Munirajah College of Technology provides multidisciplinary prototyping tools, 3D printing, IoT/embedded electronics, CNC machining, and mentorship for faculty and students.
+          </p>
+          <a href="https://jkkmct.edu.in/AICTE_IDEA_LAB_Equpment_List.pdf" target="_blank" rel="noopener" class="btn-gold text-xs py-2.5 px-4">
+            Download AICTE IDEA Lab Tender &amp; Equipment List (PDF) ↗
+          </a>
+        </div>
+        <div class="lg:col-span-5">
+          <figure class="aspect-[3/2] rounded-2xl overflow-hidden border border-[var(--border)]">
+            <img src="{% static 'img/idea-lab-main.webp' %}" alt="JKKMCT AICTE IDEA Lab" class="w-full h-full object-cover">
+          </figure>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="pro-card p-6 space-y-3">
+          <h3 class="font-display font-bold text-lg text-navy-900">Leadership</h3>
+          <ul class="space-y-2 text-sm text-ink">
+            <li><strong>Chief Mentor:</strong> Dr. K. Sridharan (Principal)</li>
+            <li><strong>Faculty Coordinator:</strong> Dr. N. Sankar (HoD / Mech)</li>
+            <li><strong>Co-Coordinator:</strong> Ms. V. Sathiyapriya (AP / Civil)</li>
+          </ul>
+        </div>
+        <div class="pro-card p-6 space-y-3">
+          <h3 class="font-display font-bold text-lg text-navy-900">Tech Gurus (6)</h3>
+          <ul class="space-y-1.5 text-sm text-ink">
+            <li>1. Mr. E. Deeparaj (AP / Mech)</li>
+            <li>2. Mr. S. Karthikeyan (AP / Mech)</li>
+            <li>3. Mrs. R. Kokila (AP / ECE)</li>
+            <li>4. Mrs. M. Kavitha (HoD / S&amp;H)</li>
+            <li>5. Mrs. N. Mekala (AP / EEE)</li>
+            <li>6. Ms. M. Mohanambika (AP / EEE)</li>
+          </ul>
+        </div>
+        <div class="pro-card p-6 space-y-3">
+          <h3 class="font-display font-bold text-lg text-navy-900">Student Ambassadors (3)</h3>
+          <ul class="space-y-1.5 text-sm text-ink">
+            <li>1. M. Hemachandran (III Year / Mech)</li>
+            <li>2. K. Jayakumar (III Year / ECE)</li>
+            <li>3. G.K. Thilakar (III Year / EEE)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {% elif section == 'welfare-club' %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <p class="section-eyebrow">Campus Community</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900">Student Welfare Clubs &amp; Faculty Fellowship</h2>
+      <div class="section-rule"></div>
+      <p class="text-sm text-ink leading-relaxed">Includes National Service Scheme (NSS), Youth Red Cross (YRC), Red Ribbon Club (RRC), Eco Club, Women Empowerment Cell, and Faculty Welfare initiatives across all departments. <a href="{% url 'core:life_at_jkkmct' %}" class="gold-rule-link text-xs">Explore Campus Life →</a></p>
+    </div>
+
+    {% elif section == 'counsellor' %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <p class="section-eyebrow">Student Wellbeing</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900">Students Counsellor</h2>
+      <div class="section-rule"></div>
+      <p class="text-sm text-ink leading-relaxed">Confidential academic mentoring, stress management, and personal guidance for undergraduate and postgraduate students. Office contact: 04285-260754.</p>
+    </div>
+
+    {% elif section == 'helpdesk' %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <p class="section-eyebrow">Quick Directory</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900">Student &amp; Parent HelpDesk</h2>
+      <div class="section-rule"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-mist"><p class="font-bold text-navy-900">College Office</p><p class="mt-1">{{ cms_settings.office_phone|default:"04285-260754 / 55" }} • {{ cms_settings.general_email|default:"principal@jkkmct.edu.in" }}</p></div>
+        <div class="p-4 rounded-xl bg-mist"><p class="font-bold text-navy-900">Admission Desk</p><p class="mt-1">{{ cms_settings.admission_landline|default:"04285-260755" }} • WhatsApp / Mobile: {{ cms_settings.admission_helpline|default:"7010262520" }}</p></div>
+        <div class="p-4 rounded-xl bg-mist"><p class="font-bold text-navy-900">Controller of Examinations</p><p class="mt-1">{{ cms_settings.coe_name|default:"Dr. S. B. Manoojkumaar" }} • {{ cms_settings.coe_phone|default:"9944221667" }} • {{ cms_settings.coe_email|default:"coe@jkkmct.edu.in" }}</p></div>
+        <div class="p-4 rounded-xl bg-mist"><p class="font-bold text-navy-900">Training &amp; Placement Cell</p><p class="mt-1">{{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }} • {{ cms_settings.placement_officer_phone|default:"9566951629" }} • {{ cms_settings.placement_email|default:"placementcell@jkkmct.edu.in" }}</p></div>
+      </div>
+    </div>
+
+    {% elif section == 'icc' %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <p class="section-eyebrow">POSH &amp; Campus Safety</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900">Internal Complaints Committee (ICC) &amp; Women's Empowerment Cell</h2>
+      <div class="section-rule"></div>
+      <p class="text-sm text-ink leading-relaxed">Dedicated statutory committee upholding workplace and campus safety, dignity, and equal opportunity across all departments in accordance with AICTE and UGC POSH guidelines. Office: 04285-260754.</p>
+    </div>
+
+    {% elif section == 'feedback' %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <p class="section-eyebrow">Curriculum &amp; Quality Feedback</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900">Feedback Forms &amp; Action Taken Reports</h2>
+      <div class="section-rule"></div>
+      <p class="text-sm text-slate-muted">Structured feedback from students, parents, faculty, alumni, and employers informs syllabus revision under Autonomous regulation. Official disclosures are available in the Document Centre.</p>
+      <a href="{% url 'core:documents' %}" class="btn-outline-navy mt-2 text-xs">Open Document Centre →</a>
+    </div>
+
+    {% else %}
+    <div class="pro-card p-6 sm:p-8 space-y-4">
+      <p class="section-eyebrow">Equal Opportunity</p>
+      <h2 class="font-display font-bold text-2xl text-navy-900">SC / ST Welfare Cell</h2>
+      <div class="section-rule"></div>
+      <p class="text-sm text-ink leading-relaxed">Dedicated statutory cell supporting Post-Matric scholarship coordination, mentorship, and equal-opportunity welfare for SC/ST students. Contact office: 04285-260754.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Home Slider & Posters — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <!-- Global Intro Video & Poster Dialog Behaviour -->
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">Intro Preloader &amp; Popup Poster Behaviour</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_behaviour">
+      <label class="flex items-center gap-2.5 p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC]">
+        <input type="checkbox" name="intro_enabled" {% if site_settings.intro_enabled %}checked{% endif %}>
+        <span><strong>Intro Video Preloader</strong> (plays before popup on refresh)</span>
+      </label>
+      <label class="flex items-center gap-2.5 p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC]">
+        <input type="checkbox" name="poster_enabled" {% if site_settings.poster_enabled %}checked{% endif %}>
+        <span><strong>Popup Poster Dialog Enabled</strong></span>
+      </label>
+      <label class="flex items-center gap-2.5 p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC]">
+        <input type="checkbox" name="poster_once_per_session" {% if site_settings.poster_once_per_session %}checked{% endif %}>
+        <span>Show Poster Once Per Browser Session Only</span>
+      </label>
+      {% if can_edit_content %}
+      <div class="md:col-span-3">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold text-xs cursor-pointer">Save Behaviour Settings</button>
+      </div>
+      {% endif %}
+    </form>
+  </section>
+
+  <!-- Add / Edit Poster or Hero Slide -->
+  {% if can_edit_content %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-1">Add Poster Dialog / Hero Slide / Ticker Item</h2>
+    <p class="text-xs text-[#5A6472] mb-4">Rule: Poster Dialog slides MUST use an approved JKKMCT Media Library asset (other college posters are automatically blocked).</p>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_slide">
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Slide Type</label>
+        <select name="slide_type" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          {% for val, lbl in slide_types %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Title (English)</label>
+        <input type="text" name="title_en" required placeholder="Sports Day 2026 — Chief Guest Highlights" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Title (Tamil)</label>
+        <input type="text" name="title_ta" placeholder="விளையாட்டு தினம் 2026" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Target Link URL</label>
+        <input type="text" name="link_url" value="/events/" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Display Order &amp; Status</label>
+        <div class="flex items-center gap-3">
+          <input type="number" name="order" value="1" min="1" class="w-24 px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" name="is_active" checked> Active</label>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-[#1B2A4A] mb-1">Media Library Image</label>
+        <div class="flex items-center gap-2">
+          <select id="new_slide_img_id" name="image_id" class="flex-1 px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            <option value="">-- Select Media Asset --</option>
+            {% for m in media_options %}<option value="{{ m.id }}">{{ m.title }} ({{ m.folder }})</option>{% endfor %}
+          </select>
+          <button type="button" data-media-pick-target="new_slide_img_id" class="px-3 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold shrink-0">Browse</button>
+        </div>
+      </div>
+      <div class="md:col-span-2 lg:col-span-3">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Add / Publish Slide</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  <!-- Poster Dialog Slides Table -->
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Homepage Popup Posters &amp; Hero / Ticker Slides</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+            <th class="py-2 pr-3">Preview</th>
+            <th class="py-2 pr-3">Type</th>
+            <th class="py-2 pr-3">Title &amp; Link</th>
+            <th class="py-2 pr-3">Order</th>
+            <th class="py-2 pr-3">Status</th>
+            <th class="py-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for sl in poster_slides %}
+          <tr>
+            <td class="py-3 pr-3">{% if sl.image %}<img src="{{ sl.image.url }}" alt="{{ sl.image.alt_text }}" class="w-16 h-12 object-cover rounded border">{% endif %}</td>
+            <td class="py-3 pr-3 font-semibold text-[#1B2A4A]">Popup Poster</td>
+            <td class="py-3 pr-3"><p class="font-bold text-[#1B2A4A]">{{ sl.title_en }}</p><p class="text-[#5A6472]">{{ sl.link_url }}</p></td>
+            <td class="py-3 pr-3">{{ sl.order }}</td>
+            <td class="py-3 pr-3">{% if sl.is_active %}<span class="px-2 py-0.5 rounded bg-green-100 text-green-800 font-bold">Active</span>{% else %}<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700">Hidden</span>{% endif %}</td>
+            <td class="py-3">
+              {% if can_edit_content %}
+              <form method="post" onsubmit="return confirm('Delete this slide?');" class="inline">
+                {% csrf_token %}<input type="hidden" name="action" value="delete_slide"><input type="hidden" name="slide_id" value="{{ sl.id }}">
+                <button type="submit" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Delete</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% for sl in hero_slides %}
+          <tr>
+            <td class="py-3 pr-3">{% if sl.image %}<img src="{{ sl.image.url }}" alt="{{ sl.image.alt_text }}" class="w-16 h-12 object-cover rounded border">{% endif %}</td>
+            <td class="py-3 pr-3 font-semibold text-[#1B2A4A]">Hero Carousel</td>
+            <td class="py-3 pr-3"><p class="font-bold text-[#1B2A4A]">{{ sl.title_en }}</p><p class="text-[#5A6472]">{{ sl.link_url }}</p></td>
+            <td class="py-3 pr-3">{{ sl.order }}</td>
+            <td class="py-3 pr-3">{% if sl.is_active %}<span class="px-2 py-0.5 rounded bg-green-100 text-green-800 font-bold">Active</span>{% else %}<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700">Hidden</span>{% endif %}</td>
+            <td class="py-3">
+              {% if can_edit_content %}
+              <form method="post" onsubmit="return confirm('Delete this hero slide?');" class="inline">
+                {% csrf_token %}<input type="hidden" name="action" value="delete_slide"><input type="hidden" name="slide_id" value="{{ sl.id }}">
+                <button type="submit" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Delete</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          {% for sl in ticker_slides %}
+          <tr>
+            <td class="py-3 pr-3">—</td>
+            <td class="py-3 pr-3 font-semibold text-[#1B2A4A]">Ticker</td>
+            <td class="py-3 pr-3"><p class="font-bold text-[#1B2A4A]">{{ sl.title_en }}</p><p class="text-[#5A6472]">{{ sl.link_url }}</p></td>
+            <td class="py-3 pr-3">{{ sl.order }}</td>
+            <td class="py-3 pr-3">{% if sl.is_active %}<span class="px-2 py-0.5 rounded bg-green-100 text-green-800 font-bold">Active</span>{% else %}Hidden{% endif %}</td>
+            <td class="py-3">
+              {% if can_edit_content %}
+              <form method="post" onsubmit="return confirm('Delete this ticker item?');" class="inline">
+                {% csrf_token %}<input type="hidden" name="action" value="delete_slide"><input type="hidden" name="slide_id" value="{{ sl.id }}">
+                <button type="submit" class="px-2.5 py-1 rounded border border-red-300 text-red-700 font-bold">Delete</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

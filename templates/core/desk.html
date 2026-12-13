@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static rich_text %}
+{% block title %}{{ desk.title_en }} — JKKMCT{% endblock %}
+{% block content %}
+{% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}
+{% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en=desk.title_en page_ta=desk.title_ta title_en=desk.title_en title_ta=desk.title_ta subtitle_en=desk.person subtitle_ta=desk.person hide_building=True %}
+{% else %}
+{% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en=desk.title_en page_ta=desk.title_ta title_en=desk.title_en title_ta=desk.title_ta subtitle_en=desk.person subtitle_ta=desk.person %}
+{% endif %}
+
+<section class="about-page relative overflow-hidden {% if 'founder' in desk.title_en|lower %}bg-[#E6E8EB]{% elif 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}bg-white{% endif %} py-14 sm:py-20">
+  {% if 'founder' in desk.title_en|lower %}
+  <img src="{% static 'img/founder-desk-j.jpg' %}" alt="" aria-hidden="true"
+    class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
+  {% elif 'chairman' in desk.title_en|lower %}
+  <img src="{% static 'img/chairman-desk-k.jpg' %}" alt="" aria-hidden="true"
+    class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
+  {% elif 'secretary' in desk.title_en|lower %}
+  <img src="{% static 'img/secretary-desk-k.jpg' %}" alt="" aria-hidden="true"
+    class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
+  {% endif %}
+  <div class="about-shell relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <aside class="desk-sticky {% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}lg:col-span-5{% else %}lg:col-span-4{% endif %} space-y-5">
+        {% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}
+        <div class="lg:hidden overflow-hidden rounded-xl mb-4">
+          <img src="{% if 'founder' in desk.title_en|lower %}{% static 'img/founder-desk-j.jpg' %}{% elif 'chairman' in desk.title_en|lower %}{% static 'img/chairman-desk-k.jpg' %}{% else %}{% static 'img/secretary-desk-k.jpg' %}{% endif %}" alt="{{ desk.person }} — JKKMCT" class="w-full h-auto object-cover object-top">
+        </div>
+        <div class="hidden lg:block lg:h-[360px]" aria-hidden="true"></div>
+        {% else %}
+        <div class="text-center">
+          <div class="inline-block relative">
+            <figure class="aspect-[4/5] w-64 sm:w-72 mx-auto rounded-2xl overflow-hidden shadow-md border-b-4 border-b-[#D97706]">
+              <img src="{% static desk.banner_img %}" alt="{{ desk.person }} — JKKMCT" class="h-full w-full object-cover object-top">
+            </figure>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="text-center py-5 px-6 rounded-2xl bg-white/95 border border-[#C7D7F5] border-t-4 border-t-[#F59E0B] shadow-sm">
+          <h2 class="font-display text-2xl font-bold tracking-tight text-[#1E40AF]">{{ desk.person }}</h2>
+          <p class="mt-1 text-sm font-semibold text-[#D97706]">
+            <span class="lang-only-en">{{ desk.role_en }}</span>
+            <span class="lang-only-ta font-ta-body">{{ desk.role_ta }}</span>
+          </p>
+          {% if desk.highlights %}
+          <ul class="mt-3 space-y-1.5 text-xs font-medium text-[#B45309]">
+            {% for h in desk.highlights %}
+            <li>{{ h }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <div class="rounded-[24px] border border-[var(--rule-light)] bg-white p-4 shadow-[var(--shadow-card)]">
+          <p class="px-2 pb-2 font-display text-sm font-extrabold text-navy-900">
+            <span class="lang-only-en">Leadership Desks</span>
+            <span class="lang-only-ta font-ta-display">தலைமை உரைகள்</span>
+          </p>
+          <div class="space-y-2">
+            <a href="{% url 'core:founder_desk' %}" {% if desk_key == 'founder' %}aria-current="page"{% endif %} class="block rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors {% if desk_key == 'founder' %}border-navy-900 bg-navy-900 text-white{% else %}border-[var(--rule-light)] bg-[#F8FAFF] text-navy-900 hover:border-gold{% endif %}">
+              <span class="lang-only-en">Founder Desk — Dr. J.K.K. Munirajah</span>
+              <span class="lang-only-ta font-ta-body">நிறுவனர் உரை</span>
+            </a>
+            <a href="{% url 'core:chairman_desk' %}" {% if desk_key == 'chairman' %}aria-current="page"{% endif %} class="block rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors {% if desk_key == 'chairman' %}border-navy-900 bg-navy-900 text-white{% else %}border-[var(--rule-light)] bg-[#F8FAFF] text-navy-900 hover:border-gold{% endif %}">
+              <span class="lang-only-en">Chairman Desk — Mrs. Vasanthakumari Munirajah</span>
+              <span class="lang-only-ta font-ta-body">தலைவர் உரை</span>
+            </a>
+            <a href="{% url 'core:secretary_desk' %}" {% if desk_key == 'secretary' %}aria-current="page"{% endif %} class="block rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors {% if desk_key == 'secretary' %}border-navy-900 bg-navy-900 text-white{% else %}border-[var(--rule-light)] bg-[#F8FAFF] text-navy-900 hover:border-gold{% endif %}">
+              <span class="lang-only-en">Secretary Desk — Mrs. M. Kasthuripriya</span>
+              <span class="lang-only-ta font-ta-body">செயலாளர் உரை</span>
+            </a>
+            <a href="{% url 'core:director_research_desk' %}" {% if desk_key == 'director_research' %}aria-current="page"{% endif %} class="block rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors {% if desk_key == 'director_research' %}border-navy-900 bg-navy-900 text-white{% else %}border-[var(--rule-light)] bg-[#F8FAFF] text-navy-900 hover:border-gold{% endif %}">
+              <span class="lang-only-en">Director Research — Dr. S. Krupakaramurali</span>
+              <span class="lang-only-ta font-ta-body">ஆராய்ச்சி இயக்குநர் உரை</span>
+            </a>
+            <a href="{% url 'core:principal_desk' %}" {% if desk_key == 'principal' %}aria-current="page"{% endif %} class="block rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors {% if desk_key == 'principal' %}border-navy-900 bg-navy-900 text-white{% else %}border-[var(--rule-light)] bg-[#F8FAFF] text-navy-900 hover:border-gold{% endif %}">
+              <span class="lang-only-en">Principal Desk — Dr. K. Sridharan</span>
+              <span class="lang-only-ta font-ta-body">முதல்வர் உரை</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="{% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}lg:col-span-7{% else %}lg:col-span-8{% endif %} space-y-8">
+        <article id="desk-message" class="desk-message reveal-once pt-2 pb-4">
+          <div class="pb-4 border-b border-[#C7D7F5]/60">
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              <span class="text-[#D97706]">Message from</span>
+              <span class="text-[#1F2A44]">{{ desk.person }}</span>
+            </h2>
+            <p class="mt-1.5 text-xs font-mono uppercase tracking-wider text-[#475569]">
+              <span class="lang-only-en">{{ desk.title_en }}</span>
+              <span class="lang-only-ta font-ta-body">{{ desk.title_ta }}</span>
+              • J.K.K. Munirajah College of Technology (Autonomous)
+            </p>
+          </div>
+          <div class="mt-5 text-base leading-[1.9] text-[#1E293B] whitespace-pre-line sm:text-[1.08rem]">{{ desk.body|rich_html }}</div>
+        </article>
+
+        {% if desk.institutions %}
+        <section class="reveal-once rounded-[28px] border border-[#C8D9F0] border-t-4 border-t-gold bg-[#EEF5FF] p-6 shadow-[var(--shadow-card)] sm:p-8">
+          <div class="flex items-start gap-3">
+            <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+            <h3 class="font-display text-xl font-extrabold text-navy-900 sm:text-2xl">
+              <span class="lang-only-en">Annai J.K.K. Sampoorani Ammal Charitable Trust Institutions</span>
+              <span class="lang-only-ta font-ta-display">அறக்கட்டளையின் கல்வி நிறுவனங்கள்</span>
+            </h3>
+          </div>
+          <div id="desk-inst-raw" class="hidden">{{ desk.institutions }}</div>
+          <div id="desk-inst-grid" class="mt-4 border-t border-[#C8D9F0] pt-4 space-y-4">
+            <div class="text-sm leading-relaxed text-ink-muted whitespace-pre-line">{{ desk.institutions }}</div>
+          </div>
+          <style>
+            @keyframes djLight {
+              0%, 100% { background-color: #1F2A44; color: #F59E0B; border-color: #F59E0B; }
+              20% { background-color: #0EA5E9; color: #FFFFFF; border-color: #0284C7; }
+              40% { background-color: #10B981; color: #FFFFFF; border-color: #059669; }
+              60% { background-color: #F59E0B; color: #1F2A44; border-color: #D97706; }
+              80% { background-color: #8B5CF6; color: #FFFFFF; border-color: #7C3AED; }
+            }
+            .dj-pill {
+              animation: djLight 4s infinite ease-in-out;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .dj-pill { animation: none; background-color: #1F2A44; color: #FFFFFF; border-color: #1F2A44; }
+            }
+          </style>
+          <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            const raw = document.getElementById('desk-inst-raw');
+            const out = document.getElementById('desk-inst-grid');
+            if (!raw || !out) return;
+            const lines = raw.textContent.split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return;
+            let html = '';
+            let pills = [];
+            const flushPills = () => {
+              if (!pills.length) return;
+              html += '<div class="flex flex-wrap gap-2">' + pills.join('') + '</div>';
+              pills = [];
+            };
+            let idx = 0;
+            lines.forEach(line => {
+              if (/^Our Other Institutions/i.test(line)) {
+                flushPills();
+                html += `<p class="text-xs font-mono text-[#475569]">${line}</p>`;
+                return;
+              }
+              if (line === line.toUpperCase() && /[A-Z]/.test(line)) {
+                flushPills();
+                html += `<h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-[#1F2A44] mt-3 mb-1.5">${line}</h4>`;
+                return;
+              }
+              const delay = ((idx % 8) * 0.45).toFixed(2);
+              idx += 1;
+              pills.push(`<span class="dj-pill inline-flex items-center px-3 py-1.5 rounded-md border text-xs font-bold shadow-xs" style="animation-delay: ${delay}s;">${line}</span>`);
+            });
+            flushPills();
+            out.innerHTML = html;
+          });
+          </script>
+        </section>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

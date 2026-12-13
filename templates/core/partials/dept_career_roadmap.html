@@ -1,0 +1,164 @@
+<!-- Data-Driven Career Roadmap — India -->
+<div id="career-roadmap" class="scroll-mt-24 rounded-3xl border border-[#DCE6F5] bg-[#F4F8FF] overflow-hidden shadow-sm">
+  <!-- Section Header Banner -->
+  <div class="bg-gradient-to-r from-[#12386E] via-[#1A4B8C] to-[#12386E] text-white px-6 py-6 sm:px-8 flex flex-wrap items-center justify-between gap-4 border-b-4 border-[#F5B81D]">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-2xl bg-white/10 border border-[#F5B81D]/60 flex items-center justify-center shrink-0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD44D" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FFD44D] font-bold">Career &amp; Skill Blueprint</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight mt-0.5">
+          {{ career_roadmap.title }} <span class="text-[#FFD44D]">({{ career_roadmap.short }})</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-white/85 mt-0.5">Career Roadmap — India • Skills, Certifications, Govt &amp; Private Roles</p>
+      </div>
+    </div>
+    <span class="px-3.5 py-1.5 rounded-full bg-[#F5B81D] text-navy-900 font-mono text-xs font-extrabold">4-Year Pathway</span>
+  </div>
+
+  <div class="p-5 sm:p-7 space-y-6">
+    <!-- Row 1: Overview | Why Choose | Key Domains -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm flex items-center gap-2">
+          <span class="text-[#FFD44D]">◎</span> Department Focus
+        </div>
+        <div class="p-4 text-xs sm:text-sm text-ink leading-relaxed">{{ career_roadmap.overview }}</div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm flex items-center gap-2">
+          <span class="text-[#FFD44D]">↗</span> Why Choose {{ career_roadmap.short }}?
+        </div>
+        <ul class="p-4 space-y-1.5 text-xs text-ink">
+          {% for pt in career_roadmap.why_choose %}
+          <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span>{{ pt }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm flex items-center gap-2">
+          <span class="text-[#FFD44D]">❖</span> Key Domains
+        </div>
+        <div class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-bold text-navy-900 text-center">
+          {% for dom in career_roadmap.domains %}
+          <div class="p-2 rounded-xl bg-[#EEF5FF] border border-[#D4E3F8]">{{ dom }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Private Sector | Government Jobs | Career Growth + Emerging -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Private Sector Career Opportunities</div>
+        <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          {% for role, desc in career_roadmap.private_roles %}
+          <div class="p-2.5 rounded-xl bg-[#FAFCFF] border border-[#E2ECFA]">
+            <p class="font-bold text-navy-900">{{ role }}</p>
+            <p class="text-[11px] text-ink-muted mt-0.5">{{ desc }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs flex flex-col">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Government Jobs – India</div>
+        <div class="p-3.5 overflow-x-auto flex-1">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b-2 border-[#DCE6F5] text-navy-900 font-bold">
+                <th class="py-2 pr-3">Organisation / Exam</th>
+                <th class="py-2">Career Opportunities</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EDF2FA]">
+              {% for org, opp in career_roadmap.govt_jobs %}
+              <tr><td class="py-2 pr-3 font-bold text-navy-900">{{ org }}</td><td class="py-2 text-ink-muted">{{ opp }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 space-y-5">
+        <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+          <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Career Growth Path</div>
+          <div class="p-3.5 space-y-1.5 text-[11px]">
+            {% for step, yrs in career_roadmap.growth_path %}
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-lg {% if forloop.last %}bg-[#F5B81D] text-navy-900 font-extrabold shadow-xs py-2{% elif forloop.counter > 3 %}bg-[#1A4B8C] text-white font-bold{% else %}bg-[#EEF5FF] text-navy-900 font-bold{% endif %}">
+              <span>{% if forloop.last %}🏆 {% endif %}{{ step }}</span>
+              <span class="font-mono text-[10px]">{{ yrs }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+          <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Specialised &amp; Emerging Careers</div>
+          <div class="p-3.5 flex flex-wrap gap-1.5 text-[11px] font-semibold text-navy-900">
+            {% for em in career_roadmap.emerging %}
+            <span class="px-2.5 py-1 rounded-full bg-[#EEF5FF] border border-[#D4E3F8]">{{ em }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Skills | Certifications | 4-Year Roadmap | Higher Studies | Official Resources -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Skills You Must Learn</div>
+        <ul class="p-3.5 space-y-1.5 text-xs text-ink">
+          {% for sk in career_roadmap.skills %}
+          <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span>{{ sk }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Industry Certifications</div>
+        <ul class="p-3.5 space-y-2 text-xs">
+          {% for cert in career_roadmap.certs %}
+          <li class="p-2 rounded-lg bg-[#FAFCFF] border border-[#E2ECFA] font-bold text-navy-900">{{ cert }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Four-Year Student Roadmap</div>
+        <div class="p-3.5 space-y-2.5 text-xs">
+          {% for yr, desc in career_roadmap.years %}
+          <div class="border-l-2 {% if forloop.counter == 1 %}border-[#38BDF8]{% elif forloop.counter == 2 %}border-[#14B8A6]{% elif forloop.counter == 3 %}border-[#F5B81D]{% else %}border-navy-900{% endif %} pl-2.5">
+            <span class="font-mono font-extrabold text-[10px] uppercase text-[#1A4B8C]">{{ yr }}</span>
+            <p class="text-ink-muted mt-0.5">{{ desc }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Higher Studies in India</div>
+        <ul class="p-3.5 space-y-1.5 text-xs text-ink font-medium">
+          {% for hs in career_roadmap.higher_studies %}
+          <li class="flex items-center gap-2"><span class="text-[#1A4B8C] font-bold">•</span>{{ hs }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#DCE6F5] overflow-hidden shadow-xs">
+        <div class="bg-navy-900 text-white px-4 py-2.5 font-display font-bold text-sm">Official Resources</div>
+        <ul class="p-3.5 space-y-1.5 text-xs">
+          {% for label, domain, url in career_roadmap.resources %}
+          <li class="flex items-center justify-between gap-2">
+            <span class="font-bold text-navy-900">{{ label }}</span>
+            <a href="{{ url }}" target="_blank" rel="noopener" class="text-[#1A4B8C] underline">{{ domain }} ↗</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

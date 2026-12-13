@@ -1,0 +1,69 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Quality & Committees — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    <a href="{% url 'cms:quality_tab' 'iqac' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'iqac' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">IQAC &amp; Documents</a>
+    <a href="{% url 'cms:quality_tab' 'committees' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'committees' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Committees ({{ committees|length }})</a>
+    <a href="{% url 'cms:quality_tab' 'anti_ragging' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'anti_ragging' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Anti-Ragging Roster</a>
+    <a href="{% url 'cms:quality_tab' 'grievance' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'grievance' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Grievance Portal</a>
+  </nav>
+
+  {% if tab == 'committees' or tab == 'anti_ragging' %}
+  <div class="space-y-4">
+    {% if can_edit_content %}
+    <details class="bg-white rounded-xl border border-[#E2E6EC] p-4 shadow-sm text-xs">
+      <summary class="font-display font-bold text-sm text-[#1B2A4A] cursor-pointer">+ Add New Committee</summary>
+      <form method="post" class="space-y-3 mt-3">
+        {% csrf_token %}<input type="hidden" name="action" value="save_committee">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" name="name" required placeholder="Committee Name" class="px-3 py-2 rounded border border-[#D4DAE3]">
+          <input type="text" name="category" value="Statutory Committee" placeholder="Category" class="px-3 py-2 rounded border border-[#D4DAE3]">
+        </div>
+        <textarea name="intro" rows="2" placeholder="Intro / Mandate" class="w-full px-3 py-2 rounded border border-[#D4DAE3]"></textarea>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold">Create Committee</button>
+      </form>
+    </details>
+    {% endif %}
+    {% for c in committees %}
+    <form method="post" class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-3 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="save_committee"><input type="hidden" name="committee_id" value="{{ c.id }}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input type="text" name="name" value="{{ c.name }}" class="font-display font-bold text-base text-[#1B2A4A] px-2 py-1 border border-[#D4DAE3] rounded flex-1">
+        <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" name="is_confirmed" {% if c.is_confirmed %}checked{% endif %}><span>Roster Confirmed (2026-27)</span></label>
+      </div>
+      <textarea name="intro" rows="2" class="w-full px-3 py-2 rounded border border-[#D4DAE3]">{{ c.intro }}</textarea>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-[#1B2A4A] mb-1">Objectives (1 per line)</label>
+          <textarea name="objectives_lines" rows="3" class="w-full px-3 py-2 rounded border border-[#D4DAE3]">{% for o in c.objectives_json %}{{ o }}
+{% endfor %}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-[#1B2A4A] mb-1">Members / Coordinator (1 per line)</label>
+          <textarea name="members_lines" rows="3" class="w-full px-3 py-2 rounded border border-[#D4DAE3]">{% for m in c.members_json %}{{ m }}
+{% endfor %}</textarea>
+        </div>
+      </div>
+      {% if can_edit_content %}<div class="flex items-center gap-2"><button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Save Committee</button><button type="submit" name="action" value="delete_committee" onclick="return confirm('Delete this committee?')" class="px-3 py-2 rounded-lg border border-red-300 text-red-700 font-bold">Delete</button></div>{% endif %}
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-3 text-xs">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">NAAC, AQAR, Approvals, Mandatory Disclosures &amp; NIRF</h2>
+    {% for d in quality_docs %}
+    <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex justify-between">
+      <div><span class="font-bold text-[#1B2A4A]">{{ d.title }}</span> <span class="text-[#5A6472]">({{ d.category }})</span></div>
+      <a href="{{ d.href }}" target="_blank" rel="noopener" class="font-bold text-[#1B2A4A] underline">Open</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

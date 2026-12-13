@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Design System Styleguide — JKKMCT{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Design System" section_ta="வடிவமைப்பு அமைப்பு" page_en="Styleguide" page_ta="நடை வழிகாட்டி" title_en="Engineering Navy & Gold Design Tokens" title_ta="பொறியியல் நீலம் & பொன் வடிவமைப்புத் தளம்" subtitle_en="Strict single-language switching (EN or தமிழ்) across all dedicated JKKMCT pages" subtitle_ta="அனைத்துப் பக்கங்களிலும் தனித்தனி தமிழ் / ஆங்கில மொழி மாற்றம்" %}
+
+<section class="py-12">
+  <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 lg:pl-16 space-y-10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% for item in palette %}
+      <article class="rounded-[2px] border border-[var(--rule-light)] bg-white overflow-hidden">
+        <div class="h-20 p-3 flex items-end justify-between font-mono text-xs" style="background-color: {{ item.hex }}; color: {% if item.token == '--paper' or item.token == '--mist' or item.token == '--gold' %}#0A192F{% else %}#FFFFFF{% endif %};">
+          <span class="font-bold">{{ item.token }}</span>
+          <span>{{ item.hex }}</span>
+        </div>
+        <div class="p-4 text-sm">
+          <h2 class="font-display font-bold text-ink">
+            <span class="lang-only-en">{{ item.name_en }}</span>
+            <span class="lang-only-ta font-ta-display">{{ item.name_ta }}</span>
+          </h2>
+          <p class="mt-1 text-xs text-ink-muted">
+            <span class="lang-only-en">{{ item.usage_en }}</span>
+            <span class="lang-only-ta font-ta-body">{{ item.usage_ta }}</span>
+          </p>
+          <p class="mt-2 pt-2 border-t border-[var(--rule-light)] font-mono text-[11px] text-navy-900 font-semibold">{{ item.contrast }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="bg-white border border-[var(--rule-light)] rounded-[2px] p-6 space-y-4">
+      <h2 class="font-display font-bold text-2xl text-navy-900">
+        <span class="lang-only-en">Buttons &amp; Controls</span>
+        <span class="lang-only-ta font-ta-display">பொத்தான்கள் &amp; இணைப்புகள்</span>
+      </h2>
+      <div class="flex flex-wrap gap-3">
+        <a href="{% url 'core:admission' %}" class="btn-gold"><span class="lang-only-en">Apply Now</span><span class="lang-only-ta font-ta-body">இப்போது விண்ணப்பிக்க</span></a>
+        <a href="{% url 'core:departments' %}" class="btn-outline-navy"><span class="lang-only-en">Explore Departments</span><span class="lang-only-ta font-ta-body">துறைகளைக் காண்க</span></a>
+        <a href="{% url 'core:home' %}" class="gold-rule-link"><span class="lang-only-en">Back to Home →</span><span class="lang-only-ta font-ta-body">முகப்பிற்குச் செல்ல →</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

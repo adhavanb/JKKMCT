@@ -1,0 +1,44 @@
+{% load static %}
+<section class="relative bg-gradient-to-b from-[#F8FAFC] to-[#FFFFFF] text-[#1F2A44] border-b border-[#C7D7F5] py-6 md:py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div class="min-w-0 md:pr-[360px] lg:pr-[480px]">
+    <nav aria-label="Breadcrumb" class="text-xs text-[#1F2A44]/75 flex flex-wrap items-center gap-2 mb-2.5">
+      <a href="{% url 'core:home' %}" class="hover:text-[#F59E0B] font-mono font-semibold transition-colors">
+        <span class="lang-only-en">Home</span>
+        <span class="lang-only-ta font-ta-body">முகப்பு</span>
+      </a>
+      <span aria-hidden="true" class="text-[#1F2A44]/35">/</span>
+      <span class="font-mono text-[#1F2A44]/85">
+        <span class="lang-only-en">{{ section_en }}</span>
+        <span class="lang-only-ta font-ta-body">{{ section_ta }}</span>
+      </span>
+      {% if page_en %}
+      <span aria-hidden="true" class="text-[#1F2A44]/35">/</span>
+      <span class="px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#B45309] font-mono font-bold text-[11px] border border-[#F59E0B]/40">
+        <span class="lang-only-en">{{ page_en }}</span>
+        <span class="lang-only-ta font-ta-body">{{ page_ta }}</span>
+      </span>
+      {% endif %}
+    </nav>
+
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl leading-tight text-[#1F2A44] tracking-tight">
+      <span class="lang-only-en">{{ title_en }}</span>
+      <span class="lang-only-ta font-ta-display">{{ title_ta }}</span>
+    </h1>
+    <div class="w-12 h-1 bg-[#F59E0B] rounded-full mt-2.5" aria-hidden="true"></div>
+
+    {% if subtitle_en %}
+    <p class="mt-2.5 text-sm sm:text-base text-[#1F2A44]/80 max-w-3xl leading-relaxed">
+      <span class="lang-only-en">{{ subtitle_en }}</span>
+      <span class="lang-only-ta font-ta-body">{{ subtitle_ta }}</span>
+    </p>
+    {% endif %}
+    </div>
+  </div>
+    {% if not hide_building %}
+    <div class="hidden md:block pointer-events-none select-none md:absolute md:right-2 lg:right-4 md:bottom-0 z-30">
+      <img src="{% static 'img/hero-building-cutout.png' %}" alt="JKKMCT Campus Building" loading="lazy"
+        class="h-36 lg:h-44 w-auto object-contain drop-shadow-[0_14px_24px_rgba(15,23,42,0.2)]">
+    </div>
+    {% endif %}
+</section>

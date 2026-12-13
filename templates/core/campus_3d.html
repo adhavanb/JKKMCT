@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}3D Campus Virtual Tour &amp; Drone View | JKKMCT{% endblock %}
+{% block meta_description %}Explore J.K.K. Munirajah College of Technology's 23.58-acre campus in 3D: Main Academic Block, Central Library, AICTE IDEA Lab, Hostels, Playground, and Solar Power Plant.{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with section_en="Campus" section_ta="வளாகம்" page_en="3D Campus Explorer" page_ta="3D வளாக உலா" title_en="Interactive 3D Campus &amp; Drone Tour" title_ta="3D வளாகம் மற்றும் வான்வழி சுற்றுலா" subtitle_en="Drag to rotate the 3D campus map, click any landmark building, or switch to live aerial drone footage." subtitle_ta="3D வளாக வரைபடத்தை சுழற்றி, கட்டிடங்களைத் தேர்ந்தெடுத்துப் பாருங்கள்." %}
+
+<section class="py-10 sm:py-12 bg-[#FFFFFF]">
+  <style>
+    .campus-3d-viewport {
+      perspective: 1100px;
+      touch-action: none;
+      user-select: none;
+    }
+    .campus-3d-board {
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .campus-3d-board.is-dragging {
+      transition: none;
+    }
+    .campus-3d-building {
+      transform-style: preserve-3d;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      cursor: pointer;
+    }
+    .campus-3d-building:hover {
+      transform: translateZ(18px) translateY(-3px);
+    }
+    .campus-3d-building.is-active {
+      transform: translateZ(26px) translateY(-4px);
+      border-color: #F59E0B;
+      box-shadow: 0 18px 34px -10px rgba(245, 158, 11, 0.45);
+    }
+  </style>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <!-- Top Mode Switcher & Controls Bar -->
+    <div class="bg-[#E8F0FE] rounded-2xl border border-[#C7D7F5] p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="mode-3d-btn" class="px-4 py-2 rounded-xl bg-[#1F2A44] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors">
+          3D Interactive Map
+        </button>
+        <button type="button" id="mode-drone-btn" class="px-4 py-2 rounded-xl bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors">
+          Aerial Drone Video
+        </button>
+      </div>
+
+      <div id="controls-3d-bar" class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-mono text-[#1F2A44]/75 hidden sm:inline mr-1">Drag to rotate • Click building</span>
+        <button type="button" id="zoom-in-btn" aria-label="Zoom in 3D map" class="w-8 h-8 rounded-lg bg-white border border-[#C7D7F5] hover:border-[#1F2A44] text-[#1F2A44] font-bold text-sm cursor-pointer">+</button>
+        <button type="button" id="zoom-out-btn" aria-label="Zoom out 3D map" class="w-8 h-8 rounded-lg bg-white border border-[#C7D7F5] hover:border-[#1F2A44] text-[#1F2A44] font-bold text-sm cursor-pointer">−</button>
+        <button type="button" id="reset-3d-btn" class="px-3 py-1.5 rounded-lg bg-white border border-[#C7D7F5] hover:border-[#1F2A44] text-[#1F2A44] text-xs font-bold cursor-pointer">Reset View</button>
+      </div>
+    </div>
+
+    <!-- Main 12-Col Explorer Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <!-- Left 8 Cols: 3D Stage / Drone Video -->
+      <div class="lg:col-span-8 space-y-5">
+        <!-- 3D Interactive Stage -->
+        <div id="stage-3d-wrap" class="campus-3d-viewport relative rounded-3xl border border-[#C7D7F5] bg-gradient-to-br from-[#E8F0FE] via-[#F4F8FF] to-[#FFFFFF] min-h-[430px] sm:min-h-[490px] overflow-hidden flex items-center justify-center p-4 sm:p-8 shadow-sm">
+          <div id="campus-3d-board" class="campus-3d-board relative w-full max-w-[620px] aspect-[4/3] rounded-3xl bg-[#FFFFFF] border-2 border-[#1F2A44]/15 shadow-xl p-4 sm:p-6 grid grid-cols-3 grid-rows-2 gap-3 sm:gap-4" style="transform: rotateX(24deg) rotateZ(-8deg) scale(1);">
+            <!-- Subtle Campus Roads -->
+            <div class="absolute inset-x-6 top-1/2 -translate-y-1/2 h-2 bg-[#E8F0FE] rounded-full pointer-events-none"></div>
+            <div class="absolute inset-y-6 left-1/3 w-2 bg-[#E8F0FE] rounded-full pointer-events-none"></div>
+
+            <!-- Building 1: Main Academic Block -->
+            <button type="button" data-bldg="0" class="campus-3d-building is-active relative z-10 rounded-2xl bg-[#1F2A44] text-white border-2 border-[#F59E0B] p-3 flex flex-col justify-between text-left shadow-md">
+              <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#F59E0B] text-[#111111] font-mono text-[10px] font-extrabold">01</span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm leading-tight">Main Academic Block</p>
+                <p class="text-[10px] text-white/75 mt-0.5 hidden sm:block">Labs &amp; Auditorium</p>
+              </div>
+            </button>
+
+            <!-- Building 2: Central Library -->
+            <button type="button" data-bldg="1" class="campus-3d-building relative z-10 rounded-2xl bg-[#E8F0FE] text-[#1F2A44] border-2 border-[#C7D7F5] p-3 flex flex-col justify-between text-left shadow-sm">
+              <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#1F2A44] text-white font-mono text-[10px] font-extrabold">02</span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm leading-tight">Central Library</p>
+                <p class="text-[10px] text-[#1F2A44]/75 mt-0.5 hidden sm:block">25,000+ Volumes</p>
+              </div>
+            </button>
+
+            <!-- Building 3: AICTE IDEA Lab -->
+            <button type="button" data-bldg="2" class="campus-3d-building relative z-10 rounded-2xl bg-[#E8F0FE] text-[#1F2A44] border-2 border-[#C7D7F5] p-3 flex flex-col justify-between text-left shadow-sm">
+              <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#1F2A44] text-white font-mono text-[10px] font-extrabold">03</span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm leading-tight">AICTE IDEA Lab</p>
+                <p class="text-[10px] text-[#1F2A44]/75 mt-0.5 hidden sm:block">24×7 Prototyping</p>
+              </div>
+            </button>
+
+            <!-- Building 4: Hostels -->
+            <button type="button" data-bldg="3" class="campus-3d-building relative z-10 rounded-2xl bg-[#E8F0FE] text-[#1F2A44] border-2 border-[#C7D7F5] p-3 flex flex-col justify-between text-left shadow-sm">
+              <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#1F2A44] text-white font-mono text-[10px] font-extrabold">04</span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm leading-tight">Boys &amp; Girls Hostels</p>
+                <p class="text-[10px] text-[#1F2A44]/75 mt-0.5 hidden sm:block">24h Security &amp; Mess</p>
+              </div>
+            </button>
+
+            <!-- Building 5: Playground -->
+            <button type="button" data-bldg="4" class="campus-3d-building relative z-10 rounded-2xl bg-[#E8F0FE] text-[#1F2A44] border-2 border-[#C7D7F5] p-3 flex flex-col justify-between text-left shadow-sm">
+              <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#1F2A44] text-white font-mono text-[10px] font-extrabold">05</span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm leading-tight">Playground &amp; Sports</p>
+                <p class="text-[10px] text-[#1F2A44]/75 mt-0.5 hidden sm:block">Track &amp; Courts</p>
+              </div>
+            </button>
+
+            <!-- Building 6: Solar & Biogas -->
+            <button type="button" data-bldg="5" class="campus-3d-building relative z-10 rounded-2xl bg-[#E8F0FE] text-[#1F2A44] border-2 border-[#C7D7F5] p-3 flex flex-col justify-between text-left shadow-sm">
+              <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#1F2A44] text-white font-mono text-[10px] font-extrabold">06</span>
+              <div>
+                <p class="font-display font-bold text-xs sm:text-sm leading-tight">Solar &amp; Biogas</p>
+                <p class="text-[10px] text-[#1F2A44]/75 mt-0.5 hidden sm:block">Green Energy</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drone Video Stage (Hidden by default) -->
+        <div id="stage-drone-wrap" class="hidden relative rounded-3xl overflow-hidden border border-[#C7D7F5] bg-black min-h-[430px] sm:min-h-[490px] shadow-sm">
+          <video autoplay muted loop playsinline poster="{% static 'img/hero-aerial.webp' %}" class="w-full h-full min-h-[430px] sm:min-h-[490px] object-cover">
+            <source src="{% static 'video/campus-drone.mp4' %}" type="video/mp4">
+          </video>
+        </div>
+
+        <!-- Active Landmark Preview Strip -->
+        <div class="bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 shadow-xs">
+          <img id="bldg-preview-img" src="{% static 'img/hero-aerial.webp' %}" alt="Main Academic Block" class="w-full sm:w-44 h-28 rounded-xl object-cover border border-[#E8F0FE] shrink-0">
+          <div class="flex-1 min-w-0">
+            <span id="bldg-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#1F2A44] font-mono text-[10px] font-extrabold uppercase">Stop 01 • Campus Landmark</span>
+            <h2 id="bldg-title" class="font-display font-extrabold text-xl text-[#1F2A44] mt-1">Main Academic Block</h2>
+            <p id="bldg-desc" class="text-xs sm:text-sm text-[#1F2A44]/80 mt-1 leading-relaxed">Houses Engineering Classrooms, Department Laboratories, Administrative Offices, and Seminar Halls.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Route Points & Visit CTA -->
+      <aside class="lg:col-span-4 bg-[#FFFFFF] rounded-2xl border border-[#C7D7F5] p-6 shadow-xs space-y-5">
+        <div>
+          <p class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#F59E0B]">23.58-Acre Eco-Campus</p>
+          <h2 class="font-display font-extrabold text-xl text-[#1F2A44] mt-1">Campus Tour Stops</h2>
+        </div>
+
+        <ol class="space-y-2 text-xs sm:text-sm" id="tour-stop-list">
+          <li><button type="button" data-stop="0" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1F2A44] text-white font-bold transition-colors cursor-pointer">01. Main Academic Block &amp; Auditorium</button></li>
+          <li><button type="button" data-stop="1" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E8F0FE]/60 hover:bg-[#E8F0FE] text-[#1F2A44] font-semibold transition-colors cursor-pointer">02. Central Library (25,000+ Volumes)</button></li>
+          <li><button type="button" data-stop="2" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E8F0FE]/60 hover:bg-[#E8F0FE] text-[#1F2A44] font-semibold transition-colors cursor-pointer">03. AICTE IDEA Lab &amp; Innovation</button></li>
+          <li><button type="button" data-stop="3" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E8F0FE]/60 hover:bg-[#E8F0FE] text-[#1F2A44] font-semibold transition-colors cursor-pointer">04. Boys &amp; Girls Hostels</button></li>
+          <li><button type="button" data-stop="4" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E8F0FE]/60 hover:bg-[#E8F0FE] text-[#1F2A44] font-semibold transition-colors cursor-pointer">05. Playground &amp; Sports Complex</button></li>
+          <li><button type="button" data-stop="5" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E8F0FE]/60 hover:bg-[#E8F0FE] text-[#1F2A44] font-semibold transition-colors cursor-pointer">06. Solar Power &amp; Biogas Unit</button></li>
+        </ol>
+
+        <div class="pt-3 border-t border-[#E8F0FE] space-y-2.5">
+          <a href="{% url 'core:contact' %}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#1F2A44] text-[#111111] hover:text-white text-xs font-extrabold transition-colors">
+            Plan a Campus Visit →
+          </a>
+          <a href="{% url 'core:life_at_jkkmct' %}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#E8F0FE] hover:bg-[#1F2A44] text-[#1F2A44] hover:text-white text-xs font-bold transition-colors">
+            Explore Campus Life →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const landmarks = [
+    {
+      badge: 'Stop 01 • Academic Core',
+      title: 'Main Academic Block',
+      desc: 'Houses Engineering Classrooms, Department Laboratories, Administrative Offices, and Seminar Halls.',
+      img: "{% static 'img/hero-aerial.webp' %}"
+    },
+    {
+      badge: 'Stop 02 • Learning Centre',
+      title: 'Central Library',
+      desc: 'Central Library & Learning Centre with 25,000 volumes, 12,500 titles, 264 journals, DELNET & NDLI access.',
+      img: "{% static 'img/fac-library.webp' %}"
+    },
+    {
+      badge: 'Stop 03 • 24×7 Innovation',
+      title: 'AICTE IDEA Lab',
+      desc: '24×7 innovation and prototyping laboratory equipped for IoT, 3D printing, PCB fabrication, and product builds.',
+      img: "{% static 'img/idea-lab-main.webp' %}"
+    },
+    {
+      badge: 'Stop 04 • Residential Campus',
+      title: 'Boys & Girls Hostels',
+      desc: 'Separate residential hostels with hygienic dining mess facilities, study rooms, and 24-hour campus security.',
+      img: "{% static 'img/fac-boys-hostel.webp' %}"
+    },
+    {
+      badge: 'Stop 05 • Athletics & Fitness',
+      title: 'Playground & Sports Complex',
+      desc: 'Expansive outdoor courts, athletics track, and indoor sports facilities.',
+      img: "{% static 'img/sports-ground.webp' %}"
+    },
+    {
+      badge: 'Stop 06 • Green Campus',
+      title: 'Solar Power & Biogas Plant',
+      desc: 'On-campus renewable solar array and biogas unit supporting JKKMCT’s green campus initiatives.',
+      img: "{% static 'img/fac-biogas.webp' %}"
+    }
+  ];
+
+  const bldgs = Array.from(document.querySelectorAll('[data-bldg]'));
+  const stops = Array.from(document.querySelectorAll('[data-stop]'));
+  const badgeEl = document.getElementById('bldg-badge');
+  const titleEl = document.getElementById('bldg-title');
+  const descEl = document.getElementById('bldg-desc');
+  const imgEl = document.getElementById('bldg-preview-img');
+
+  const selectLandmark = (idx) => {
+    const item = landmarks[idx];
+    if (!item) return;
+    if (badgeEl) badgeEl.textContent = item.badge;
+    if (titleEl) titleEl.textContent = item.title;
+    if (descEl) descEl.textContent = item.desc;
+    if (imgEl) { imgEl.src = item.img; imgEl.alt = item.title; }
+
+    bldgs.forEach((b, i) => {
+      const on = i === idx;
+      b.classList.toggle('is-active', on);
+      b.classList.toggle('bg-[#1F2A44]', on);
+      b.classList.toggle('text-white', on);
+      b.classList.toggle('bg-[#E8F0FE]', !on);
+      b.classList.toggle('text-[#1F2A44]', !on);
+    });
+
+    stops.forEach((s, i) => {
+      const on = i === idx;
+      s.className = on
+        ? 'w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1F2A44] text-white font-bold transition-colors cursor-pointer'
+        : 'w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E8F0FE]/60 hover:bg-[#E8F0FE] text-[#1F2A44] font-semibold transition-colors cursor-pointer';
+    });
+  };
+
+  bldgs.forEach((b, i) => b.addEventListener('click', () => selectLandmark(i)));
+  stops.forEach((s, i) => s.addEventListener('click', () => selectLandmark(i)));
+
+  // 3D Orbit & Zoom Controls
+  const board = document.getElementById('campus-3d-board');
+  const stage = document.getElementById('stage-3d-wrap');
+  let rotX = 24, rotZ = -8, zoom = 1;
+  let dragging = false, startX = 0, startY = 0;
+
+  const applyTransform = () => {
+    if (board) board.style.transform = `rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale(${zoom})`;
+  };
+
+  stage?.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    board?.classList.add('is-dragging');
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    startX = e.clientX;
+    startY = e.clientY;
+    rotZ = Math.max(-45, Math.min(45, rotZ + dx * 0.25));
+    rotX = Math.max(5, Math.min(50, rotX - dy * 0.25));
+    applyTransform();
+  });
+
+  window.addEventListener('pointerup', () => {
+    dragging = false;
+    board?.classList.remove('is-dragging');
+  });
+
+  document.getElementById('zoom-in-btn')?.addEventListener('click', () => {
+    zoom = Math.min(1.25, +(zoom + 0.1).toFixed(2));
+    applyTransform();
+  });
+  document.getElementById('zoom-out-btn')?.addEventListener('click', () => {
+    zoom = Math.max(0.75, +(zoom - 0.1).toFixed(2));
+    applyTransform();
+  });
+  document.getElementById('reset-3d-btn')?.addEventListener('click', () => {
+    rotX = 24; rotZ = -8; zoom = 1;
+    applyTransform();
+  });
+
+  // Mode Switcher (3D Map vs Aerial Drone Video)
+  const mode3dBtn = document.getElementById('mode-3d-btn');
+  const modeDroneBtn = document.getElementById('mode-drone-btn');
+  const stage3d = document.getElementById('stage-3d-wrap');
+  const stageDrone = document.getElementById('stage-drone-wrap');
+  const ctrl3d = document.getElementById('controls-3d-bar');
+
+  mode3dBtn?.addEventListener('click', () => {
+    stage3d?.classList.remove('hidden');
+    ctrl3d?.classList.remove('hidden');
+    stageDrone?.classList.add('hidden');
+    mode3dBtn.className = 'px-4 py-2 rounded-xl bg-[#1F2A44] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors';
+    modeDroneBtn.className = 'px-4 py-2 rounded-xl bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors';
+  });
+
+  modeDroneBtn?.addEventListener('click', () => {
+    stage3d?.classList.add('hidden');
+    ctrl3d?.classList.add('hidden');
+    stageDrone?.classList.remove('hidden');
+    modeDroneBtn.className = 'px-4 py-2 rounded-xl bg-[#1F2A44] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors';
+    mode3dBtn.className = 'px-4 py-2 rounded-xl bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-white border border-[#C7D7F5] text-xs font-bold cursor-pointer transition-colors';
+  });
+})();
+</script>
+{% endblock %}

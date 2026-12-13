@@ -1,0 +1,243 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Home Management (14 Sections) — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+    <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+  </div>
+
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    <a href="?tab=sections" class="px-3.5 py-2 rounded-lg {% if tab == 'sections' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">14 Homepage Sections</a>
+    <a href="?tab=testimonials" class="px-3.5 py-2 rounded-lg {% if tab == 'testimonials' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Alumni Testimonials ({{ testimonials_list|length }})</a>
+    <a href="?tab=faqs" class="px-3.5 py-2 rounded-lg {% if tab == 'faqs' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Homepage FAQs ({{ faqs_list|length }})</a>
+    <a href="?tab=awards" class="px-3.5 py-2 rounded-lg {% if tab == 'awards' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Awards &amp; Rankings ({{ awards_list|length }})</a>
+  </nav>
+
+  {% if tab == 'testimonials' %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    {% if can_edit_content %}
+    <form method="post" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-b border-[#E2E6EC] pb-4">
+      {% csrf_token %}<input type="hidden" name="action" value="save_testimonial">
+      <input type="text" name="name" required placeholder="Alumni Name (e.g. Mr. R. Alagar, TCS)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="role_or_batch" placeholder="Batch / Role (optional)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <select name="photo_id" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">-- Optional Photo --</option>
+        {% for m in media_options %}<option value="{{ m.id }}">{{ m.title }}</option>{% endfor %}
+      </select>
+      <textarea name="quote" rows="2" required placeholder="Testimonial quote..." class="px-3 py-2 rounded-lg border border-[#D4DAE3] sm:col-span-3"></textarea>
+      <button type="submit" class="px-5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold w-max">+ Add Testimonial</button>
+    </form>
+    {% endif %}
+    <div class="space-y-3 text-xs">
+      {% for t in testimonials_list %}
+      <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex items-start justify-between gap-3">
+        <div><p class="font-bold text-[#1B2A4A]">{{ t.name }}</p><p class="text-[#5A6472] mt-1">“{{ t.quote }}”</p></div>
+        {% if can_edit_content %}
+        <form method="post" onsubmit="return confirm('Delete testimonial?');">{% csrf_token %}<input type="hidden" name="action" value="delete_testimonial"><input type="hidden" name="item_id" value="{{ t.id }}"><button type="submit" class="text-red-700 font-bold">Delete</button></form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% elif tab == 'faqs' %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    {% if can_edit_content %}
+    <form method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border-b border-[#E2E6EC] pb-4">
+      {% csrf_token %}<input type="hidden" name="action" value="save_faq">
+      <input type="text" name="question_en" required placeholder="Question (English)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="question_ta" placeholder="Question (Tamil)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <textarea name="answer_en" rows="2" required placeholder="Answer (English)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]"></textarea>
+      <textarea name="answer_ta" rows="2" placeholder="Answer (Tamil)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]"></textarea>
+      <button type="submit" class="px-5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold w-max">+ Add FAQ</button>
+    </form>
+    {% endif %}
+    <div class="space-y-2 text-xs">
+      {% for fq in faqs_list %}
+      <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex items-start justify-between gap-3">
+        <div><p class="font-bold text-[#1B2A4A]">{{ fq.question_en }}</p><p class="text-[#5A6472] mt-0.5">{{ fq.answer_en }}</p></div>
+        {% if can_edit_content %}
+        <form method="post" onsubmit="return confirm('Delete FAQ?');">{% csrf_token %}<input type="hidden" name="action" value="delete_faq"><input type="hidden" name="item_id" value="{{ fq.id }}"><button type="submit" class="text-red-700 font-bold">Delete</button></form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% elif tab == 'awards' %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    {% if can_edit_content %}
+    <form method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs border-b border-[#E2E6EC] pb-4">
+      {% csrf_token %}<input type="hidden" name="action" value="save_award">
+      <input type="text" name="year" required placeholder="Year (e.g. 2026)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="title_en" required placeholder="Award / Ranking Title (EN)" class="px-3 py-2 rounded-lg border border-[#D4DAE3] sm:col-span-2">
+      <input type="text" name="title_ta" placeholder="Award Title (TA)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <button type="submit" class="px-5 py-2 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold w-max">+ Add Award</button>
+    </form>
+    {% endif %}
+    <div class="space-y-2 text-xs">
+      {% for aw in awards_list %}
+      <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex items-center justify-between gap-3">
+        <div><span class="px-2 py-0.5 rounded bg-[#1B2A4A] text-white font-mono font-bold mr-2">{{ aw.year }}</span><span class="font-bold text-[#1B2A4A]">{{ aw.title_en }}</span></div>
+        {% if can_edit_content %}
+        <form method="post" onsubmit="return confirm('Delete award?');">{% csrf_token %}<input type="hidden" name="action" value="delete_award"><input type="hidden" name="item_id" value="{{ aw.id }}"><button type="submit" class="text-red-700 font-bold">Delete</button></form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% else %}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left List: Reorder & Toggle Visibility -->
+    <div class="lg:col-span-5 bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+      <h2 class="font-display font-bold text-base text-[#1B2A4A]">Homepage Section Order &amp; Visibility</h2>
+      {% if can_edit_content %}
+      <details class="rounded-lg border border-[#E2E6EC] bg-[#F4F6F8] p-2.5 text-xs">
+        <summary class="font-bold text-[#1B2A4A] cursor-pointer">+ Create New Section</summary>
+        <form method="post" class="space-y-2 mt-2">
+          {% csrf_token %}<input type="hidden" name="action" value="create_section">
+          <input type="text" name="label" required placeholder="Section Label (e.g. Scholarships)" class="w-full px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <input type="text" name="key" placeholder="key_name (optional)" class="w-full px-2.5 py-1.5 rounded border border-[#D4DAE3]">
+          <button type="submit" class="w-full px-3 py-1.5 rounded bg-[#C9A227] text-[#1B2A4A] font-bold">Create Section</button>
+        </form>
+      </details>
+      {% endif %}
+      <form method="post" class="space-y-2.5 text-xs">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reorder_all">
+        {% for sec in sections %}
+        <div class="p-2.5 rounded-lg border {% if editing and editing.id == sec.id %}border-[#C9A227] bg-[#F4F6F8]{% else %}border-[#E2E6EC] bg-white{% endif %} flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <input type="number" name="order_{{ sec.id }}" value="{{ sec.order }}" min="1" class="w-12 px-1.5 py-1 rounded border border-[#D4DAE3] text-center font-mono">
+            <input type="checkbox" name="visible_{{ sec.id }}" {% if sec.is_visible %}checked{% endif %} aria-label="Visible {{ sec.label }}">
+            <a href="?edit={{ sec.id }}" class="font-bold text-[#1B2A4A] truncate hover:underline">{{ sec.label }}</a>
+          </div>
+          <a href="?edit={{ sec.id }}" class="px-2 py-1 rounded bg-[#1B2A4A] text-white text-[11px] font-bold shrink-0">Edit</a>
+        </div>
+        {% endfor %}
+        {% if can_edit_content %}
+        <button type="submit" class="w-full mt-3 py-2.5 rounded-lg bg-[#1B2A4A] text-white font-bold cursor-pointer">Save Order &amp; Visibility</button>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Right Editor: Bilingual Copy + Image + Revisions -->
+    <div class="lg:col-span-7 space-y-6">
+      {% if editing %}
+      <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-[#E2E6EC] pb-3">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-widest text-[#6D4E00] font-bold">Section Key: {{ editing.key }}</p>
+            <h2 class="font-display font-bold text-lg text-[#1B2A4A]">{{ editing.label }}</h2>
+          </div>
+          <a href="{% url 'core:home' %}#section-{{ editing.key }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[#1B2A4A] text-xs font-bold text-[#1B2A4A]">View Live Section ↗</a>
+        </div>
+
+        <form method="post" class="space-y-4 text-xs">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_section">
+          <input type="hidden" name="section_id" value="{{ editing.id }}">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Display Order</label>
+              <input type="number" name="order" value="{{ editing.order }}" min="1" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <label class="flex items-center gap-2 pt-5 font-bold text-[#1B2A4A]">
+              <input type="checkbox" name="is_visible" {% if editing.is_visible %}checked{% endif %}>
+              <span>Show this section on public homepage</span>
+            </label>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Eyebrow (English)</label>
+              <input type="text" name="eyebrow_en" value="{{ editing.eyebrow_en }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Eyebrow (Tamil)</label>
+              <input type="text" name="eyebrow_ta" value="{{ editing.eyebrow_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Title (English)</label>
+              <input type="text" name="title_en" value="{{ editing.title_en }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Title (Tamil)</label>
+              <input type="text" name="title_ta" value="{{ editing.title_ta }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Subtitle (English)</label>
+              <textarea name="subtitle_en" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ editing.subtitle_en }}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Subtitle (Tamil)</label>
+              <textarea name="subtitle_ta" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ editing.subtitle_ta }}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#1B2A4A] mb-1">Body Copy (English)</label>
+              <textarea name="body_en" rows="3" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ editing.body_en }}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#1B2A4A] mb-1">Body Copy (Tamil)</label>
+              <textarea name="body_ta" rows="3" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">{{ editing.body_ta }}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Button / CTA Label</label>
+              <input type="text" name="cta_label" value="{{ editing.cta_label }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div>
+              <label class="block font-bold text-[#1B2A4A] mb-1">Button / CTA Link URL</label>
+              <input type="text" name="cta_url" value="{{ editing.cta_url }}" class="w-full px-3 py-2 rounded-lg border border-[#D4DAE3]">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#1B2A4A] mb-1">Featured Image</label>
+              <div class="flex flex-wrap items-center gap-3">
+                {% if editing.image %}<img id="sec_img_prev" src="{{ editing.image.url }}" alt="{{ editing.image.alt_text }}" class="w-20 h-14 object-cover rounded border">{% else %}<img id="sec_img_prev" src="" alt="Preview" class="hidden w-20 h-14 object-cover rounded border">{% endif %}
+                <select id="sec_img_id" name="image_id" class="flex-1 px-3 py-2 rounded-lg border border-[#D4DAE3]">
+                  <option value="">-- None --</option>
+                  {% for m in media_options %}<option value="{{ m.id }}" {% if editing.image_id == m.id %}selected{% endif %}>{{ m.title }} ({{ m.folder }})</option>{% endfor %}
+                </select>
+                <button type="button" data-media-pick-target="sec_img_id" data-media-pick-preview="sec_img_prev" class="px-3 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Browse Library</button>
+              </div>
+            </div>
+          </div>
+
+          {% if can_edit_content %}
+          <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Save Section Changes</button>
+          {% endif %}
+        </form>
+        {% if can_edit_content %}
+        <form method="post" onsubmit="return confirm('Delete this homepage section?')" class="pt-2 border-t border-[#E2E6EC]">
+          {% csrf_token %}<input type="hidden" name="action" value="delete_section"><input type="hidden" name="section_id" value="{{ editing.id }}">
+          <button type="submit" class="px-4 py-2 rounded-lg border border-red-300 text-red-700 font-bold text-xs hover:bg-red-50">Delete Section</button>
+        </form>
+        {% endif %}
+      </section>
+
+      {% if revisions %}
+      <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+        <h3 class="font-display font-bold text-base text-[#1B2A4A] mb-3">Section Revision History (1-Click Restore)</h3>
+        <div class="space-y-2 text-xs">
+          {% for rev in revisions %}
+          <div class="p-3 rounded-lg bg-[#F4F6F8] border border-[#E2E6EC] flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-[#1B2A4A]">{{ rev.title_snapshot }} — {{ rev.created_at|date:"d M Y H:i" }}</p>
+              <p class="text-[11px] text-[#5A6472]">Saved by {{ rev.edited_by }}</p>
+            </div>
+            {% if can_edit_content %}
+            <form method="post" action="{% url 'cms:restore_revision' rev.id %}">
+              {% csrf_token %}
+              <button type="submit" class="px-3 py-1.5 rounded bg-[#1B2A4A] text-white font-bold cursor-pointer">Restore</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}News & Events Hub — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+      <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+    </div>
+    <a href="?export=news_csv" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold w-max">Export News CSV</a>
+  </div>
+
+  <nav class="flex flex-wrap gap-2 text-xs font-bold border-b border-[#E2E6EC] pb-3">
+    <a href="{% url 'cms:news_events_tab' 'news' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'news' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">News &amp; Circulars Archive</a>
+    <a href="{% url 'cms:news_events_tab' 'events' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'events' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Events Showcase ({{ events_list|length }})</a>
+    <a href="{% url 'cms:news_events_tab' 'special_days' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'special_days' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">Special Days / Celebrations</a>
+    <a href="{% url 'cms:news_events_tab' 'import_export' %}" class="px-3.5 py-2 rounded-lg {% if tab == 'import_export' %}bg-[#1B2A4A] text-white{% else %}bg-white border border-[#E2E6EC]{% endif %}">CSV / Excel Import &amp; Export</a>
+  </nav>
+
+  {% if tab == 'events' %}
+  <!-- Events Editor & Listing -->
+  {% if can_edit_content %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">{% if edit_event %}Edit Event: {{ edit_event.title }}{% else %}Add / Publish Campus Event{% endif %}</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="save_event">{% if edit_event %}<input type="hidden" name="event_id" value="{{ edit_event.id }}">{% endif %}
+      <input type="text" name="title" value="{{ edit_event.title|default:'' }}" required placeholder="Event Title" class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-2">
+      <input type="text" name="title_ta" value="{{ edit_event.title_ta|default:'' }}" placeholder="Tamil Title (optional)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="date_display" value="{{ edit_event.date_display|default:'' }}" placeholder="Date (e.g. 29 Oct 2026)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="iso_date" value="{{ edit_event.iso_date|default:'2026-10-29' }}" placeholder="YYYY-MM-DD" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="category" value="{{ edit_event.category|default:'Sports' }}" placeholder="Category (Technical / Cultural / Sports)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="organised_by" value="{{ edit_event.organised_by|default:'JKKMCT' }}" placeholder="Department / Organised By" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="venue" value="{{ edit_event.venue|default:'Main Auditorium / Campus Ground' }}" placeholder="Venue" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <select name="status" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="published" {% if not edit_event or edit_event.status == 'published' %}selected{% endif %}>Published</option>
+        <option value="draft" {% if edit_event and edit_event.status == 'draft' %}selected{% endif %}>Draft</option>
+      </select>
+      <div class="md:col-span-2 flex items-center gap-2">
+        <select id="ev_hero_id" name="hero_image_id" class="flex-1 px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          <option value="">-- Optional Hero Image from Media Library --</option>
+          {% for m in media_options %}<option value="{{ m.id }}" {% if edit_event and edit_event.hero_image_id == m.id %}selected{% endif %}>{{ m.title }}</option>{% endfor %}
+        </select>
+        <button type="button" data-media-pick-target="ev_hero_id" class="px-3 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Browse</button>
+      </div>
+      <label class="flex items-center gap-2 font-bold"><input type="checkbox" name="date_confirmed" {% if not edit_event or edit_event.date_confirmed %}checked{% endif %}> Date Confirmed</label>
+      <textarea name="summary" rows="2" placeholder="Event summary..." class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-3">{{ edit_event.summary|default:'' }}</textarea>
+      <textarea name="description" rows="3" placeholder="Full description..." class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-3">{{ edit_event.description|default:'' }}</textarea>
+      <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold w-max">Save Event</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+        <th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Category</th><th class="py-2 pr-3">Status</th><th class="py-2">Actions</th>
+      </tr></thead>
+      <tbody class="divide-y divide-[#E2E6EC]">
+        {% for ev in events_list %}
+        <tr>
+          <td class="py-2.5 pr-3 font-bold text-[#1B2A4A]">{{ ev.title }}</td>
+          <td class="py-2.5 pr-3">{{ ev.date_display }}</td>
+          <td class="py-2.5 pr-3">{{ ev.category }}</td>
+          <td class="py-2.5 pr-3">{{ ev.get_status_display }}</td>
+          <td class="py-2.5 flex items-center gap-2"><a href="?edit_event={{ ev.id }}" class="underline font-bold text-[#1B2A4A]">Edit</a> <a href="/events/{{ ev.slug }}/" target="_blank" rel="noopener" class="underline text-[#5A6472]">View ↗</a> {% if can_edit_content %}<form method="post" class="inline" onsubmit="return confirm('Delete this event?');">{% csrf_token %}<input type="hidden" name="action" value="delete_event"><input type="hidden" name="event_id" value="{{ ev.id }}"><button type="submit" class="text-red-700 underline font-bold">Del</button></form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% elif tab == 'import_export' %}
+  <div class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4 max-w-2xl text-xs">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A]">Import News &amp; Circulars (CSV / .xlsx)</h2>
+    <p class="text-[#5A6472]">Columns supported: <code>title</code>, <code>category</code>, <code>department</code>, <code>published_date</code>, <code>summary</code>, <code>pdf_url</code>, <code>status</code>. Duplicate titles are automatically skipped.</p>
+    {% if can_edit_content %}
+    <form method="post" enctype="multipart/form-data" class="space-y-3">
+      {% csrf_token %}<input type="hidden" name="action" value="import_news_file">
+      <input type="file" name="import_file" accept=".csv,.xlsx" required class="block w-full p-3 rounded-lg border border-dashed border-[#1B2A4A] bg-[#F4F6F8]">
+      <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold">Import File</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <!-- News & Special Days Create/Edit Form -->
+  {% if can_edit_content %}
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm">
+    <h2 class="font-display font-bold text-lg text-[#1B2A4A] mb-3">{% if edit_news %}Edit News: {{ edit_news.title }}{% else %}Add News / Circular / Special Day{% endif %}</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      {% csrf_token %}<input type="hidden" name="action" value="save_news">{% if edit_news %}<input type="hidden" name="news_id" value="{{ edit_news.id }}">{% endif %}
+      <input type="text" name="title" value="{{ edit_news.title|default:'' }}" required placeholder="Headline (English)" class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-2">
+      <input type="text" name="title_ta" value="{{ edit_news.title_ta|default:'' }}" placeholder="Tamil Headline (optional)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="category" value="{{ edit_news.category|default:'News' }}" placeholder="Category (Circular / Placement / Hackathon)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="department" value="{{ edit_news.department|default:'JKKMCT' }}" placeholder="Department" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <input type="text" name="published_date" value="{{ edit_news.published_date|default:'' }}" placeholder="Published Date (e.g. 01 Dec 2026)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <select name="status" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="published" {% if edit_news and edit_news.status == 'published' %}selected{% endif %}>Publish Immediately</option>
+        <option value="draft" {% if edit_news and edit_news.status == 'draft' %}selected{% endif %}>Save as Draft</option>
+        <option value="scheduled" {% if edit_news and edit_news.status == 'scheduled' %}selected{% endif %}>Schedule Publish Date</option>
+      </select>
+      <input type="text" name="publish_at" placeholder="YYYY-MM-DD HH:MM (if scheduled)" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <label class="flex items-center gap-2 font-bold text-[#1B2A4A]"><input type="checkbox" name="is_special_day" {% if edit_news.is_special_day or tab == 'special_days' %}checked{% endif %}> Special Day / Celebration</label>
+      <div class="flex items-center gap-2">
+        <select id="news_img_id" name="featured_image_id" class="flex-1 px-3 py-2 rounded-lg border border-[#D4DAE3]">
+          <option value="">-- Optional Featured Image --</option>
+          {% for m in media_options %}<option value="{{ m.id }}" {% if edit_news and edit_news.featured_image_id == m.id %}selected{% endif %}>{{ m.title }}</option>{% endfor %}
+        </select>
+        <button type="button" data-media-pick-target="news_img_id" class="px-3 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Browse</button>
+      </div>
+      <select name="pdf_document_id" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">-- Optional Vault PDF --</option>
+        {% for d in docs_list %}<option value="{{ d.id }}" {% if edit_news and edit_news.pdf_document_id == d.id %}selected{% endif %}>{{ d.title }}</option>{% endfor %}
+      </select>
+      <input type="url" name="external_pdf_url" value="{{ edit_news.external_pdf_url|default:'' }}" placeholder="Or Verified External PDF URL" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <textarea name="summary" rows="2" placeholder="Summary / Lead sentence..." class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-3">{{ edit_news.summary|default:'' }}</textarea>
+      <textarea name="body_html" rows="3" placeholder="Full Article Body (English)" class="px-3 py-2 rounded-lg border border-[#D4DAE3] md:col-span-3">{{ edit_news.body_html|default:'' }}</textarea>
+      <div class="md:col-span-3 flex flex-wrap gap-2">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#C9A227] text-[#1B2A4A] font-bold cursor-pointer">Save &amp; Apply Status</button>
+        <button type="submit" name="save_and_preview" value="1" class="px-5 py-2.5 rounded-lg bg-[#1B2A4A] text-white font-bold cursor-pointer">Save &amp; Preview Before Publish</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  <!-- Filter & Bulk Table -->
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <form method="get" class="flex flex-wrap gap-2 text-xs">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search headline, dept, date..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <select name="category" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c }}" {% if cat_filter == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+      <select name="status" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">All Statuses</option>
+        <option value="published" {% if status_filter == 'published' %}selected{% endif %}>Published</option>
+        <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+        <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>Scheduled</option>
+      </select>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Filter</button>
+    </form>
+
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="bulk_news">
+      {% if can_edit_content %}
+      <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+        <select name="bulk_op" class="px-3 py-1.5 rounded border border-[#D4DAE3]">
+          <option value="">Bulk Action...</option>
+          <option value="publish">Publish Selected</option>
+          <option value="draft">Move to Draft</option>
+          <option value="delete">Delete Selected</option>
+        </select>
+        <button type="submit" onclick="return confirm('Apply bulk action to selected items?');" class="px-3 py-1.5 rounded bg-[#1B2A4A] text-white font-bold">Apply</button>
+      </div>
+      {% endif %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+            <th class="py-2 pr-2">Sel</th><th class="py-2 pr-3">Headline</th><th class="py-2 pr-3">Category / Dept</th><th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Status</th><th class="py-2">Actions</th>
+          </tr></thead>
+          <tbody class="divide-y divide-[#E2E6EC]">
+            {% for n in news_page %}
+            <tr>
+              <td class="py-2 pr-2"><input type="checkbox" name="selected_ids" value="{{ n.id }}"></td>
+              <td class="py-2 pr-3 font-bold text-[#1B2A4A]">{{ n.title }}</td>
+              <td class="py-2 pr-3">{{ n.category }} • {{ n.department }}</td>
+              <td class="py-2 pr-3 whitespace-nowrap">{{ n.published_date }}</td>
+              <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded font-bold {% if n.status == 'published' %}bg-green-100 text-green-800{% elif n.status == 'draft' %}bg-amber-100 text-amber-800{% else %}bg-blue-100 text-blue-800{% endif %}">{{ n.get_status_display }}</span></td>
+              <td class="py-2 whitespace-nowrap space-x-2"><a href="?edit_news={{ n.id }}" class="font-bold text-[#1B2A4A] underline">Edit</a> <a href="?preview_news={{ n.id }}" class="text-[#5A6472] underline">Preview</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    {% if news_page.paginator.num_pages > 1 %}
+    <div class="flex items-center justify-between text-xs pt-2">
+      <span>Page {{ news_page.number }} of {{ news_page.paginator.num_pages }}</span>
+      <div class="flex gap-2">
+        {% if news_page.has_previous %}<a href="?page={{ news_page.previous_page_number }}&q={{ q|urlencode }}&category={{ cat_filter|urlencode }}&status={{ status_filter }}" class="px-3 py-1 rounded border">Previous</a>{% endif %}
+        {% if news_page.has_next %}<a href="?page={{ news_page.next_page_number }}&q={{ q|urlencode }}&category={{ cat_filter|urlencode }}&status={{ status_filter }}" class="px-3 py-1 rounded border">Next</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

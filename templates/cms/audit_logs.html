@@ -1,0 +1,45 @@
+{% extends "cms/base_cms.html" %}
+{% block title %}Audit Logs (Immutable) — JKKMCT Admin Console{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div>
+      <h1 class="font-display font-bold text-2xl text-[#1B2A4A]">{{ page_title }}</h1>
+      <p class="text-xs sm:text-sm text-[#5A6472]">{{ page_subtitle }}</p>
+    </div>
+    <a href="?export=csv" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white text-xs font-bold w-max">Export Audit Trail CSV</a>
+  </div>
+
+  <section class="bg-white rounded-xl border border-[#E2E6EC] p-5 shadow-sm space-y-4">
+    <form method="get" class="flex flex-wrap gap-2 text-xs">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search actor email, summary, model..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-[#D4DAE3]">
+      <select name="action_type" class="px-3 py-2 rounded-lg border border-[#D4DAE3]">
+        <option value="">All Actions</option>
+        {% for a in actions %}<option value="{{ a }}" {% if action_filter == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-[#1B2A4A] text-white font-bold">Filter</button>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead><tr class="border-b border-[#E2E6EC] text-[#5A6472] uppercase font-mono text-[10px]">
+          <th class="py-2 pr-3">Timestamp</th><th class="py-2 pr-3">Actor &amp; Role</th><th class="py-2 pr-3">Action</th><th class="py-2 pr-3">Target</th><th class="py-2">Summary</th>
+        </tr></thead>
+        <tbody class="divide-y divide-[#E2E6EC]">
+          {% for log in logs_page %}
+          <tr>
+            <td class="py-2 pr-3 font-mono text-[11px] whitespace-nowrap">{{ log.created_at|date:"d M Y H:i:s" }}</td>
+            <td class="py-2 pr-3"><p class="font-bold text-[#1B2A4A]">{{ log.actor_email }}</p><p class="text-[10px] font-mono uppercase text-[#5A6472]">{{ log.actor_role }} • {{ log.ip_address }}</p></td>
+            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded bg-[#F4F6F8] font-mono font-bold uppercase">{{ log.action }}</span></td>
+            <td class="py-2 pr-3">{{ log.model_name }} #{{ log.object_id }}</td>
+            <td class="py-2">{{ log.summary }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="py-6 text-center text-[#5A6472]">No audit log entries recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

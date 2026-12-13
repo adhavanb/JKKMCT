@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contact Us — Campus Directory, Map &amp; Admission Helpline | JKKMCT{% endblock %}
+{% block meta_description %}Contact J.K.K. Munirajah College of Technology (Autonomous), T.N. Palayam, Gobichettipalayam, Erode 638506. Office 04285-260754/55, Admission WhatsApp 7010262520, COE 9944221667, Placement 9566951629.{% endblock %}
+{% block content %}
+{% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en="Contact Us" page_ta="தொடர்பு கொள்ள" title_en="Contact J.K.K. Munirajah College of Technology" title_ta="கல்லூரியைத் தொடர்பு கொள்ள" subtitle_en="T.N. Palayam Post, Gobichettipalayam Taluk, Erode District — 638506" subtitle_ta="டி.என். பாளையம், கோபிச்செட்டிபாளையம், ஈரோடு — 638506" %}
+
+<section class="about-page relative overflow-hidden py-14 sm:py-20">
+  <img src="{% static 'img/web-bg/bg-white-facets.webp' %}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none">
+  <div class="about-shell relative z-10 space-y-8 sm:space-y-10">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+
+      <div class="lg:col-span-5 space-y-5">
+        <div data-tilt-3d class="rounded-[28px] border border-gold/25 bg-[#0d2038] p-6 text-paper shadow-[0_28px_70px_-40px_rgba(10,25,47,0.9)] sm:p-7">
+          <p class="section-eyebrow-dark">Official Contact Directory</p>
+          <h2 class="mt-1 font-display text-2xl font-extrabold text-white">Campus Contacts</h2>
+          <div class="section-rule mb-4"></div>
+          <div class="space-y-3.5 text-sm leading-relaxed">
+            <p><strong class="text-white">College Office:</strong> {{ cms_settings.office_phone|default:"04285-260754 / 55" }}</p>
+            <p><strong class="text-white">Admission Contact:</strong> {{ cms_settings.admission_landline|default:"04285-260755" }}</p>
+            <p><strong class="text-white">Admission Mobile &amp; WhatsApp:</strong> <a href="https://wa.me/91{{ cms_settings.admission_helpline|default:'7010262520' }}" target="_blank" rel="noopener" class="break-words text-[var(--gold-light)] underline decoration-gold/50 underline-offset-4">{{ cms_settings.admission_helpline|default:"7010262520" }}</a></p>
+            <p><strong class="text-white">Controller of Examinations ({{ cms_settings.coe_name|default:"Dr. S. B. Manoojkumaar" }}):</strong> <a href="mailto:{{ cms_settings.coe_email|default:'coe@jkkmct.edu.in' }}" class="break-words text-[var(--gold-light)] underline decoration-gold/50 underline-offset-4">{{ cms_settings.coe_email|default:"coe@jkkmct.edu.in" }}</a> • {{ cms_settings.coe_phone|default:"9944221667" }}</p>
+            <p><strong class="text-white">Placement Cell ({{ cms_settings.placement_officer_name|default:"Mr.M.K.SATHISH" }}):</strong> <a href="mailto:{{ cms_settings.placement_email|default:'placementcell@jkkmct.edu.in' }}" class="break-words text-[var(--gold-light)] underline decoration-gold/50 underline-offset-4">{{ cms_settings.placement_email|default:"placementcell@jkkmct.edu.in" }}</a> • {{ cms_settings.placement_officer_phone|default:"9566951629" }}</p>
+            <p><strong class="text-white">Principal Email:</strong> <a href="mailto:{{ cms_settings.general_email|default:'principal@jkkmct.edu.in' }}" class="break-words text-[var(--gold-light)] underline decoration-gold/50 underline-offset-4">{{ cms_settings.general_email|default:"principal@jkkmct.edu.in" }}</a></p>
+          </div>
+        </div>
+
+        <div class="pro-card overflow-hidden">
+          <img src="{% static 'img/campus-main.webp' %}" alt="JKKMCT Campus T.N. Palayam" loading="lazy" class="aspect-[3/2] w-full object-cover">
+          <div class="p-5 text-xs leading-relaxed text-slate-muted">
+            <p class="font-display text-sm font-extrabold text-navy-900">Campus Location</p>
+            <p class="mt-1">{{ cms_settings.address_en|default:"T.N. Palayam Post, Gobichettipalayam Taluk, Erode District — 638506" }} ({{ cms_settings.campus_acres|default:"23.58 acres" }}).</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="contact-form" method="post" class="contact-shell lg:col-span-7 rounded-[28px] border border-[var(--rule-light)] p-6 shadow-[var(--shadow-card)] sm:p-9 lg:p-10">
+        {% csrf_token %}
+        <input type="hidden" name="captcha_expected" value="1">
+        <div>
+          <p class="section-eyebrow">Direct Enquiry</p>
+          <h2 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">Send a Message</h2>
+          <div class="section-rule"></div>
+        </div>
+
+        {% if submitted %}
+        <p role="status" class="mt-4 rounded-xl border-l-4 border-gold bg-mist p-4 text-sm font-semibold text-navy-900">Message received. Our office will respond shortly.</p>
+        {% elif captcha_error %}
+        <p role="alert" class="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-medium text-red-900">Incorrect verification answer. Please try again.</p>
+        {% endif %}
+
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="c-name" class="mb-1 block text-xs font-semibold text-navy-900">Your Name *</label>
+            <input id="c-name" name="name" type="text" required class="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm">
+          </div>
+          <div>
+            <label for="c-email" class="mb-1 block text-xs font-semibold text-navy-900">Email Address *</label>
+            <input id="c-email" name="email" type="email" required class="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm">
+          </div>
+          <div>
+            <label for="c-phone" class="mb-1 block text-xs font-semibold text-navy-900">Phone / Mobile Number *</label>
+            <input id="c-phone" name="phone" type="tel" required pattern="[0-9]{10}" placeholder="10-digit number" class="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm">
+          </div>
+          <div>
+            <label for="c-subject" class="mb-1 block text-xs font-semibold text-navy-900">Subject *</label>
+            <input id="c-subject" name="subject" type="text" required placeholder="Admissions / COE / Placement / General" class="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label for="c-msg" class="mb-1 block text-xs font-semibold text-navy-900">Message *</label>
+          <textarea id="c-msg" name="message" rows="4" required class="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="c-captcha" class="mb-1 block text-xs font-semibold text-navy-900">Security Check: What is {{ captcha_question }}? *</label>
+            <input id="c-captcha" name="captcha_answer" type="text" required inputmode="numeric" placeholder="Enter sum" class="w-full rounded-xl border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-start gap-2.5 text-xs leading-relaxed text-ink">
+          <input id="c-consent" type="checkbox" required class="mt-0.5 h-4 w-4 accent-[#0A192F]">
+          <label for="c-consent">I consent to JKKMCT responding to this enquiry under India's Digital Personal Data Protection Act, 2023.</label>
+        </div>
+        <button type="submit" class="btn-gold mt-5 px-6 py-3">Send Message</button>
+      </form>
+    </div>
+
+    <div class="pro-card overflow-hidden p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="section-eyebrow">Location Map</p>
+          <h2 class="mt-1 font-display text-xl font-extrabold text-navy-900 sm:text-2xl">Campus Route &amp; Directions</h2>
+        </div>
+        <a href="https://maps.google.com/?q=JKK+Munirajah+College+of+Technology+T.N.Palayam" target="_blank" rel="noopener" class="gold-rule-link text-xs">Open in Google Maps ↗</a>
+      </div>
+      <div class="mt-4 aspect-[21/9] min-h-[280px] overflow-hidden rounded-2xl border border-[var(--border)]">
+        <iframe title="JKKMCT Campus Location Google Map" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3909.450422299973!2d77.39330907482665!3d11.519512245048537!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba93ca0cc8a202f%3A0x69a8d60f35274d20!2sJKK%20Munirajah%20College%20of%20Technology!5e0!3m2!1sen!2sin!4v1720159194522!5m2!1sen!2sin" class="h-full w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

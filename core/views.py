@@ -376,6 +376,7 @@ def departments_list(request, level=None):
         if is_pg:
             pg_depts.append(item)
 
+    all_depts.sort(key=lambda x: _UG_RANK_MAP.get(x.get('slug', ''), (999,))[0])
     ug_depts.sort(key=lambda x: _UG_RANK_MAP.get(x.get('slug', ''), (999,))[0])
     filtered = ug_depts if active_level == 'UG' else pg_depts if active_level == 'PG' else all_depts
     return render(request, 'core/departments_list.html', {
@@ -887,15 +888,46 @@ _DEPT_ROADMAPS = {
 }
 
 
+_DEPT_HERO_HOD_IMG = {
+    'cse-cyber-security': 'img/hod-cyber.jpg',
+    'artificial-intelligence-data-science': '',   # e.g. 'img/hod-aids.jpg'
+    'computer-science-and-engineering': '',       # e.g. 'img/hod-cse.jpg'
+    'information-technology': '',                 # e.g. 'img/hod-it.jpg'
+    'electronics-communication-engineering': '',  # e.g. 'img/hod-ece.jpg'
+    'electrical-and-electronics-engineering': '', # e.g. 'img/hod-eee.jpg'
+    'mechanical-engineering': 'img/hod-mech.jpg',
+    'automobile-engineering': '',                 # e.g. 'img/hod-auto.jpg'
+    'civil-engineering': '',                      # e.g. 'img/hod-civil.jpg'
+    'science-and-humanities': '',                 # e.g. 'img/hod-sh.jpg'
+    'management-studies': '',                     # e.g. 'img/hod-mba.jpg'
+    'computer-application': '',                   # e.g. 'img/hod-mca.jpg'
+}
+
+
 def department_detail(request, slug):
     d = load_site_data()
     dept = next((item for item in d['departments'] if item['slug'] == slug), None)
     if not dept:
         raise Http404
+    ordered_depts = sorted(d['departments'], key=lambda x: _UG_RANK_MAP.get(x.get('slug', ''), (999,))[0])
+    dept_intake = ''
+    if dept.get('matching_courses'):
+        dept_intake = f"{dept['matching_courses'][0].get('intake', '')} Seats".strip()
+    elif dept.get('intake'):
+        dept_intake = f"{dept['intake']} Seats"
+    elif slug in _UG_DEPT_TAGS:
+        import re as _re
+        m_seats = _re.search(r'(\d+\s*Seats)', _UG_DEPT_TAGS[slug][0], _re.I)
+        if m_seats:
+            dept_intake = m_seats.group(1)
+    from .career_roadmaps import get_dept_step_roadmap
     return render(request, 'core/department_detail.html', {
         'dept': dept,
-        'all_departments': d['departments'],
+        'all_departments': ordered_depts,
         'career_roadmap': _DEPT_ROADMAPS.get(slug),
+        'step_roadmap': get_dept_step_roadmap(slug),
+        'dept_intake': dept_intake,
+        'hod_hero_img': _DEPT_HERO_HOD_IMG.get(slug, ''),
     })
 
 

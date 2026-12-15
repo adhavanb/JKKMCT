@@ -2,13 +2,13 @@
 {% load static rich_text %}
 {% block title %}{{ desk.title_en }} — JKKMCT{% endblock %}
 {% block content %}
-{% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}
+{% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower or 'director' in desk.title_en|lower or 'principal' in desk.title_en|lower %}
 {% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en=desk.title_en page_ta=desk.title_ta title_en=desk.title_en title_ta=desk.title_ta subtitle_en=desk.person subtitle_ta=desk.person hide_building=True %}
 {% else %}
 {% include "components/page_hero_3d.html" with section_en="About Us" section_ta="எங்களைப் பற்றி" page_en=desk.title_en page_ta=desk.title_ta title_en=desk.title_en title_ta=desk.title_ta subtitle_en=desk.person subtitle_ta=desk.person %}
 {% endif %}
 
-<section class="about-page relative overflow-hidden {% if 'founder' in desk.title_en|lower %}bg-[#E6E8EB]{% elif 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}bg-white{% endif %} py-14 sm:py-20">
+<section class="about-page relative overflow-hidden {% if 'founder' in desk.title_en|lower %}bg-[#E6E8EB]{% elif 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower or 'director' in desk.title_en|lower or 'principal' in desk.title_en|lower %}bg-white{% endif %} py-14 sm:py-20">
   {% if 'founder' in desk.title_en|lower %}
   <img src="{% static 'img/founder-desk-j.jpg' %}" alt="" aria-hidden="true"
     class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
@@ -18,14 +18,20 @@
   {% elif 'secretary' in desk.title_en|lower %}
   <img src="{% static 'img/secretary-desk-k.jpg' %}" alt="" aria-hidden="true"
     class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
+  {% elif 'director' in desk.title_en|lower %}
+  <img src="{% static 'img/director-research-desk-m.jpg' %}" alt="" aria-hidden="true"
+    class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
+  {% elif 'principal' in desk.title_en|lower %}
+  <img src="{% static 'img/principal-desk-ct.jpg' %}" alt="" aria-hidden="true"
+    class="hidden lg:block absolute top-0 left-0 w-full h-auto object-contain object-top pointer-events-none select-none">
   {% endif %}
   <div class="about-shell relative z-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-      <aside class="desk-sticky {% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}lg:col-span-5{% else %}lg:col-span-4{% endif %} space-y-5">
-        {% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}
+      <aside class="desk-sticky {% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower or 'director' in desk.title_en|lower or 'principal' in desk.title_en|lower %}lg:col-span-5{% else %}lg:col-span-4{% endif %} space-y-5">
+        {% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower or 'director' in desk.title_en|lower or 'principal' in desk.title_en|lower %}
         <div class="lg:hidden overflow-hidden rounded-xl mb-4">
-          <img src="{% if 'founder' in desk.title_en|lower %}{% static 'img/founder-desk-j.jpg' %}{% elif 'chairman' in desk.title_en|lower %}{% static 'img/chairman-desk-k.jpg' %}{% else %}{% static 'img/secretary-desk-k.jpg' %}{% endif %}" alt="{{ desk.person }} — JKKMCT" class="w-full h-auto object-cover object-top">
+          <img src="{% if 'founder' in desk.title_en|lower %}{% static 'img/founder-desk-j.jpg' %}{% elif 'chairman' in desk.title_en|lower %}{% static 'img/chairman-desk-k.jpg' %}{% elif 'secretary' in desk.title_en|lower %}{% static 'img/secretary-desk-k.jpg' %}{% elif 'director' in desk.title_en|lower %}{% static 'img/director-research-desk-m.jpg' %}{% else %}{% static 'img/principal-desk-ct.jpg' %}{% endif %}" alt="{{ desk.person }} — JKKMCT" class="w-full h-auto object-cover object-top">
         </div>
         <div class="hidden lg:block lg:h-[360px]" aria-hidden="true"></div>
         {% else %}
@@ -83,7 +89,7 @@
         </div>
       </aside>
 
-      <div class="{% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower %}lg:col-span-7{% else %}lg:col-span-8{% endif %} space-y-8">
+      <div class="{% if 'founder' in desk.title_en|lower or 'chairman' in desk.title_en|lower or 'secretary' in desk.title_en|lower or 'director' in desk.title_en|lower or 'principal' in desk.title_en|lower %}lg:col-span-7{% else %}lg:col-span-8{% endif %} space-y-8">
         <article id="desk-message" class="desk-message reveal-once pt-2 pb-4">
           <div class="pb-4 border-b border-[#C7D7F5]/60">
             <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
@@ -101,15 +107,23 @@
 
         {% if desk.institutions %}
         <section class="reveal-once rounded-[28px] border border-[#C8D9F0] border-t-4 border-t-gold bg-[#EEF5FF] p-6 shadow-[var(--shadow-card)] sm:p-8">
-          <div class="flex items-start gap-3">
-            <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
-            <h3 class="font-display text-xl font-extrabold text-navy-900 sm:text-2xl">
-              <span class="lang-only-en">Annai J.K.K. Sampoorani Ammal Charitable Trust Institutions</span>
-              <span class="lang-only-ta font-ta-display">அறக்கட்டளையின் கல்வி நிறுவனங்கள்</span>
-            </h3>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+              <h3 class="font-display text-xl font-extrabold text-navy-900 sm:text-2xl">
+                <span class="lang-only-en">Annai J.K.K. Sampoorani Ammal Charitable Trust Institutions</span>
+                <span class="lang-only-ta font-ta-display">அறக்கட்டளையின் கல்வி நிறுவனங்கள்</span>
+              </h3>
+            </div>
+            <a href="{% url 'core:about_trust' %}#trust-institutions"
+               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1F2A44] text-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#1F2A44] font-display font-bold text-xs shadow-xs transition-colors shrink-0">
+              <span class="lang-only-en">More</span>
+              <span class="lang-only-ta font-ta-body">மேலும்</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
           <div id="desk-inst-raw" class="hidden">{{ desk.institutions }}</div>
-          <div id="desk-inst-grid" class="mt-4 border-t border-[#C8D9F0] pt-4 space-y-4">
+          <div id="desk-inst-grid" class="mt-4 border-t border-[#C8D9F0] pt-4 overflow-hidden">
             <div class="text-sm leading-relaxed text-ink-muted whitespace-pre-line">{{ desk.institutions }}</div>
           </div>
           <style>
@@ -120,11 +134,25 @@
               60% { background-color: #F59E0B; color: #1F2A44; border-color: #D97706; }
               80% { background-color: #8B5CF6; color: #FFFFFF; border-color: #7C3AED; }
             }
+            @keyframes deskInstMarquee {
+              0% { transform: translateX(0); }
+              100% { transform: translateX(-50%); }
+            }
             .dj-pill {
               animation: djLight 4s infinite ease-in-out;
             }
+            .desk-inst-track {
+              display: flex;
+              width: max-content;
+              gap: 0.65rem;
+              animation: deskInstMarquee 42s linear infinite;
+            }
+            .desk-inst-marquee:hover .desk-inst-track {
+              animation-play-state: paused;
+            }
             @media (prefers-reduced-motion: reduce) {
               .dj-pill { animation: none; background-color: #1F2A44; color: #FFFFFF; border-color: #1F2A44; }
+              .desk-inst-track { animation: none; flex-wrap: wrap; width: auto; }
             }
           </style>
           <script>
@@ -134,31 +162,18 @@
             if (!raw || !out) return;
             const lines = raw.textContent.split('\n').map(l => l.trim()).filter(Boolean);
             if (!lines.length) return;
-            let html = '';
-            let pills = [];
-            const flushPills = () => {
-              if (!pills.length) return;
-              html += '<div class="flex flex-wrap gap-2">' + pills.join('') + '</div>';
-              pills = [];
-            };
+            const items = [];
             let idx = 0;
             lines.forEach(line => {
-              if (/^Our Other Institutions/i.test(line)) {
-                flushPills();
-                html += `<p class="text-xs font-mono text-[#475569]">${line}</p>`;
-                return;
-              }
-              if (line === line.toUpperCase() && /[A-Z]/.test(line)) {
-                flushPills();
-                html += `<h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-[#1F2A44] mt-3 mb-1.5">${line}</h4>`;
-                return;
-              }
+              if (/^Our Other Institutions/i.test(line)) return;
+              if (line === line.toUpperCase() && /[A-Z]/.test(line)) return;
               const delay = ((idx % 8) * 0.45).toFixed(2);
               idx += 1;
-              pills.push(`<span class="dj-pill inline-flex items-center px-3 py-1.5 rounded-md border text-xs font-bold shadow-xs" style="animation-delay: ${delay}s;">${line}</span>`);
+              items.push(`<span class="dj-pill inline-flex items-center px-3.5 py-2 rounded-lg border text-xs font-bold shadow-xs whitespace-nowrap shrink-0" style="animation-delay: ${delay}s;">${line}</span>`);
             });
-            flushPills();
-            out.innerHTML = html;
+            if (!items.length) return;
+            const strip = items.join('');
+            out.innerHTML = `<div class="desk-inst-marquee overflow-hidden py-1"><div class="desk-inst-track">${strip}${strip}</div></div>`;
           });
           </script>
         </section>

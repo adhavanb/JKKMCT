@@ -1,87 +1,819 @@
 {% extends "base.html" %}
-{% load static rich_text %}
-{% block title %}Central Library &amp; Learning Centre (25,000+ Volumes) | JKKMCT{% endblock %}
-{% block meta_description %}JKKMCT Central Library features 25,000 printed volumes, 12,500 titles, 264 journals, DELNET &amp; NDLI access, e-books, e-journals, and open courseware for engineering students.{% endblock %}
+{% load static %}
+{% block title %}Central Library &amp; Learning Centre (25,637+ Volumes) | JKKMCT{% endblock %}
+{% block meta_description %}JKKMCT Central Library features 25,637+ volumes, 3,571+ titles, 88 national &amp; 40 international journals, 1,120+ CDs, DELNET &amp; NDLI access, e-books, e-journals, and open courseware.{% endblock %}
 {% block content %}
-{% include "components/page_hero.html" with section_en="Academics" section_ta="கல்வி" page_en="Learning Centre" page_ta="கற்றல் மையம்" title_en="Central Library & Learning Centre" title_ta="மைய நூலகம் மற்றும் கற்றல் மையம்" subtitle_en="25,000+ Printed Volumes • 12,500 Titles • 264 Journals • OPAC, DELNET & NDLI" subtitle_ta="25,000+ நூல்கள் • 12,500 தலைப்புகள் • 264 ஆய்விதழ்கள் • DELNET & NDLI" %}
+{% include "components/page_hero.html" with section_en="Academics" section_ta="கல்வி" page_en="Learning Centre" page_ta="கற்றல் மையம்" title_en="Central Library & Learning Centre" title_ta="மைய நூலகம் மற்றும் கற்றல் மையம்" subtitle_en="25,637+ Volumes • 3,571+ Titles • 128 Journals • 1,120+ CDs • 9:00 AM – 6:00 PM" subtitle_ta="25,637+ நூல்கள் • 3,571+ தலைப்புகள் • 128 ஆய்விதழ்கள் • 9:00 AM – 6:00 PM" %}
 
-<section class="py-10 sm:py-14 bg-[#FFFFFF]">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-    <div class="lg:col-span-8 space-y-8">
-      <!-- GSAP Animated Stat Counters -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-gsap-stagger>
-        <div data-tilt-3d data-gsap-card class="rounded-2xl bg-[#E8F0FE]/70 border border-[#C7D7F5] border-t-4 border-t-[#F59E0B] p-5 shadow-xs">
-          <div class="font-display font-extrabold text-3xl text-[#1F2A44]" data-gsap-counter="25000">25,000</div>
-          <p class="text-xs font-mono font-bold uppercase text-[#1F2A44]/75 mt-1">Printed Volumes</p>
-        </div>
-        <div data-tilt-3d data-gsap-card class="rounded-2xl bg-[#E8F0FE]/70 border border-[#C7D7F5] border-t-4 border-t-[#1F2A44] p-5 shadow-xs">
-          <div class="font-display font-extrabold text-3xl text-[#1F2A44]" data-gsap-counter="12500">12,500</div>
-          <p class="text-xs font-mono font-bold uppercase text-[#1F2A44]/75 mt-1">Distinct Book Titles</p>
-        </div>
-        <div data-tilt-3d data-gsap-card class="rounded-2xl bg-[#E8F0FE]/70 border border-[#C7D7F5] border-t-4 border-t-[#F59E0B] p-5 shadow-xs">
-          <div class="font-display font-extrabold text-3xl text-[#1F2A44]" data-gsap-counter="264">264</div>
-          <p class="text-xs font-mono font-bold uppercase text-[#1F2A44]/75 mt-1">National &amp; Intl Journals</p>
-        </div>
+<style>
+  /* Formal Academic Palette (Website Theme: Navy #1F2A44, Cobalt #2C69BE, Gold #F59E0B / #FFD44D, Mist #E8F0FE) */
+  .library-stage-wrap {
+    background: radial-gradient(circle at 50% 18%, #FFFFFF 0%, #EDF2FA 58%, #DCE6F5 100%);
+    color: #111827;
+  }
+  .book-stage {
+    perspective: 2400px;
+  }
+  .book-3d {
+    position: relative;
+    width: 100%;
+    max-width: 980px;
+    height: 600px;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .book-3d.is-closed {
+    transform: translateX(-25%);
+  }
+  @media (max-width: 767px) {
+    .book-3d {
+      height: 560px;
+    }
+    .book-3d.is-closed {
+      transform: translateX(0);
+    }
+  }
+
+  /* Individual Flipping Leaf */
+  .leaf {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+    cursor: pointer;
+  }
+  @media (max-width: 767px) {
+    .leaf {
+      width: 100%;
+    }
+  }
+  .leaf.flipped {
+    transform: rotateY(-180deg);
+  }
+  @media (max-width: 767px) {
+    .leaf.flipped {
+      transform: rotateY(-180deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform-style: flat;
+    overflow: hidden;
+  }
+  .face-front {
+    transform: rotateY(0deg) translateZ(1px);
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(to right, #E8F0FE 0%, #F8FAFF 7%, #FFFFFF 100%);
+    box-shadow:
+      inset 14px 0 24px -14px rgba(31, 42, 68, 0.24),
+      4px 10px 26px -4px rgba(31, 42, 68, 0.16);
+    border: 1px solid #C7D7F5;
+    border-left: none;
+  }
+  .face-back {
+    transform: rotateY(180deg) translateZ(1px);
+    border-radius: 16px 0 0 16px;
+    background: linear-gradient(to left, #E8F0FE 0%, #F8FAFF 7%, #FFFFFF 100%);
+    box-shadow:
+      inset -14px 0 24px -14px rgba(31, 42, 68, 0.24),
+      -4px 10px 26px -4px rgba(31, 42, 68, 0.16);
+    border: 1px solid #C7D7F5;
+    border-right: none;
+  }
+  .leaf.flipped .face-front,
+  .leaf:not(.flipped) .face-back {
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s linear 0.42s;
+  }
+  .leaf:not(.flipped) .face-front,
+  .leaf.flipped .face-back {
+    visibility: visible;
+    transition: visibility 0s linear 0.42s;
+  }
+  @media (max-width: 767px) {
+    .face-front {
+      border-radius: 16px;
+      border-left: 1px solid #C7D7F5;
+    }
+    .face-back {
+      border-radius: 16px;
+      border-right: 1px solid #C7D7F5;
+    }
+  }
+
+  /* Hardcover Front: Centered Campus Building Background with Formal Navy Overlay & Text on Top */
+  .hardcover-front {
+    position: relative;
+    background-color: #13223D;
+    border: 1px solid #2C69BE;
+    box-shadow:
+      inset 18px 0 28px -10px rgba(5, 15, 31, 0.72),
+      inset 0 0 0 1px rgba(245, 158, 11, 0.5),
+      12px 18px 36px -8px rgba(15, 23, 42, 0.45);
+  }
+  .hardcover-building-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 43% center;
+    pointer-events: none;
+    user-select: none;
+  }
+  .hardcover-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(13, 25, 48, 0.74) 0%,
+      rgba(19, 36, 68, 0.48) 50%,
+      rgba(13, 25, 48, 0.82) 100%
+    );
+    pointer-events: none;
+  }
+  .hardcover-back {
+    background: linear-gradient(145deg, #1F2A44 0%, #0C2547 58%, #2C69BE 100%);
+    border: 1px solid #2C69BE;
+    box-shadow:
+      inset 18px 0 28px -10px rgba(5, 15, 31, 0.65),
+      inset 0 0 0 1px rgba(245, 158, 11, 0.45),
+      12px 18px 36px -8px rgba(15, 23, 42, 0.45);
+  }
+
+  /* Curled Page Corner Hint */
+  .corner-curl {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, transparent 48%, rgba(31, 42, 68, 0.18) 50%, #E8F0FE 100%);
+    border-top-left-radius: 8px;
+    transition: width 0.2s ease, height 0.2s ease;
+    pointer-events: none;
+  }
+  .leaf:not(.flipped):hover .corner-curl {
+    width: 46px;
+    height: 46px;
+  }
+
+  .book-page-scroll {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #C7D7F5 transparent;
+  }
+  .book-page-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+  .book-page-scroll::-webkit-scrollbar-thumb {
+    background-color: #C7D7F5;
+    border-radius: 9999px;
+  }
+
+  /* Explicit Formal Controls & Pills */
+  .jump-pill {
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+  }
+  .jump-pill.is-active {
+    background-color: #1F2A44;
+    color: #FFD44D;
+    border: 1px solid #1F2A44;
+  }
+  .jump-pill:not(.is-active) {
+    background-color: #FFFFFF;
+    color: #1F2A44;
+    border: 1px solid #C7D7F5;
+  }
+  .jump-pill:not(.is-active):hover {
+    background-color: #E8F0FE;
+    border-color: #2C69BE;
+  }
+
+  .lib-btn-prev {
+    background-color: #FFFFFF;
+    color: #1F2A44;
+    border: 1px solid #C7D7F5;
+  }
+  .lib-btn-prev:hover:not(:disabled) {
+    background-color: #E8F0FE;
+    border-color: #2C69BE;
+  }
+  .lib-btn-next {
+    background-color: #1F2A44;
+    color: #FFFFFF;
+    border: 1px solid #1F2A44;
+  }
+  .lib-btn-next:hover:not(:disabled) {
+    background-color: #2C69BE;
+    border-color: #2C69BE;
+  }
+  .lib-view-btn {
+    background-color: #E8F0FE;
+    color: #1F2A44;
+    border: 1px solid #C7D7F5;
+  }
+  .lib-view-btn:hover {
+    background-color: #1F2A44;
+    color: #FFD44D;
+    border-color: #1F2A44;
+  }
+  .lib-item-card {
+    background-color: #FFFFFF;
+    border: 1px solid #C7D7F5;
+  }
+  .lib-item-card:hover {
+    border-color: #2C69BE;
+  }
+</style>
+
+<!-- Quick Chapter Bar -->
+<div class="bg-white border-b" style="border-color: #C7D7F5;">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-navy-900 flex items-center justify-center shadow-xs shrink-0" style="color: #FFD44D;">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
       </div>
-
-      <!-- Library Overview -->
-      <div class="rounded-2xl bg-[#FFFFFF] border border-[#C7D7F5] p-6 sm:p-8 shadow-xs space-y-4">
-        <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Central Library</p>
-        <h2 class="font-display font-extrabold text-2xl text-[#1F2A44]">
-          <span class="lang-only-en">Learning Centre &amp; Library Overview</span>
-          <span class="lang-only-ta font-ta-display">கற்றல் மையம் மற்றும் நூலக அறிமுகம்</span>
-        </h2>
-        <div class="text-sm sm:text-base text-[#1F2A44]/90 leading-relaxed whitespace-pre-line">{{ learning_centre.overview|default:library_text|rich_html }}</div>
-      </div>
-
-      <!-- Digital Catalog & E-Resources Bento Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" data-gsap-stagger>
-        <div data-tilt-3d data-gsap-card class="rounded-2xl bg-[#FFFFFF] border border-[#C7D7F5] hover:border-[#F59E0B] p-5 shadow-xs">
-          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] mb-3">E-Journals</h3>
-          <ul class="space-y-2 text-xs">
-            {% for item in learning_centre.ejournals_links %}
-            <li><a href="{{ item.url }}" target="_blank" rel="noopener" class="font-bold text-[#1F2A44] hover:text-[#F59E0B] transition-colors">{{ item.name }} →</a></li>
-            {% endfor %}
-          </ul>
+      <div>
+        <div class="font-display font-bold text-sm text-navy-900 leading-tight">
+          <span class="lang-only-en">JKKMCT Central Library</span>
+          <span class="lang-only-ta font-ta-display">JKKMCT மைய நூலகம்</span>
         </div>
-        <div data-tilt-3d data-gsap-card class="rounded-2xl bg-[#FFFFFF] border border-[#C7D7F5] hover:border-[#F59E0B] p-5 shadow-xs">
-          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] mb-3">E-Books</h3>
-          <ul class="space-y-2 text-xs">
-            {% for item in learning_centre.ebooks_links %}
-            <li><a href="{{ item.url }}" target="_blank" rel="noopener" class="font-bold text-[#1F2A44] hover:text-[#F59E0B] transition-colors">{{ item.name }} →</a></li>
-            {% endfor %}
-          </ul>
-        </div>
-        <div data-tilt-3d data-gsap-card class="rounded-2xl bg-[#FFFFFF] border border-[#C7D7F5] hover:border-[#F59E0B] p-5 shadow-xs">
-          <h3 class="font-display font-extrabold text-lg text-[#1F2A44] mb-3">Open Courseware</h3>
-          <ul class="space-y-2 text-xs">
-            {% for item in learning_centre.open_courseware_links %}
-            <li><a href="{{ item.url }}" target="_blank" rel="noopener" class="font-bold text-[#1F2A44] hover:text-[#F59E0B] transition-colors">{{ item.name }} →</a></li>
-            {% endfor %}
-          </ul>
-        </div>
+        <div class="text-[11px] font-mono text-ink-muted">Interactive 3D Catalog Edition</div>
       </div>
     </div>
 
-    <aside class="lg:col-span-4 space-y-5">
-      <figure data-tilt-3d class="aspect-[3/2] rounded-2xl overflow-hidden border border-[#C7D7F5] shadow-xs">
-        <img src="{% static 'img/fac-library.webp' %}" alt="JKKMCT Central Library Collection" loading="lazy" width="900" height="600" class="w-full h-full object-cover">
-      </figure>
-      <div data-tilt-3d class="relative overflow-hidden bg-[#1F2A44] text-white rounded-2xl p-6 space-y-3 shadow-md">
-        <canvas id="ambient-3d-canvas" aria-hidden="true" class="absolute -right-4 -bottom-4 w-28 h-28 pointer-events-none opacity-80"></canvas>
-        <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">Digital Access &amp; Hours</p>
-        <div class="font-display font-extrabold text-3xl text-white">25,000+ Volumes</div>
-        <p class="text-sm text-[#E8F0FE]/90 relative z-10">
-          <span class="lang-only-en">DELNET, National Digital Library of India (NDLI), NPTEL video lectures, and OPAC barcode catalog.</span>
-          <span class="lang-only-ta font-ta-body">DELNET, NDLI, NPTEL காணொளிகள் மற்றும் OPAC டிஜிட்டல் நூலகத் தேடல்.</span>
-        </p>
-        <p class="pt-3 border-t border-white/15 text-xs font-mono text-[#F59E0B] relative z-10">Working Hours: Mon – Sat, 8:45 AM – 4:45 PM</p>
+    <div id="chapter-pills" class="flex items-center gap-1.5 overflow-x-auto py-1"></div>
+  </div>
+</div>
+
+<!-- 3D Flipbook Stage -->
+<section class="library-stage-wrap py-8 sm:py-12 px-4 overflow-x-hidden">
+  <div class="max-w-7xl mx-auto flex flex-col items-center">
+    <div class="book-stage w-full flex justify-center">
+      <div id="book-3d" class="book-3d is-closed"></div>
+    </div>
+
+    <!-- Bottom Book Controls -->
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <button type="button" id="prev-btn" class="lib-btn-prev inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span class="lang-only-en">Flip Back</span>
+        <span class="lang-only-ta font-ta-body">முந்தைய பக்கம்</span>
+      </button>
+
+      <div class="px-4 py-2.5 rounded-xl bg-white text-xs font-mono font-bold text-navy-900 shadow-xs" style="border: 1px solid #C7D7F5;">
+        <span id="page-indicator">Front Cover</span>
       </div>
-    </aside>
+
+      <button type="button" id="next-btn" class="lib-btn-next inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+        <span class="lang-only-en">Flip Page</span>
+        <span class="lang-only-ta font-ta-body">அடுத்த பக்கம்</span>
+        <svg class="w-4 h-4" style="color: #FFD44D;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="mt-3 text-xs text-ink-muted text-center">
+      Click any page or use the buttons / arrow keys (← →) to flip pages in 3D
+    </p>
   </div>
 </section>
+
+<!-- Resource Detail / Quick Access Modal -->
+<div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl" style="border: 1px solid #C7D7F5;">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span id="m-code" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-mist text-navy-900" style="border: 1px solid #C7D7F5;"></span>
+      <button type="button" id="m-close" aria-label="Close modal" class="p-1.5 rounded-lg text-ink-muted hover:bg-mist hover:text-navy-900 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <h3 id="m-title" class="font-display text-xl sm:text-2xl font-extrabold text-navy-900 mb-1"></h3>
+    <p id="m-author" class="text-xs font-mono font-bold mb-4" style="color: #6D4E00;"></p>
+    <div id="m-notes" class="text-sm text-ink leading-relaxed bg-mist/60 p-3.5 rounded-xl mb-5 max-h-56 overflow-y-auto whitespace-pre-line" style="border: 1px solid #C7D7F5;"></div>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="m-cancel" class="px-4 py-2 rounded-lg text-xs font-bold text-ink-muted hover:bg-mist hover:text-navy-900 cursor-pointer">Close</button>
+      <a id="m-open-link" href="#" target="_blank" rel="noopener" class="hidden btn-gold text-xs py-2 px-4">Open Portal ↗</a>
+      <button type="button" id="m-reserve" class="lib-btn-next px-4 py-2 rounded-lg text-xs font-bold cursor-pointer">Bookmark / Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-navy-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2" style="border: 1px solid #F59E0B;">
+  <svg class="w-4 h-4 shrink-0" style="color: #FFD44D;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  </svg>
+  <span id="toast-msg">Done!</span>
+</div>
+
+{{ learning_centre|json_script:"library-data" }}
+{{ library_text|json_script:"library-text-data" }}
 {% endblock %}
 
 {% block extra_scripts %}
-<script type="module" src="{% static 'js/ambient-3d.js' %}"></script>
+<script>
+(function () {
+  const lcData = JSON.parse(document.getElementById('library-data')?.textContent || '{}');
+  const libraryText = JSON.parse(document.getElementById('library-text-data')?.textContent || '""');
+
+  const esc = (s) => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const ejournals = Array.isArray(lcData.ejournals_links) ? lcData.ejournals_links : [];
+  const ebooks = Array.isArray(lcData.ebooks_links) ? lcData.ebooks_links : [];
+  const courseware = Array.isArray(lcData.open_courseware_links) ? lcData.open_courseware_links : [];
+  const overview = lcData.overview || libraryText || 'Central Library & Learning Centre at J.K.K. Munirajah College of Technology.';
+
+  const ITEMS = {
+    'OVERVIEW': {
+      code: 'LIB-01 · Collection',
+      title: 'Learning Centre & Library Overview',
+      author: '25,637+ Volumes • 3,571+ Titles • 128 Journals',
+      status: 'Overview',
+      notes: overview,
+      url: ''
+    },
+    'OPAC': {
+      code: 'LIB-02 · OPAC Policy',
+      title: 'Online Public Access Catalog (OPAC)',
+      author: 'S&T Collection Policy, Objectives & Vision',
+      status: 'Digital Catalog',
+      notes: libraryText || overview,
+      url: ''
+    }
+  };
+
+  ejournals.forEach((item, idx) => {
+    const key = `JRN-${idx + 1}`;
+    ITEMS[key] = {
+      code: `JRN-0${idx + 1} · E-Journal`,
+      title: item.name,
+      author: 'Peer-Reviewed Electronic Journal Portal',
+      status: 'Campus & Portal Access',
+      notes: `Access ${item.name} for full-text research articles, IEEE/S&T literature, and peer-reviewed publications via the JKKMCT Learning Centre.`,
+      url: item.url || ''
+    };
+  });
+
+  ebooks.forEach((item, idx) => {
+    const key = `EBK-${idx + 1}`;
+    ITEMS[key] = {
+      code: `EBK-0${idx + 1} · E-Books`,
+      title: item.name,
+      author: 'Digital Library & E-Book Consortium',
+      status: '24/7 Digital Access',
+      notes: `Browse academic e-books, engineering reference handbooks, and inter-library loan resources on ${item.name}.`,
+      url: item.url || ''
+    };
+  });
+
+  courseware.forEach((item, idx) => {
+    const key = `OCW-${idx + 1}`;
+    ITEMS[key] = {
+      code: `OCW-0${idx + 1} · Courseware`,
+      title: item.name,
+      author: 'Open Learning & MOOC Platform',
+      status: 'Open Access',
+      notes: `Explore video lectures, certification courses, and open educational materials hosted on ${item.name}.`,
+      url: item.url || ''
+    };
+  });
+
+  const renderItemRows = (keys) => keys.map((key) => {
+    const it = ITEMS[key];
+    return `
+      <div class="lib-item-card p-3 rounded-xl transition-colors flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[10px] font-mono font-bold" style="color: #6D4E00;">${esc(it.code)}</div>
+          <div class="font-bold text-xs sm:text-sm text-navy-900 truncate">${esc(it.title)}</div>
+          <div class="text-[11px] text-ink-muted truncate">${esc(it.author)}</div>
+        </div>
+        <button type="button" data-item="${esc(key)}" class="lib-view-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer">
+          View
+        </button>
+      </div>`;
+  }).join('');
+
+  const ejournalKeys = ejournals.map((_, i) => `JRN-${i + 1}`);
+  const ebookKeys = ebooks.map((_, i) => `EBK-${i + 1}`);
+  const coursewareKeys = courseware.map((_, i) => `OCW-${i + 1}`);
+
+  const crestSrc = "{% static 'img/jkkmct-crest.png' %}";
+  const libraryPhotoSrc = "{% static 'img/fac-library.webp' %}";
+  const buildingCoverSrc = "{% static 'img/library-building-cover.jpg' %}";
+
+  const LEAVES = [
+    {
+      label: 'Cover',
+      front: `
+        <div class="h-full hardcover-front p-7 sm:p-9 flex flex-col justify-between text-white select-none">
+          <img src="${buildingCoverSrc}" alt="" aria-hidden="true" class="hardcover-building-bg">
+          <div class="hardcover-scrim"></div>
+          <div class="relative z-10 flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-[0.2em]" style="color: #FFD44D;">
+            <span>Est. 2008</span>
+            <span>JKKMCT • Autonomous</span>
+          </div>
+          <div class="relative z-10 my-auto text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center p-2" style="background-color: rgba(15, 27, 51, 0.72); border: 1px solid rgba(255, 212, 77, 0.55);">
+              <img src="${crestSrc}" alt="JKKMCT Crest" class="w-full h-full object-contain">
+            </div>
+            <div class="text-[11px] font-mono font-bold uppercase tracking-[0.22em] mb-2" style="color: #FFD44D; text-shadow: 0 2px 8px rgba(0,0,0,0.65);">NAAC 'A' Grade • Anna University</div>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white leading-tight mb-3" style="text-shadow: 0 3px 16px rgba(0,0,0,0.75);">
+              Central Academic Library
+            </h2>
+            <div class="w-16 h-0.5 mx-auto mb-3.5" style="background-color: #F59E0B;"></div>
+            <p class="text-xs max-w-xs mx-auto leading-relaxed" style="color: #F8FAFF; text-shadow: 0 2px 10px rgba(0,0,0,0.8);">
+              25,637+ volumes, 3,571+ titles, 88 national &amp; 40 international journals, 1,120+ CDs, OPAC &amp; DELNET.
+            </p>
+          </div>
+          <div class="relative z-10 flex items-center justify-between pt-4 text-xs" style="border-top: 1px solid rgba(255,255,255,0.22); color: #FFD44D;">
+            <span>9:00 AM – 6:00 PM</span>
+            <span class="inline-flex items-center gap-1 font-bold">Open Book →</span>
+          </div>
+        </div>
+      `,
+      back: `
+        <div class="h-full p-6 sm:p-7 flex flex-col justify-between book-page-scroll">
+          <div>
+            <div class="text-[11px] font-mono font-bold uppercase tracking-widest mb-1" style="color: #6D4E00;">1. General &amp; Collection</div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-navy-900 mb-3">Welcome to JKKMCT Library</h2>
+            <figure class="aspect-[16/7] rounded-xl overflow-hidden mb-3.5" style="border: 1px solid #C7D7F5;">
+              <img src="${libraryPhotoSrc}" alt="JKKMCT Central Library" class="w-full h-full object-cover">
+            </figure>
+            <div class="grid grid-cols-2 gap-2 mb-3.5">
+              <div class="p-2.5 rounded-xl bg-mist/70" style="border: 1px solid #C7D7F5; border-top: 3px solid #F59E0B;">
+                <div class="font-display text-lg font-extrabold text-navy-900">25,637+</div>
+                <div class="text-[10px] font-mono font-bold text-ink-muted">Book Volumes</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-mist/70" style="border: 1px solid #C7D7F5; border-top: 3px solid #1F2A44;">
+                <div class="font-display text-lg font-extrabold text-navy-900">3,571+</div>
+                <div class="text-[10px] font-mono font-bold text-ink-muted">Unique Titles</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-mist/70" style="border: 1px solid #C7D7F5; border-top: 3px solid #1F2A44;">
+                <div class="font-display text-lg font-extrabold text-navy-900">88 + 40</div>
+                <div class="text-[10px] font-mono font-bold text-ink-muted">Natl &amp; Intl Journals</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-mist/70" style="border: 1px solid #C7D7F5; border-top: 3px solid #F59E0B;">
+                <div class="font-display text-lg font-extrabold text-navy-900">1,120+</div>
+                <div class="text-[10px] font-mono font-bold text-ink-muted">CDs &amp; Audio Cassettes</div>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-navy-900 text-white text-[11px] space-y-0.5">
+              <div class="font-mono font-bold uppercase text-[10px]" style="color: #FFD44D;">Hours &amp; Contact</div>
+              <div>Working Hours: 9:00 AM to 6:00 PM</div>
+              <div style="color: #E8F0FE;">Tel: 04285-260754 • principal@jkkmct.edu.in</div>
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Page 1</span>
+            <span>← Click left page to close</span>
+          </div>
+        </div>
+      `
+    },
+    {
+      label: 'Ch 1: Overview',
+      front: `
+        <div class="h-full p-6 sm:p-8 flex flex-col justify-between book-page-scroll">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-widest" style="color: #6D4E00;">Chapter 01</span>
+              <span class="text-[11px] font-mono text-ink-muted">Overview</span>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy-900 mb-3">Learning Centre Overview</h2>
+            <div class="p-4 rounded-xl bg-mist/60 text-xs sm:text-[13px] text-ink leading-relaxed mb-4 whitespace-pre-line max-h-64 overflow-y-auto book-page-scroll" style="border: 1px solid #C7D7F5;">${esc(overview)}</div>
+            <div class="p-3.5 rounded-xl bg-white flex items-center justify-between gap-3" style="border: 1px solid #C7D7F5;">
+              <div>
+                <div class="text-[10px] font-mono font-bold" style="color: #6D4E00;">FULL POLICY &amp; OPAC</div>
+                <div class="text-xs font-bold text-navy-900">Read Full OPAC &amp; Collection Charter</div>
+              </div>
+              <button type="button" data-item="OPAC" class="lib-btn-next px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer">
+                View
+              </button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Click page to flip →</span>
+            <span>Page 2</span>
+          </div>
+        </div>
+      `,
+      back: `
+        <div class="h-full p-6 sm:p-8 flex flex-col justify-between book-page-scroll">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-widest" style="color: #6D4E00;">Chapter 02</span>
+              <span class="text-[11px] font-mono text-ink-muted">Periodicals</span>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy-900 mb-2">E-Journals &amp; Databases</h2>
+            <p class="text-xs text-ink-muted mb-4 leading-relaxed">
+              Peer-reviewed national and international electronic journals unlocked for faculty and students.
+            </p>
+            <div class="space-y-2.5">
+              ${renderItemRows(ejournalKeys)}
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Page 3</span>
+            <span>← Flip back</span>
+          </div>
+        </div>
+      `
+    },
+    {
+      label: 'Ch 3: E-Books',
+      front: `
+        <div class="h-full p-6 sm:p-8 flex flex-col justify-between book-page-scroll">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-widest" style="color: #6D4E00;">Chapter 03</span>
+              <span class="text-[11px] font-mono text-ink-muted">Digital Books</span>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy-900 mb-2">E-Books &amp; Print Holdings</h2>
+            <p class="text-xs text-ink-muted mb-4 leading-relaxed">
+              Explore digital textbooks, engineering monographs, audio-visual CDs/DVDs, and inter-library portals.
+            </p>
+            <div class="space-y-2.5 mb-4">
+              ${renderItemRows(ebookKeys)}
+            </div>
+            <div class="p-3.5 rounded-xl bg-mist/60 text-xs text-navy-900 space-y-1" style="border: 1px solid #C7D7F5;">
+              <div class="font-bold">Also Available in Print &amp; AV Wing</div>
+              <div class="text-ink-muted">Reference encyclopedias, project reports, standards, CDs/DVDs, magazines &amp; daily newspapers.</div>
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Click page to flip →</span>
+            <span>Page 4</span>
+          </div>
+        </div>
+      `,
+      back: `
+        <div class="h-full p-6 sm:p-8 flex flex-col justify-between book-page-scroll">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-widest" style="color: #6D4E00;">Chapter 04</span>
+              <span class="text-[11px] font-mono text-ink-muted">MOOCs</span>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy-900 mb-2">Open Courseware Portals</h2>
+            <p class="text-xs text-ink-muted mb-3 leading-relaxed">
+              Curated MOOCs, NPTEL &amp; SWAYAM video lectures, and open engineering course repositories.
+            </p>
+            <div class="space-y-2">
+              ${renderItemRows(coursewareKeys)}
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Page 5</span>
+            <span>← Flip back</span>
+          </div>
+        </div>
+      `
+    },
+    {
+      label: 'Ch 5: OPAC & Help',
+      front: `
+        <div class="h-full p-6 sm:p-8 flex flex-col justify-between book-page-scroll">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-widest" style="color: #6D4E00;">Chapter 05</span>
+              <span class="text-[11px] font-mono text-ink-muted">Services</span>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy-900 mb-3">OPAC Discovery &amp; Facilities</h2>
+            <ul class="space-y-2.5 text-xs text-ink">
+              <li class="p-3 rounded-xl bg-mist/60" style="border: 1px solid #C7D7F5;">
+                <div class="font-bold text-navy-900">Automated Barcode &amp; OPAC Search</div>
+                <div class="text-ink-muted mt-0.5">Faceted catalog lookup for monographs, bound journals, theses, and patents.</div>
+              </li>
+              <li class="p-3 rounded-xl bg-mist/60" style="border: 1px solid #C7D7F5;">
+                <div class="font-bold text-navy-900">DELNET &amp; NDLI Membership</div>
+                <div class="text-ink-muted mt-0.5">24/7 digital access to national e-books, conference proceedings, and research papers.</div>
+              </li>
+              <li class="p-3 rounded-xl bg-mist/60" style="border: 1px solid #C7D7F5;">
+                <div class="font-bold text-navy-900">Reading Hall &amp; Reference Desk</div>
+                <div class="text-ink-muted mt-0.5">Dedicated quiet study wing with open-access shelving and faculty assistance.</div>
+              </li>
+            </ul>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Click page to flip →</span>
+            <span>Page 6</span>
+          </div>
+        </div>
+      `,
+      back: `
+        <div class="h-full p-6 sm:p-8 flex flex-col justify-between bg-mist/40 book-page-scroll">
+          <div class="my-auto text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-navy-900 flex items-center justify-center shadow-sm" style="color: #FFD44D;">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+              </svg>
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-navy-900 mb-2">Need Librarian Assistance?</h2>
+            <p class="text-xs sm:text-sm text-ink-muted max-w-xs mx-auto mb-5 leading-relaxed">
+              Visit the Central Library Circulation Desk (9:00 AM – 6:00 PM) or explore our digital portals anytime.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" id="back-to-cover-btn" class="lib-btn-next px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                Close &amp; Return to Cover
+              </button>
+              <a href="{% url 'core:contact' %}" class="btn-gold text-xs py-2.5 px-4">Contact Campus</a>
+            </div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono text-ink-muted pt-3 mt-3" style="border-top: 1px solid #C7D7F5;">
+            <span>Page 7</span>
+            <span>End of Catalog</span>
+          </div>
+        </div>
+      `
+    },
+    {
+      label: 'Back',
+      front: `
+        <div class="h-full hardcover-back p-8 flex flex-col items-center justify-center text-center text-white select-none">
+          <div class="w-14 h-14 mb-4 rounded-2xl flex items-center justify-center p-2" style="background-color: rgba(245, 158, 11, 0.15); border: 1px solid rgba(255, 212, 77, 0.55);">
+            <img src="${crestSrc}" alt="JKKMCT Crest" class="w-full h-full object-contain">
+          </div>
+          <div class="font-display text-2xl font-extrabold mb-1" style="color: #FFD44D;">JKKMCT Central Library</div>
+          <div class="text-xs mb-5" style="color: #E8F0FE;">Learning Centre • T.N. Palayam, Gobichettipalayam</div>
+          <button type="button" id="back-to-cover-btn-2" class="btn-gold text-xs py-2 px-5 cursor-pointer">
+            Reopen from Cover
+          </button>
+        </div>
+      `,
+      back: `
+        <div class="h-full hardcover-back p-8 flex items-center justify-center text-center text-white">
+          <div>
+            <div class="font-display text-2xl font-extrabold mb-1" style="color: #FFD44D;">Central Academic Library</div>
+            <div class="text-xs" style="color: #E8F0FE;">End of Volume</div>
+          </div>
+        </div>
+      `
+    }
+  ];
+
+  let currentLeaf = 0;
+  let selectedCode = null;
+  const el = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    el('toast-msg').textContent = msg;
+    el('toast').classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el('toast').classList.add('hidden'), 2400);
+  }
+
+  function buildBook() {
+    const container = el('book-3d');
+    if (!container) return;
+    container.innerHTML = LEAVES.map((leaf, i) => `
+      <div class="leaf" data-leaf="${i}" style="z-index: ${LEAVES.length - i};">
+        <div class="face face-front">
+          ${leaf.front}
+          ${i < LEAVES.length - 1 ? '<div class="corner-curl"></div>' : ''}
+        </div>
+        <div class="face face-back">
+          ${leaf.back}
+        </div>
+      </div>
+    `).join('');
+
+    el('chapter-pills').innerHTML = LEAVES.map((leaf, i) => `
+      <button type="button" data-jump="${i}" class="jump-pill">${esc(leaf.label)}</button>
+    `).join('');
+
+    updateBookState();
+  }
+
+  function updateBookState() {
+    const book = el('book-3d');
+    book.classList.toggle('is-closed', currentLeaf === 0);
+
+    document.querySelectorAll('.leaf').forEach((leafEl, idx) => {
+      const isFlipped = idx < currentLeaf;
+      leafEl.classList.toggle('flipped', isFlipped);
+      leafEl.style.zIndex = isFlipped ? (idx + 1) : (LEAVES.length - idx);
+    });
+
+    document.querySelectorAll('.jump-pill').forEach((pill, idx) => {
+      pill.classList.toggle('is-active', idx === currentLeaf);
+    });
+
+    const labels = ['Front Cover', 'Pages 1 – 2', 'Pages 3 – 4', 'Pages 5 – 6', 'Pages 7 – Back'];
+    el('page-indicator').textContent = labels[currentLeaf] || `Spread ${currentLeaf}`;
+    el('prev-btn').disabled = currentLeaf === 0;
+    el('next-btn').disabled = currentLeaf >= LEAVES.length - 1;
+  }
+
+  function goToLeaf(target) {
+    currentLeaf = Math.max(0, Math.min(LEAVES.length - 1, target));
+    updateBookState();
+  }
+
+  function openItem(code) {
+    const it = ITEMS[code];
+    if (!it) return;
+    selectedCode = code;
+    el('m-code').textContent = `${it.code} · ${it.status}`;
+    el('m-title').textContent = it.title;
+    el('m-author').textContent = it.author;
+    el('m-notes').textContent = it.notes;
+    const openLink = el('m-open-link');
+    if (it.url) {
+      openLink.href = it.url;
+      openLink.classList.remove('hidden');
+    } else {
+      openLink.classList.add('hidden');
+    }
+    el('detail-modal').classList.remove('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    const itemBtn = e.target.closest('[data-item]');
+    if (itemBtn) {
+      e.stopPropagation();
+      openItem(itemBtn.dataset.item);
+      return;
+    }
+
+    if (e.target.closest('a')) return;
+
+    if (e.target.closest('#back-to-cover-btn') || e.target.closest('#back-to-cover-btn-2')) {
+      e.stopPropagation();
+      goToLeaf(0);
+      return;
+    }
+
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      goToLeaf(Number(jumpBtn.dataset.jump));
+      return;
+    }
+
+    const leafEl = e.target.closest('.leaf');
+    if (leafEl) {
+      const idx = Number(leafEl.dataset.leaf);
+      goToLeaf(leafEl.classList.contains('flipped') ? idx : idx + 1);
+    }
+  });
+
+  el('prev-btn')?.addEventListener('click', () => goToLeaf(currentLeaf - 1));
+  el('next-btn')?.addEventListener('click', () => goToLeaf(currentLeaf + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (!el('detail-modal').classList.contains('hidden')) {
+      if (e.key === 'Escape') el('detail-modal').classList.add('hidden');
+      return;
+    }
+    if (e.key === 'ArrowRight') goToLeaf(currentLeaf + 1);
+    if (e.key === 'ArrowLeft') goToLeaf(currentLeaf - 1);
+  });
+
+  el('m-close')?.addEventListener('click', () => el('detail-modal').classList.add('hidden'));
+  el('m-cancel')?.addEventListener('click', () => el('detail-modal').classList.add('hidden'));
+  el('detail-modal')?.addEventListener('click', (e) => {
+    if (e.target === el('detail-modal')) el('detail-modal').classList.add('hidden');
+  });
+  el('m-reserve')?.addEventListener('click', () => {
+    const title = selectedCode && ITEMS[selectedCode] ? ITEMS[selectedCode].title : 'Resource';
+    el('detail-modal').classList.add('hidden');
+    showToast(`Saved: ${title}`);
+  });
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', buildBook);
+  } else {
+    buildBook();
+  }
+})();
+</script>
 {% endblock %}
